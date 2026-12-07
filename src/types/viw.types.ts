@@ -84,7 +84,10 @@ export interface Scene360 {
   name: string;
   shortName: string;
   caption: string;
+  /** Equirectangular 360° panorama used inside the sphere. */
   image: string;
+  /** Optional 16:9 crop used for cards and thumbnails (avoids panorama distortion). */
+  cover?: string;
   initialYaw: number;
   hotspots: Hotspot[];
 }

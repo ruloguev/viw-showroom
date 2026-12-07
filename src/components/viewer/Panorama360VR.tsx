@@ -338,7 +338,7 @@ export default function Panorama360VR({
               >
                 <div className="relative aspect-[16/8] overflow-hidden rounded-[8px]">
                   <Image
-                    src={scene.image}
+                    src={scene.cover ?? scene.image}
                     alt={scene.name}
                     fill
                     sizes="160px"

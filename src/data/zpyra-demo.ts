@@ -715,7 +715,8 @@ export const ZPYRA_DEMO: ProjectData = {
       shortName: "Residencia",
       caption:
         "Un interior sereno de proporciones generosas. Todas las residencias comparten esta distribución.",
-      image: "/assets/pano-2.webp",
+      image: "/assets/pano-depa-interior.webp",
+      cover: "/assets/cover-depa-interior.webp",
       initialYaw: 0,
       hotspots: [
         {

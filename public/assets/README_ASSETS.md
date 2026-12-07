@@ -11,13 +11,17 @@ filenames exactly as listed below: the components reference them directly.
 | `zpyra-day.webp` | 2560 × 1440 | 16:9 | Tower façade (`TowerFacadeViewer`) | Default daytime façade. |
 | `zpyra-night.webp` | 2560 × 1440 | 16:9 | Tower façade (`TowerFacadeViewer`) | Night mode. Must match the day image framing. |
 | `pano-1.webp` | 4096 × 2048 | 2:1 | 360° tour | Scene “Fachada & Llegada” — exterior front view. |
-| `pano-2.webp` | 4096 × 2048 | 2:1 | 360° tour | Scene “Interior de Residencia” — representative apartment interior (all residences share the same layout). |
+| `pano-depa-interior.webp` | 4096 × 2048 | 2:1 | 360° tour | Scene “Interior de Residencia” — representative apartment interior (all residences share the same layout). |
+| `cover-depa-interior.webp` | 2560 × 1440 | 16:9 | Unit cards, unit drawer, 360° scene thumbnails | Cover crop of the apartment interior. Cards use `scene.cover` so the equirectangular panorama is not distorted. |
 | `pano-3.webp` | 4096 × 2048 | 2:1 | 360° tour | Scene “Torre desde la Plaza” — tower seen through the plaza oculus. |
 | `pano-4.webp` | 4096 × 2048 | 2:1 | 360° tour | Scene “Plaza Pública” — public plaza and fountain interior. |
 | `zpyra-floorplan.webp` | 1320 × 743 | ~16:9 | Units view (`UnitsExplorer`) | Typical floor plan: four residences around the central core. Every level repeats this layout. |
 
 > The original aerial file was named `zpyra-aereal.webp`. It was copied here as
 > `zpyra-aerial.webp` to fix the typo. Keep the corrected name.
+>
+> `pano-2.webp` is kept as a legacy asset. The residence scene now uses
+> `pano-depa-interior.webp` plus its `cover-depa-interior.webp` crop.
 
 ## Replacing the images
 

@@ -826,7 +826,7 @@ function UnitsExplorer({
                     <UnitPreviewCard
                       unit={unit}
                       variant="gallery"
-                      imageSrc={scene.image}
+                      imageSrc={scene.cover ?? scene.image}
                       onOpen={onOpenUnit}
                     />
                   </div>

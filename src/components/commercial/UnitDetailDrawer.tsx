@@ -141,7 +141,7 @@ export default function UnitDetailDrawer({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
           <div className="relative aspect-[1.38/1] w-full overflow-hidden">
             <Image
-              src={tourScene.image}
+              src={tourScene.cover ?? tourScene.image}
               alt={`Vista interior de ${unit.name}`}
               fill
               priority
@@ -289,7 +289,7 @@ export default function UnitDetailDrawer({
             >
               <div className="relative h-[64px] w-[92px] shrink-0 overflow-hidden rounded-xl">
                 <Image
-                  src={tourScene.image}
+                  src={tourScene.cover ?? tourScene.image}
                   alt=""
                   fill
                   sizes="92px"
