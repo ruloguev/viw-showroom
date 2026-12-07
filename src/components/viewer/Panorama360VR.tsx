@@ -32,6 +32,8 @@ type RotationTarget = {
   pitch: number;
 };
 
+const PANORAMA_RADIUS = 500;
+
 type XRNavigator = Navigator & {
   xr?: {
     isSessionSupported: (mode: string) => Promise<boolean>;
@@ -199,7 +201,7 @@ export default function Panorama360VR({
     >
       <div className="absolute inset-0">
         <Canvas
-          camera={{ position: [0, 0, 0], fov: 78, near: 0.1, far: 100 }}
+          camera={{ position: [0, 0, 0], fov: 78, near: 0.05, far: 2000 }}
           dpr={[1, 1.75]}
           flat
           gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -428,7 +430,8 @@ function PanoramaScene({
   onNavigate: (sceneId: string) => void;
   onReady: () => void;
 }) {
-  const group = useRef<THREE.Group>(null);
+  const desktopGroup = useRef<THREE.Group>(null);
+  const immersiveSphere = useRef<THREE.Mesh>(null);
   const textures = useLoader(
     THREE.TextureLoader,
     scenes.map((scene) => scene.image),
@@ -445,48 +448,85 @@ function PanoramaScene({
     onReady();
   }, [textures, onReady]);
 
-  useFrame((_, delta) => {
-    if (!group.current) return;
-    const easing = 1 - Math.exp(-9 * delta);
-    group.current.rotation.y = THREE.MathUtils.lerp(
-      group.current.rotation.y,
-      rotationTarget.current.yaw,
-      easing,
-    );
-    group.current.rotation.x = THREE.MathUtils.lerp(
-      group.current.rotation.x,
-      rotationTarget.current.pitch,
-      easing,
-    );
+  useFrame(({ gl, camera }, delta) => {
+    const isImmersive = gl.xr.isPresenting;
+
+    // Desktop: the panorama (and its hotspots) rotates around the fixed camera.
+    if (desktopGroup.current) {
+      desktopGroup.current.visible = !isImmersive;
+      const easing = 1 - Math.exp(-9 * delta);
+      desktopGroup.current.rotation.y = THREE.MathUtils.lerp(
+        desktopGroup.current.rotation.y,
+        rotationTarget.current.yaw,
+        easing,
+      );
+      desktopGroup.current.rotation.x = THREE.MathUtils.lerp(
+        desktopGroup.current.rotation.x,
+        rotationTarget.current.pitch,
+        easing,
+      );
+    }
+
+    // Immersive VR: a huge BackSide sphere follows the headset so the viewer
+    // is always at its exact center, with no exterior geometry in sight.
+    if (immersiveSphere.current) {
+      immersiveSphere.current.visible = isImmersive;
+      if (isImmersive) {
+        camera.getWorldPosition(immersiveSphere.current.position);
+        immersiveSphere.current.rotation.set(
+          0,
+          rotationTarget.current.yaw - Math.PI / 2,
+          0,
+        );
+      }
+    }
   });
 
   const activeScene = scenes[activeIndex] ?? scenes[0];
 
   return (
-    <group ref={group}>
+    <>
+      <group ref={desktopGroup}>
+        <mesh
+          scale={[-1, 1, 1]}
+          rotation={[0, -Math.PI / 2, 0]}
+          renderOrder={-1}
+        >
+          <sphereGeometry args={[50, 72, 48]} />
+          <meshBasicMaterial
+            map={textures[activeIndex]}
+            side={THREE.BackSide}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {activeScene.hotspots.map((hotspot, index) => (
+          <SceneHotspot
+            key={`${activeScene.id}-${hotspot.id}`}
+            hotspot={hotspot}
+            index={index}
+            dragDistance={dragDistance}
+            onNavigate={onNavigate}
+          />
+        ))}
+      </group>
+
       <mesh
+        ref={immersiveSphere}
+        visible={false}
         scale={[-1, 1, 1]}
-        rotation={[0, -Math.PI / 2, 0]}
         renderOrder={-1}
+        frustumCulled={false}
       >
-        <sphereGeometry args={[50, 72, 48]} />
+        <sphereGeometry args={[PANORAMA_RADIUS, 60, 40]} />
         <meshBasicMaterial
           map={textures[activeIndex]}
           side={THREE.BackSide}
           toneMapped={false}
+          depthWrite={false}
         />
       </mesh>
-
-      {activeScene.hotspots.map((hotspot, index) => (
-        <SceneHotspot
-          key={`${activeScene.id}-${hotspot.id}`}
-          hotspot={hotspot}
-          index={index}
-          dragDistance={dragDistance}
-          onNavigate={onNavigate}
-        />
-      ))}
-    </group>
+    </>
   );
 }
 
