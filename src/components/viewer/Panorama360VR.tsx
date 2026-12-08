@@ -1,7 +1,6 @@
 "use client";
 
-import { Canvas, useFrame, useLoader } from "@react-three/fiber";
-import { XR, createXRStore } from "@react-three/xr";
+import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import {
   ArrowRight,
   Glasses,
@@ -35,9 +34,12 @@ type RotationTarget = {
 const PANORAMA_RADIUS = 500;
 
 type XRNavigator = Navigator & {
-  xr?: {
-    isSessionSupported: (mode: string) => Promise<boolean>;
-  };
+  xr?: XRSystem;
+};
+
+type VRApi = {
+  enter: () => Promise<void>;
+  exit: () => Promise<void>;
 };
 
 function getSceneIndex(scenes: Scene360[], sceneId: string) {
@@ -50,7 +52,7 @@ export default function Panorama360VR({
   activeSceneId,
   onSceneChange,
 }: Panorama360VRProps) {
-  const [xrStore] = useState(() => createXRStore());
+  const vrApiRef = useRef<VRApi | null>(null);
   const activeIndex = getSceneIndex(scenes, activeSceneId);
   const activeScene = scenes[activeIndex];
   const rotationTarget = useRef<RotationTarget>({
@@ -71,6 +73,7 @@ export default function Panorama360VR({
   const [blackout, setBlackout] = useState(false);
   const [supportsVR, setSupportsVR] = useState(false);
   const [enteringVR, setEnteringVR] = useState(false);
+  const [vrActive, setVrActive] = useState(false);
   const [vrError, setVrError] = useState(false);
 
   const handleReady = useCallback(() => setReady(true), []);
@@ -182,11 +185,26 @@ export default function Panorama360VR({
     setVrError(false);
     setEnteringVR(true);
     try {
-      await xrStore.enterVR();
-    } catch {
+      const api = vrApiRef.current;
+      if (!api) {
+        throw new Error(
+          "El visor 360° todavía se está preparando. Intenta de nuevo en un momento.",
+        );
+      }
+      await api.enter();
+    } catch (error) {
+      console.error("[viw] No se pudo iniciar la sesión XR", error);
       setVrError(true);
     } finally {
       setEnteringVR(false);
+    }
+  }
+
+  async function exitVR() {
+    try {
+      await vrApiRef.current?.exit();
+    } catch (error) {
+      console.error("[viw] No se pudo cerrar la sesión XR", error);
     }
   }
 
@@ -210,18 +228,17 @@ export default function Panorama360VR({
           }}
         >
           <color attach="background" args={["#171815"]} />
-          <XR store={xrStore}>
-            <Suspense fallback={null}>
-              <PanoramaScene
-                scenes={scenes}
-                activeIndex={activeIndex}
-                rotationTarget={rotationTarget}
-                dragDistance={dragDistance}
-                onNavigate={transitionToScene}
-                onReady={handleReady}
-              />
-            </Suspense>
-          </XR>
+          <VRBridge apiRef={vrApiRef} onActiveChange={setVrActive} />
+          <Suspense fallback={null}>
+            <PanoramaScene
+              scenes={scenes}
+              activeIndex={activeIndex}
+              rotationTarget={rotationTarget}
+              dragDistance={dragDistance}
+              onNavigate={transitionToScene}
+              onReady={handleReady}
+            />
+          </Suspense>
         </Canvas>
       </div>
 
@@ -267,10 +284,10 @@ export default function Panorama360VR({
         data-ui="true"
         className="absolute right-3 top-[88px] z-30 flex items-center gap-1.5 md:right-5 md:top-[112px]"
       >
-        {supportsVR ? (
+        {supportsVR || vrActive ? (
           <button
             type="button"
-            onClick={enterVR}
+            onClick={vrActive ? exitVR : enterVR}
             disabled={enteringVR}
             className="viw-glass flex h-9 items-center gap-2 rounded-full px-3 text-[8px] font-medium uppercase tracking-[0.1em] text-viw-text/70 transition-colors hover:border-viw-accent/30 hover:text-viw-accent disabled:opacity-50"
           >
@@ -280,7 +297,11 @@ export default function Panorama360VR({
               <Glasses className="h-3.5 w-3.5" />
             )}
             <span className="hidden sm:inline">
-              {enteringVR ? "Conectando" : "Entrar en VR"}
+              {enteringVR
+                ? "Conectando"
+                : vrActive
+                  ? "Salir de VR"
+                  : "Entrar en VR"}
             </span>
             <span className="sm:hidden">VR</span>
           </button>
@@ -415,6 +436,94 @@ export default function Panorama360VR({
   );
 }
 
+function VRBridge({
+  apiRef,
+  onActiveChange,
+}: {
+  apiRef: { current: VRApi | null };
+  onActiveChange: (active: boolean) => void;
+}) {
+  const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    let session: XRSession | null = null;
+    let disposed = false;
+
+    async function enter() {
+      const xr = (navigator as XRNavigator).xr;
+      if (!xr?.requestSession) {
+        throw new Error("WebXR no está disponible en este dispositivo.");
+      }
+      if (gl.xr.isPresenting) return;
+
+      let referenceSpaceType: XRReferenceSpaceType = "local-floor";
+      let nextSession: XRSession;
+
+      try {
+        nextSession = await xr.requestSession("immersive-vr", {
+          requiredFeatures: ["local-floor"],
+        });
+      } catch (error) {
+        // Some runtimes expose immersive-vr without local-floor. A "local"
+        // reference space is always available for immersive sessions and is
+        // enough for a static 360° panorama.
+        if (
+          !(error instanceof DOMException) ||
+          error.name !== "NotSupportedError"
+        ) {
+          throw error;
+        }
+        referenceSpaceType = "local";
+        nextSession = await xr.requestSession("immersive-vr");
+      }
+
+      if (disposed) {
+        await nextSession.end().catch(() => {});
+        return;
+      }
+
+      session = nextSession;
+      gl.xr.enabled = true;
+      gl.xr.setReferenceSpaceType(referenceSpaceType);
+
+      try {
+        await gl.xr.setSession(nextSession);
+      } catch (error) {
+        await nextSession.end().catch(() => {});
+        session = null;
+        throw error;
+      }
+
+      onActiveChange(true);
+      nextSession.addEventListener(
+        "end",
+        () => {
+          session = null;
+          if (!disposed) onActiveChange(false);
+        },
+        { once: true },
+      );
+    }
+
+    async function exit() {
+      if (session) {
+        await session.end().catch(() => {});
+      }
+    }
+
+    apiRef.current = { enter, exit };
+
+    return () => {
+      disposed = true;
+      apiRef.current = null;
+      const activeSession = gl.xr.getSession();
+      if (activeSession) void activeSession.end().catch(() => {});
+    };
+  }, [apiRef, gl, onActiveChange]);
+
+  return null;
+}
+
 function PanoramaScene({
   scenes,
   activeIndex,
@@ -467,12 +576,14 @@ function PanoramaScene({
       );
     }
 
-    // Immersive VR: a huge BackSide sphere follows the headset so the viewer
-    // is always at its exact center, with no exterior geometry in sight.
+    // Immersive VR: a huge sphere follows the headset so the viewer is always
+    // at its exact center, with no exterior geometry in sight.
     if (immersiveSphere.current) {
       immersiveSphere.current.visible = isImmersive;
       if (isImmersive) {
-        camera.getWorldPosition(immersiveSphere.current.position);
+        // Follow the real XR headset camera, not the flat-screen camera.
+        const xrCamera = gl.xr.getCamera();
+        (xrCamera ?? camera).getWorldPosition(immersiveSphere.current.position);
         immersiveSphere.current.rotation.set(
           0,
           rotationTarget.current.yaw - Math.PI / 2,
@@ -521,8 +632,9 @@ function PanoramaScene({
         <sphereGeometry args={[PANORAMA_RADIUS, 60, 40]} />
         <meshBasicMaterial
           map={textures[activeIndex]}
-          side={THREE.BackSide}
+          side={THREE.DoubleSide}
           toneMapped={false}
+          depthTest={false}
           depthWrite={false}
         />
       </mesh>
