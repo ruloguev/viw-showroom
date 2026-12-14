@@ -2,7 +2,7 @@
 
 import { ArrowRight, ArrowUpRight, MapPin, Play } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MadreceibaAudioToggle from "@/components/madreceiba/MadreceibaAudioToggle";
 import MadreceibaLogo from "@/components/madreceiba/MadreceibaLogo";
 import MadreceibaModeSwitch from "@/components/madreceiba/MadreceibaModeSwitch";
@@ -32,22 +32,56 @@ export default function MadreceibaLobby({
   const { lots } = useMadreceibaInventory();
   const [activeSlide, setActiveSlide] = useState(0);
   const [previousSlide, setPreviousSlide] = useState<number | null>(null);
+  const [slotElapsed, setSlotElapsed] = useState(false);
+  const [readySlides, setReadySlides] = useState<Record<number, boolean>>({});
   const activeSlideRef = useRef(0);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const next = (activeSlideRef.current + 1) % LOBBY_MEDIA.length;
-      setPreviousSlide(activeSlideRef.current);
-      setActiveSlide(next);
-      activeSlideRef.current = next;
-    }, slideDuration(LOBBY_MEDIA[activeSlideRef.current]));
+  const nextSlide = (activeSlide + 1) % LOBBY_MEDIA.length;
+  const nextReady = Boolean(readySlides[nextSlide]);
 
+  const markSlideReady = useCallback((index: number) => {
+    setReadySlides((current) =>
+      current[index] ? current : { ...current, [index]: true },
+    );
+  }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSlotElapsed(false);
+    const timer = window.setTimeout(
+      () => setSlotElapsed(true),
+      slideDuration(LOBBY_MEDIA[activeSlide]),
+    );
     return () => window.clearTimeout(timer);
   }, [activeSlide]);
 
   useEffect(() => {
+    if (!slotElapsed) return;
+
+    const advance = () => {
+      const current = activeSlideRef.current;
+      const next = (current + 1) % LOBBY_MEDIA.length;
+      setPreviousSlide(current);
+      setActiveSlide(next);
+      activeSlideRef.current = next;
+    };
+
+    if (nextReady) {
+      advance();
+      return;
+    }
+
+    // Never leave the lobby stuck if a slow connection stalls on a slide.
+    const fallback = window.setTimeout(advance, 3500);
+    return () => window.clearTimeout(fallback);
+  }, [nextReady, slotElapsed]);
+
+  useEffect(() => {
     if (previousSlide === null) return;
-    const timer = window.setTimeout(() => setPreviousSlide(null), 1600);
+    const timer = window.setTimeout(
+      () => setPreviousSlide(null),
+      LOBBY_FADE_MS + 100,
+    );
     return () => window.clearTimeout(timer);
   }, [previousSlide]);
 
@@ -73,7 +107,12 @@ export default function MadreceibaLobby({
   return (
     <section className="relative min-h-dvh w-full overflow-x-hidden bg-[#101b17] text-[#F1E8DD] md:h-dvh md:overflow-hidden">
       <div className="absolute inset-0">
-        <LobbyBackdrop active={activeSlide} previous={previousSlide} />
+        <LobbyBackdrop
+          active={activeSlide}
+          previous={previousSlide}
+          next={nextSlide}
+          onReady={markSlideReady}
+        />
         <div className="absolute inset-0 bg-[#101b17]/28" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#101b17]/94 via-[#101b17]/45 to-[#101b17]/12" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/92 via-transparent to-[#101b17]/62" />
@@ -316,8 +355,9 @@ const LOBBY_MEDIA: LobbySlide[] = [
   },
 ];
 
-const IMAGE_SLIDE_MS = 7000;
-const VIDEO_SLIDE_MS = 3600;
+const IMAGE_SLIDE_MS = 6000;
+const VIDEO_SLIDE_MS = 3500;
+const LOBBY_FADE_MS = 1200;
 
 function slideDuration(slide: LobbySlide) {
   // The showroom clips are ~3.1 s. Looping them inside an 8 s slot reads as
@@ -328,37 +368,89 @@ function slideDuration(slide: LobbySlide) {
 function LobbyMediaLayer({
   slide,
   index,
-  active,
+  role,
+  onReady,
 }: {
   slide: LobbySlide;
   index: number;
-  active: boolean;
+  role: "active" | "previous" | "next";
+  onReady: (index: number) => void;
 }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoReady, setVideoReady] = useState(false);
+  const isActive = role === "active";
+  const isVisible = role === "active" || role === "previous";
+  const zClass =
+    role === "active" ? "z-[2]" : role === "previous" ? "z-[1]" : "z-0";
+
+  useEffect(() => {
+    if (slide.type !== "video") return;
+    const video = videoRef.current;
+    if (!video) return;
+
+    if (video.readyState >= 3) {
+      setVideoReady(true);
+      onReady(index);
+    }
+
+    if (isActive) {
+      try {
+        if (video.readyState >= 1) video.currentTime = 0;
+      } catch {
+        // Ignore seek errors before metadata loads.
+      }
+      const playPromise = video.play();
+      if (playPromise) playPromise.catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [index, isActive, onReady, slide.type]);
+
   return (
     <div
-      className={`absolute inset-0 transition-opacity duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        active ? "opacity-100" : "opacity-0"
+      className={`absolute inset-0 transition-opacity duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${zClass} ${
+        isVisible ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
       aria-hidden="true"
     >
       {slide.type === "video" ? (
-        <video
-          className="h-full w-full object-cover"
-          src={slide.src}
-          poster={slide.poster}
-          autoPlay
-          muted
-          playsInline
-          preload="auto"
-        />
+        <div className="relative h-full w-full overflow-hidden">
+          <Image
+            src={slide.poster}
+            alt=""
+            fill
+            priority={index === 0}
+            sizes="(max-width: 768px) 100vw, 1440px"
+            onLoad={() => onReady(index)}
+            className="object-cover"
+          />
+          <video
+            ref={videoRef}
+            className={`relative h-full w-full object-cover transition-opacity duration-500 ${
+              videoReady ? "opacity-100" : "opacity-0"
+            }`}
+            src={slide.src}
+            autoPlay={isActive}
+            muted
+            playsInline
+            preload="auto"
+            onCanPlay={() => {
+              setVideoReady(true);
+              onReady(index);
+            }}
+          />
+        </div>
       ) : (
         <div className="absolute inset-0 overflow-hidden">
           <Image
             src={slide.src}
             alt=""
             fill
-            sizes="100vw"
-            className={`object-cover mrd-kenburns-${(index % 3) + 1}`}
+            sizes="(max-width: 768px) 100vw, 1440px"
+            onLoad={() => onReady(index)}
+            className={`object-cover ${
+              isVisible ? `mrd-kenburns-${(index % 3) + 1}` : ""
+            }`}
           />
         </div>
       )}
@@ -384,25 +476,36 @@ function LobbyDots({ active }: { active: number }) {
 function LobbyBackdrop({
   active,
   previous,
+  next,
+  onReady,
 }: {
   active: number;
   previous: number | null;
+  next: number;
+  onReady: (index: number) => void;
 }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#101b17]">
-      {previous !== null && previous !== active ? (
-        <LobbyMediaLayer
-          slide={LOBBY_MEDIA[previous]}
-          index={previous}
-          active={false}
-        />
-      ) : null}
-      <LobbyMediaLayer
-        key={active}
-        slide={LOBBY_MEDIA[active]}
-        index={active}
-        active
-      />
+      {LOBBY_MEDIA.map((slide, index) => {
+        const role =
+          index === active
+            ? "active"
+            : index === previous
+              ? "previous"
+              : index === next
+                ? "next"
+                : null;
+        if (!role) return null;
+        return (
+          <LobbyMediaLayer
+            key={slide.src}
+            slide={slide}
+            index={index}
+            role={role}
+            onReady={onReady}
+          />
+        );
+      })}
 
       <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 md:flex">
         <LobbyDots active={active} />

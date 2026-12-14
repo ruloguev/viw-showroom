@@ -112,8 +112,8 @@ for (const [name, index] of amenities) {
   );
   const jpegPath = await extractSvgImage(svgPath, join(cacheDir, `amenity-${index}.jpg`));
   await sharp(jpegPath)
-    .resize(1600, 900, { fit: "cover", position: "attention" })
-    .webp({ quality: 82 })
+    .resize(1440, 810, { fit: "cover", position: "attention" })
+    .webp({ quality: 68, effort: 6 })
     .toFile(join(amenityDir, `${name}.webp`));
 }
 
@@ -146,9 +146,9 @@ await sharp(mapSource)
 
 console.log("Creando poster y OG…");
 await sharp(join(amenityDir, "02-casa-club.webp"))
-  .resize(1920, 1080, { fit: "cover" })
+  .resize(1600, 900, { fit: "cover" })
   .modulate({ brightness: 0.92 })
-  .webp({ quality: 82 })
+  .webp({ quality: 68, effort: 6 })
   .toFile(join(publicDir, "poster-general.webp"));
 
 const ogBase = await sharp(join(amenityDir, "02-casa-club.webp"))
