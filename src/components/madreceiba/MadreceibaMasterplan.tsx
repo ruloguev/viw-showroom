@@ -76,15 +76,6 @@ export default function MadreceibaMasterplan({
     originY: 0,
     moved: 0,
   });
-  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchRef = useRef<{
-    distance: number;
-    scale: number;
-    midpointX: number;
-    midpointY: number;
-    originX: number;
-    originY: number;
-  } | null>(null);
   const transformRef = useRef<MapTransform>({ x: 0, y: 0, scale: 1 });
   const movedRef = useRef(false);
   const [transform, setTransform] = useState<MapTransform>({
@@ -156,29 +147,7 @@ export default function MadreceibaMasterplan({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
-    if (pointersRef.current.size === 0) movedRef.current = false;
-    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    if (pointersRef.current.size === 2) {
-      const [first, second] = [...pointersRef.current.values()];
-      const viewport = viewportRef.current;
-      if (!viewport) return;
-      const rect = viewport.getBoundingClientRect();
-      const midpointX = (first.x + second.x) / 2 - rect.left - rect.width / 2;
-      const midpointY = (first.y + second.y) / 2 - rect.top - rect.height / 2;
-      const current = transformRef.current;
-      pinchRef.current = {
-        distance: Math.hypot(first.x - second.x, first.y - second.y),
-        scale: current.scale,
-        midpointX,
-        midpointY,
-        originX: current.x,
-        originY: current.y,
-      };
-      dragRef.current.active = false;
-      setDragging(false);
-      movedRef.current = true;
-      return;
-    }
+    movedRef.current = false;
     dragRef.current = {
       active: true,
       captured: false,
@@ -195,25 +164,6 @@ export default function MadreceibaMasterplan({
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    if (pointersRef.current.has(event.pointerId)) {
-      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
-    }
-    if (pinchRef.current && pointersRef.current.size >= 2) {
-      const [first, second] = [...pointersRef.current.values()];
-      const distance = Math.hypot(first.x - second.x, first.y - second.y);
-      const pinch = pinchRef.current;
-      const scale = clamp(
-        pinch.scale * (distance / Math.max(pinch.distance, 1)),
-        MIN_SCALE,
-        MAX_SCALE,
-      );
-      const focalX = (first.x + second.x) / 2;
-      const focalY = (first.y + second.y) / 2;
-      const ratio = scale / pinch.scale;
-      zoomAt(scale, focalX, focalY);
-      pinchRef.current = { ...pinch, distance, scale };
-      return;
-    }
     if (!dragRef.current.active) return;
     if (!dragRef.current.captured) {
       const travelled =
@@ -243,30 +193,6 @@ export default function MadreceibaMasterplan({
   }
 
   function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
-    pointersRef.current.delete(event.pointerId);
-    if (pinchRef.current && pointersRef.current.size === 1) {
-      const [[pointerId, point]] = [...pointersRef.current.entries()];
-      pinchRef.current = null;
-      dragRef.current = {
-        active: true,
-        captured: false,
-        startX: point.x,
-        startY: point.y,
-        originX: transformRef.current.x,
-        originY: transformRef.current.y,
-        moved: 8,
-      };
-      try {
-        event.currentTarget.setPointerCapture(pointerId);
-        dragRef.current.captured = true;
-      } catch {
-        dragRef.current.captured = false;
-      }
-      setDragging(true);
-      return;
-    }
-    if (pointersRef.current.size === 0) pinchRef.current = null;
-    if (pointersRef.current.size > 0) return;
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
     setDragging(false);
@@ -314,7 +240,7 @@ export default function MadreceibaMasterplan({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         onLostPointerCapture={finishDrag}
-        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
+        style={{ touchAction: "none" }}
       >
         <div
           className="mrd-masterplan-canvas absolute left-1/2 top-1/2"
@@ -790,31 +716,32 @@ export default function MadreceibaMasterplan({
             hasInteracted ? "opacity-0" : "opacity-100"
           }`}
         >
-          Arrastra y pellizca para explorar
+          Arrastra para explorar · usa +/− para zoom
         </p>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/72 p-1 backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-1.5 md:p-1.5 lg:bottom-[106px]">
+      <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1.5 rounded-full border border-[#F1E8DD]/25 bg-[#101b17]/90 p-1.5 shadow-[0_8px_24px_rgba(16,27,23,0.35)] backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-2 md:p-2 lg:bottom-[106px]">
+        <span className="mrd-mono pl-1 text-[7px] font-semibold tracking-[0.14em] text-[#F1E8DD]/75">ZOOM</span>
         <button
           type="button"
-          onClick={() => zoomAt(transformRef.current.scale * 1.18)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
+          onClick={() => zoomAt(transform.scale * 1.2)}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1E8DD]/12 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/22"
           aria-label="Acercar masterplan"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
-        <span className="mrd-mono w-8 text-center text-[7px] text-[#F1E8DD]/32">
+        <span className="mrd-mono min-w-10 text-center text-[9px] font-semibold text-[#F1E8DD]">
           {Math.round(transform.scale * 100)}%
         </span>
         <button
           type="button"
-          onClick={() => zoomAt(transformRef.current.scale * 0.85)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
+          onClick={() => zoomAt(transform.scale / 1.2)}
+          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1E8DD]/12 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/22"
           aria-label="Alejar masterplan"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
-        <span className="mx-0.5 h-4 w-px bg-[#F1E8DD]/12" />
+        <span className="mx-0.5 h-5 w-px bg-[#F1E8DD]/25" />
         <button
           type="button"
           onClick={() => {
@@ -822,10 +749,11 @@ export default function MadreceibaMasterplan({
             transformRef.current = reset;
             setTransform(reset);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
+          className="flex h-10 items-center justify-center gap-1 rounded-full px-2 text-[#F1E8DD]/85 transition-colors hover:bg-[#F1E8DD]/12"
           aria-label="Centrar masterplan"
         >
           <RotateCcw className="h-3.5 w-3.5" />
+          <span className="mrd-mono text-[7px] font-medium">CENTRAR</span>
         </button>
       </div>
 
