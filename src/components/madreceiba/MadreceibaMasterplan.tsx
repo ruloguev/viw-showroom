@@ -57,18 +57,6 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
-function zoomToSliderValue(scale: number) {
-  return scale <= 1
-    ? ((scale - 0.55) / 0.45) * 50
-    : 50 + ((scale - 1) / (MAX_SCALE - 1)) * 50;
-}
-
-function sliderValueToZoom(value: number) {
-  return value <= 50
-    ? 0.55 + (value / 50) * 0.45
-    : 1 + ((value - 50) / 50) * (MAX_SCALE - 1);
-}
-
 export default function MadreceibaMasterplan({
   lots,
   mode,
@@ -714,12 +702,12 @@ export default function MadreceibaMasterplan({
             hasInteracted ? "opacity-0" : "opacity-100"
           }`}
         >
-          Arrastra para explorar · ajusta el zoom con la palanca
+          Arrastra para explorar · usa + y − para acercar o alejar
         </p>
       </div>
 
       <div
-        className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1 rounded-full border border-[#F1E8DD]/20 bg-[#101b17]/90 p-1.5 shadow-[0_8px_24px_rgba(16,27,23,0.35)] backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-1.5 md:p-1.5 lg:bottom-[106px]"
+        className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex flex-col items-center gap-1 rounded-full border border-[#F1E8DD]/20 bg-[#101b17]/90 p-1.5 shadow-[0_8px_24px_rgba(16,27,23,0.35)] backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:flex-row md:gap-1.5 md:p-1.5 lg:bottom-[106px]"
         onPointerDown={(event) => event.stopPropagation()}
         onPointerMove={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
@@ -727,35 +715,22 @@ export default function MadreceibaMasterplan({
       >
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale / 1.18)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E8DD]/10 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/20 md:h-8 md:w-8"
-          aria-label="Alejar masterplan"
-        >
-          <Minus className="h-3.5 w-3.5" />
-        </button>
-        <span className="mrd-mono min-w-9 text-center text-[8px] font-semibold text-[#F1E8DD]/90">
-          {Math.round(transform.scale * 100)}%
-        </span>
-        <input
-          aria-label="Nivel de zoom del masterplan"
-          type="range"
-          min={0}
-          max={100}
-          step={1}
-          value={zoomToSliderValue(transform.scale)}
-          onChange={(event) => zoomAt(sliderValueToZoom(Number(event.currentTarget.value)))}
-          onPointerDown={(event) => event.stopPropagation()}
-          onPointerMove={(event) => event.stopPropagation()}
-          onPointerUp={(event) => event.stopPropagation()}
-          className="h-8 w-[88px] cursor-pointer touch-none accent-[#8FC9A8] md:w-24"
-        />
-        <button
-          type="button"
-          onClick={() => zoomAt(transform.scale * 1.18)}
-          className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E8DD]/10 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/20 md:h-8 md:w-8"
+          onClick={() => zoomAt(transform.scale * 1.25)}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E8DD]/16 text-[#F1E8DD] transition-colors duration-100 hover:bg-[#F1E8DD]/25 active:scale-95 md:h-8 md:w-8"
           aria-label="Acercar masterplan"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Plus className="h-5 w-5 md:h-3.5 md:w-3.5" />
+        </button>
+        <span className="mrd-mono min-w-9 text-center text-[8px] font-semibold text-[#F1E8DD]/90 md:order-none">
+          {Math.round(transform.scale * 100)}%
+        </span>
+        <button
+          type="button"
+          onClick={() => zoomAt(transform.scale / 1.25)}
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F1E8DD]/16 text-[#F1E8DD] transition-colors duration-100 hover:bg-[#F1E8DD]/25 active:scale-95 md:h-8 md:w-8"
+          aria-label="Alejar masterplan"
+        >
+          <Minus className="h-5 w-5 md:h-3.5 md:w-3.5" />
         </button>
         <span className="mx-0.5 h-4 w-px bg-[#F1E8DD]/12" />
         <button
