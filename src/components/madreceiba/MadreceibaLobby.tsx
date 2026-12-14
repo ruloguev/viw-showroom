@@ -128,7 +128,7 @@ export default function MadreceibaLobby({
             <div className="mrd-animate-rise mrd-delay-4 mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-[#F1E8DD]/12 pt-5">
               <Stat
                 value={String(live.available).padStart(2, "0")}
-                label="disponibles hoy"
+                label="disponibles"
               />
               {mode === "advisor" ? (
                 <Stat value={formatMxn(live.priceFrom)} label="precio desde" />
@@ -220,7 +220,7 @@ export default function MadreceibaLobby({
         <div className="absolute inset-x-5 bottom-8 z-10 hidden items-center justify-between md:flex md:px-3">
           <p className="max-w-[440px] text-[8px] leading-relaxed text-[#F1E8DD]/24">
             {mode === "advisor"
-              ? "Precios en MXN, sujetos a cambios sin previo aviso. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
+              ? "Precios ilustrativos. La disponibilidad es una réplica de la información pública del sitio web de Madreceiba a mediados de dic 2026 y no afecta de ninguna manera al master plan original. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
               : "Precios y planes se comparten en la cotización por WhatsApp. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."}
           </p>
         </div>

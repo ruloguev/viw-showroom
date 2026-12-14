@@ -64,6 +64,14 @@ export const metadata: Metadata = {
   icons: {
     icon: "/madreceiba/icon.svg",
   },
+  robots: {
+    index: false,
+    follow: false,
+    googleBot: {
+      index: false,
+      follow: false,
+    },
+  },
 };
 
 export const viewport: Viewport = {
