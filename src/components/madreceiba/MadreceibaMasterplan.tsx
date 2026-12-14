@@ -83,6 +83,7 @@ export default function MadreceibaMasterplan({
   });
   const [hoveredLot, setHoveredLot] = useState<LandLot | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [hasInteracted, setHasInteracted] = useState(false);
 
   const availableLots = useMemo(
     () => lots.filter((lot) => lot.status === "available"),
@@ -112,6 +113,7 @@ export default function MadreceibaMasterplan({
 
   const zoomAt = useCallback(
     (nextScale: number, clientX?: number, clientY?: number) => {
+      setHasInteracted(true);
       const viewport = viewportRef.current;
       setTransform((current) => {
         const scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
@@ -161,6 +163,7 @@ export default function MadreceibaMasterplan({
         Math.abs(event.clientX - dragRef.current.startX) +
         Math.abs(event.clientY - dragRef.current.startY);
       if (travelled > 7) {
+        setHasInteracted(true);
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
           dragRef.current.captured = true;
@@ -385,19 +388,19 @@ export default function MadreceibaMasterplan({
                 }}
                 aria-label="Abrir la experiencia Construye tus sueños del lote C1-79"
               >
-                <span className="mrd-glass flex items-center gap-2.5 rounded-full py-1.5 pl-2 pr-3.5 shadow-2xl transition-transform group-hover:-translate-y-0.5">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D33E00] text-white">
-                    <Play className="ml-0.5 h-3 w-3 fill-current" />
+                <span className="mrd-glass flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 shadow-2xl transition-transform group-hover:-translate-y-0.5 md:gap-2.5 md:py-1.5 md:pl-2 md:pr-3.5">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D33E00] text-white md:h-8 md:w-8">
+                    <Play className="ml-0.5 h-2.5 w-2.5 fill-current md:h-3 md:w-3" />
                   </span>
                   <span className="text-left">
-                    <span className="mrd-mono block text-[6px] text-[#F1E8DD]/45">
+                    <span className="mrd-mono block text-[5.5px] text-[#F1E8DD]/45 md:text-[6px]">
                       C1-79 · Lote muestra
                     </span>
-                    <span className="mrd-serif mt-0.5 block whitespace-nowrap text-[15px] leading-none text-[#F1E8DD]">
+                    <span className="mrd-serif mt-0.5 block whitespace-nowrap text-[12px] leading-none text-[#F1E8DD] md:text-[15px]">
                       Construye tus sueños
                     </span>
                   </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[#F1E8DD]/35 transition-colors group-hover:text-[#D33E00]" />
+                  <ArrowUpRight className="h-3 w-3 text-[#F1E8DD]/35 transition-colors group-hover:text-[#D33E00] md:h-3.5 md:w-3.5" />
                 </span>
                 <span className="mx-auto block h-3.5 w-px bg-[#D33E00]" />
               </button>
@@ -694,9 +697,16 @@ export default function MadreceibaMasterplan({
             Muestra
           </span>
         </div>
+        <p
+          className={`mrd-mono mt-1.5 text-[5.5px] text-[#1B2526]/42 transition-opacity duration-300 ${
+            hasInteracted ? "opacity-0" : "opacity-100"
+          }`}
+        >
+          Arrastra y pellizca para explorar
+        </p>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-[86px] left-1/2 z-20 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/72 p-1.5 backdrop-blur-md md:left-auto md:right-6 md:translate-x-0 lg:bottom-[106px]">
+      <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/72 p-1 backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-1.5 md:p-1.5 lg:bottom-[106px]">
         <button
           type="button"
           onClick={() => zoomAt(transform.scale * 1.18)}
@@ -733,12 +743,6 @@ export default function MadreceibaMasterplan({
         <Move className="h-3.5 w-3.5 text-[#1B2526]/35" />
         <p className="mrd-mono text-[6px] text-[#1B2526]/40">
           Arrastra para mover · rueda o botones para acercar
-        </p>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-[76px] z-10 flex justify-center md:hidden">
-        <p className="mrd-mono text-[6px] text-[#1B2526]/45">
-          Arrastra y pellizca para explorar
         </p>
       </div>
     </section>

@@ -25,6 +25,8 @@ interface MadreceibaTopBarProps {
   onNavigate: (view: LandView) => void;
   onOpenLobby: () => void;
   onOpenAdmin: () => void;
+  onOpenDisclaimer?: () => void;
+  mobileAssistant?: React.ReactNode;
 }
 
 export default function MadreceibaTopBar({
@@ -36,6 +38,8 @@ export default function MadreceibaTopBar({
   onNavigate,
   onOpenLobby,
   onOpenAdmin,
+  onOpenDisclaimer,
+  mobileAssistant,
 }: MadreceibaTopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const isAdvisor = mode === "advisor";
@@ -49,7 +53,7 @@ export default function MadreceibaTopBar({
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[88px] bg-gradient-to-b from-[#101b17]/94 via-[#101b17]/62 to-transparent" />
-        <div className="pointer-events-auto relative flex h-[70px] items-center justify-between gap-4 px-4 md:h-[78px] md:px-6">
+        <div className="pointer-events-auto relative flex h-[70px] items-center justify-between gap-2 px-3.5 sm:gap-4 sm:px-4 md:h-[78px] md:px-6">
           <div className="flex min-w-0 items-center gap-4">
             <button
               type="button"
@@ -57,7 +61,10 @@ export default function MadreceibaTopBar({
               className="group flex items-center gap-3 text-left"
               aria-label="Volver a la portada de Madreceiba"
             >
-              <MadreceibaLogo className="h-[19px] w-auto md:h-[23px]" priority />
+              <MadreceibaLogo
+                className="h-[17px] w-auto sm:h-[19px] md:h-[23px]"
+                priority
+              />
             </button>
             <span className="hidden h-7 w-px bg-[#F1E8DD]/16 md:block" />
             <div className="hidden md:block">
@@ -70,7 +77,7 @@ export default function MadreceibaTopBar({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 md:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 md:gap-2.5">
             <div className="hidden items-center gap-2.5 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/35 px-3 py-2 backdrop-blur-md lg:flex">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#8FC9A8] opacity-40" />
@@ -84,6 +91,10 @@ export default function MadreceibaTopBar({
                 {isAdvisor ? `desde ${formatMxn(priceFrom)}` : "precios a cotizar"}
               </span>
             </div>
+
+            {mobileAssistant ? (
+              <div className="md:hidden">{mobileAssistant}</div>
+            ) : null}
 
             <MadreceibaAudioToggle />
 
@@ -120,7 +131,7 @@ export default function MadreceibaTopBar({
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#F1E8DD]/16 bg-[#101b17]/40 text-[#F1E8DD]/75 backdrop-blur-md md:hidden"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-[#F1E8DD]/16 bg-[#101b17]/40 text-[#F1E8DD]/75 backdrop-blur-md sm:h-10 sm:w-10 md:hidden"
               aria-label="Abrir menú"
             >
               <span className="flex flex-col gap-1">
@@ -236,9 +247,24 @@ export default function MadreceibaTopBar({
                   Portada
                 </button>
               </div>
-              <p className="mt-6 text-[9px] leading-relaxed text-[#F1E8DD]/24">
-                {MADRECEIBA_PROJECT.shortLocation} · {MADRECEIBA_PROJECT.delivery}
-              </p>
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <p className="text-[9px] leading-relaxed text-[#F1E8DD]/24">
+                  {MADRECEIBA_PROJECT.shortLocation} ·{" "}
+                  {MADRECEIBA_PROJECT.delivery}
+                </p>
+                {onOpenDisclaimer ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onOpenDisclaimer();
+                    }}
+                    className="mrd-mono text-[7.5px] text-[#F1E8DD]/50 underline decoration-[#F1E8DD]/25 underline-offset-4"
+                  >
+                    Aviso legal
+                  </button>
+                ) : null}
+              </div>
               <div className="mt-5 flex justify-end border-t border-[#F1E8DD]/10 pt-4">
                 <MadreceibaSeal />
               </div>

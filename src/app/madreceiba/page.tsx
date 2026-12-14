@@ -8,6 +8,9 @@ import DreamLotExperience from "@/components/madreceiba/DreamLotExperience";
 import LotDetailDrawer from "@/components/madreceiba/LotDetailDrawer";
 import MadreceibaAdmin from "@/components/madreceiba/MadreceibaAdmin";
 import MadreceibaAmenities from "@/components/madreceiba/MadreceibaAmenities";
+import MadreceibaDisclaimerModal, {
+  MADRECEIBA_DISCLAIMER_STORAGE_KEY,
+} from "@/components/madreceiba/MadreceibaDisclaimerModal";
 import MadreceibaLobby from "@/components/madreceiba/MadreceibaLobby";
 import MadreceibaLocation from "@/components/madreceiba/MadreceibaLocation";
 import MadreceibaLotsExplorer, {
@@ -119,6 +122,7 @@ export default function MadreceibaPage() {
   const [dreamOpen, setDreamOpen] = useState(false);
   const [dreamLotCode, setDreamLotCode] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState(
     MADRECEIBA_PROJECT.scenes[0]?.id ?? "pano-general",
   );
@@ -211,6 +215,29 @@ export default function MadreceibaPage() {
       }
     } catch {
       // sessionStorage can be unavailable.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const seen = window.localStorage.getItem(
+        MADRECEIBA_DISCLAIMER_STORAGE_KEY,
+      );
+      if (!seen) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setDisclaimerOpen(true);
+      }
+    } catch {
+      // localStorage can be unavailable.
+    }
+  }, []);
+
+  const handleCloseDisclaimer = useCallback(() => {
+    setDisclaimerOpen(false);
+    try {
+      window.localStorage.setItem(MADRECEIBA_DISCLAIMER_STORAGE_KEY, "1");
+    } catch {
+      // localStorage can be unavailable.
     }
   }, []);
 
@@ -427,8 +454,33 @@ export default function MadreceibaPage() {
           onClose={() => setAdminOpen(false)}
         />
       ) : null}
+      <MadreceibaDisclaimerModal
+        open={disclaimerOpen}
+        onClose={handleCloseDisclaimer}
+      />
     </>
   );
+
+  const jarvisProps = {
+    inventoryContext: lots,
+    onExecuteAction: handleJarvisAction,
+    endpoint: "/api/madreceiba-jarvis",
+    assistantLabel: "Asistente Madreceiba",
+    compactInventory: compactInventoryForMode,
+    pronunciations: {
+      Madreceiba: "Mad-re-sei-ba",
+      "C1-79": "lote C uno setenta y nueve",
+      MSI: "meses sin intereses",
+      "m²": "metros cuadrados",
+    },
+    theme: {
+      accent: "#E8734A",
+      surface: "rgba(16, 27, 23, 0.86)",
+      border: "rgba(232, 115, 74, 0.42)",
+      text: "#F1E8DD",
+      muted: "rgba(241, 232, 221, 0.36)",
+    },
+  };
 
   if (showLobby) {
     return (
@@ -439,6 +491,7 @@ export default function MadreceibaPage() {
           onEnter={handleEnterShowroom}
           onExploreLots={handleExploreLots}
           onOpenDream={() => handleOpenDream()}
+          onOpenDisclaimer={() => setDisclaimerOpen(true)}
         />
         {sharedOverlays}
       </>
@@ -456,6 +509,10 @@ export default function MadreceibaPage() {
         onNavigate={handleNavigateView}
         onOpenLobby={handleOpenLobby}
         onOpenAdmin={() => setAdminOpen(true)}
+        onOpenDisclaimer={() => setDisclaimerOpen(true)}
+        mobileAssistant={
+          <JarvisVoiceAssistant {...jarvisProps} variant="inline" />
+        }
       />
 
       <MadreceibaNav
@@ -536,24 +593,8 @@ export default function MadreceibaPage() {
       {sharedOverlays}
 
       <JarvisVoiceAssistant
-        inventoryContext={lots}
-        onExecuteAction={handleJarvisAction}
-        endpoint="/api/madreceiba-jarvis"
-        assistantLabel="Asistente Madreceiba"
-        compactInventory={compactInventoryForMode}
-        pronunciations={{
-          Madreceiba: "Mad-re-sei-ba",
-          "C1-79": "lote C uno setenta y nueve",
-          MSI: "meses sin intereses",
-          "m²": "metros cuadrados",
-        }}
-        theme={{
-          accent: "#E8734A",
-          surface: "rgba(16, 27, 23, 0.86)",
-          border: "rgba(232, 115, 74, 0.42)",
-          text: "#F1E8DD",
-          muted: "rgba(241, 232, 221, 0.36)",
-        }}
+        {...jarvisProps}
+        className="hidden md:flex"
       />
     </div>
   );

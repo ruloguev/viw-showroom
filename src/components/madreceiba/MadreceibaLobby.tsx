@@ -18,6 +18,7 @@ interface MadreceibaLobbyProps {
   onEnter: () => void;
   onExploreLots: () => void;
   onOpenDream: () => void;
+  onOpenDisclaimer: () => void;
 }
 
 export default function MadreceibaLobby({
@@ -26,8 +27,29 @@ export default function MadreceibaLobby({
   onEnter,
   onExploreLots,
   onOpenDream,
+  onOpenDisclaimer,
 }: MadreceibaLobbyProps) {
   const { lots } = useMadreceibaInventory();
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [previousSlide, setPreviousSlide] = useState<number | null>(null);
+  const activeSlideRef = useRef(0);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const next = (activeSlideRef.current + 1) % LOBBY_MEDIA.length;
+      setPreviousSlide(activeSlideRef.current);
+      setActiveSlide(next);
+      activeSlideRef.current = next;
+    }, slideDuration(LOBBY_MEDIA[activeSlideRef.current]));
+
+    return () => window.clearTimeout(timer);
+  }, [activeSlide]);
+
+  useEffect(() => {
+    if (previousSlide === null) return;
+    const timer = window.setTimeout(() => setPreviousSlide(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [previousSlide]);
 
   const live = useMemo(() => {
     const available = lots.filter((lot) => lot.status === "available");
@@ -49,19 +71,22 @@ export default function MadreceibaLobby({
   }, [lots]);
 
   return (
-    <section className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-[#101b17] text-[#F1E8DD]">
+    <section className="relative min-h-dvh w-full overflow-x-hidden bg-[#101b17] text-[#F1E8DD] md:h-dvh md:overflow-hidden">
       <div className="absolute inset-0">
-        <LobbyBackdrop />
+        <LobbyBackdrop active={activeSlide} previous={previousSlide} />
         <div className="absolute inset-0 bg-[#101b17]/28" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#101b17]/94 via-[#101b17]/45 to-[#101b17]/12" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/92 via-transparent to-[#101b17]/62" />
         <div className="absolute inset-0 mrd-topo opacity-60" />
       </div>
 
-      <div className="relative z-10 flex h-full flex-col">
-        <header className="flex items-start justify-between px-5 pt-5 md:px-8 md:pt-7">
+      <div className="relative z-10 flex min-h-dvh flex-col md:h-full">
+        <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5 md:px-8 md:pt-7">
           <div className="flex items-center gap-4">
-            <MadreceibaLogo className="h-[23px] w-auto md:h-[29px]" priority />
+            <MadreceibaLogo
+              className="h-[19px] w-auto sm:h-[23px] md:h-[29px]"
+              priority
+            />
             <span className="hidden h-8 w-px bg-[#F1E8DD]/16 sm:block" />
             <div className="hidden sm:block">
               <p className="mrd-mono text-[7px] text-[#F1E8DD]/42">
@@ -74,17 +99,20 @@ export default function MadreceibaLobby({
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="flex items-center gap-1.5 rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/35 px-2.5 py-1.5 text-[8px] font-medium tracking-[0.03em] text-[#F1E8DD]/62 backdrop-blur-md">
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/35 px-2.5 py-1.5 text-[8px] font-medium tracking-[0.03em] text-[#F1E8DD]/62 backdrop-blur-md sm:flex">
               <MapPin className="h-2.5 w-2.5 text-[#A376E1]" />
-              <span className="hidden sm:inline">San Ignacio, Yucatán</span>
-              <span className="sm:hidden">Mérida</span>
+              <span>San Ignacio, Yucatán</span>
             </span>
             <MadreceibaAudioToggle />
-            <MadreceibaModeSwitch mode={mode} onChange={onModeChange} />
+            <MadreceibaModeSwitch
+              mode={mode}
+              onChange={onModeChange}
+              collapseLabels
+            />
           </div>
         </header>
 
-        <div className="flex flex-1 items-center px-5 pb-28 pt-10 md:px-8 md:pb-24">
+        <div className="flex flex-1 items-center px-4 pb-4 pt-6 sm:px-5 md:px-8 md:pb-24 md:pt-10">
           <div className="w-full max-w-[760px]">
             <div className="mrd-animate-rise flex items-center gap-2.5">
               <span className="h-px w-8 bg-[#D33E00]" />
@@ -93,22 +121,22 @@ export default function MadreceibaLobby({
               </p>
             </div>
 
-            <h1 className="mrd-serif mrd-animate-rise mrd-delay-1 mt-5 max-w-[720px] text-[clamp(3.2rem,7.6vw,7.3rem)] font-light leading-[0.88] tracking-[-0.06em]">
+            <h1 className="mrd-serif mrd-animate-rise mrd-delay-1 mt-4 max-w-[720px] text-[clamp(2.65rem,11vw,3.35rem)] font-light leading-[0.88] tracking-[-0.06em] sm:mt-5 sm:text-[clamp(3.2rem,7.6vw,7.3rem)]">
               Un lugar para
               <br />
               <span className="italic text-[#F1E8DD]/78">echar raíces.</span>
             </h1>
 
-            <p className="mrd-animate-rise mrd-delay-2 mt-6 max-w-[430px] text-[11px] leading-[1.75] text-[#F1E8DD]/58 md:text-[12px]">
+            <p className="mrd-animate-rise mrd-delay-2 mt-4 max-w-[430px] text-[11px] leading-[1.7] text-[#F1E8DD]/58 sm:mt-6 md:text-[12px] md:leading-[1.75]">
               Terrenos residenciales premium entre naturaleza, casa club y más
               de 18 amenidades. A 12 minutos de Mérida y del Puerto de Progreso.
             </p>
 
-            <div className="mrd-animate-rise mrd-delay-3 mt-8 flex flex-wrap items-center gap-3">
+            <div className="mrd-animate-rise mrd-delay-3 mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               <button
                 type="button"
                 onClick={onEnter}
-                className="group flex items-center gap-3 rounded-full bg-[#F1E8DD] px-5 py-3.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#1b2526] transition-colors hover:bg-white md:px-6"
+                className="group flex items-center gap-3 rounded-full bg-[#F1E8DD] px-5 py-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#1b2526] transition-colors hover:bg-white sm:py-3.5 md:px-6"
               >
                 Explorar la etapa 1
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1b2526] text-[#F1E8DD] transition-transform group-hover:translate-x-0.5">
@@ -118,14 +146,14 @@ export default function MadreceibaLobby({
               <button
                 type="button"
                 onClick={onExploreLots}
-                className="group flex items-center gap-2 rounded-full border border-[#F1E8DD]/20 px-5 py-3.5 text-[9px] font-medium uppercase tracking-[0.1em] text-[#F1E8DD]/72 backdrop-blur-sm transition-colors hover:border-[#F1E8DD]/40 hover:text-[#F1E8DD]"
+                className="group flex items-center gap-2 rounded-full border border-[#F1E8DD]/20 px-5 py-3 text-[9px] font-medium uppercase tracking-[0.1em] text-[#F1E8DD]/72 backdrop-blur-sm transition-colors hover:border-[#F1E8DD]/40 hover:text-[#F1E8DD] sm:py-3.5"
               >
                 Ver lotes disponibles
                 <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </button>
             </div>
 
-            <div className="mrd-animate-rise mrd-delay-4 mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-[#F1E8DD]/12 pt-5">
+            <div className="mrd-animate-rise mrd-delay-4 mt-7 flex flex-wrap gap-x-6 gap-y-3 border-t border-[#F1E8DD]/12 pt-4 sm:mt-10 sm:gap-x-8 sm:gap-y-4 sm:pt-5">
               <Stat
                 value={String(live.available).padStart(2, "0")}
                 label="disponibles"
@@ -208,13 +236,28 @@ export default function MadreceibaLobby({
           </button>
         </div>
 
-        <div className="absolute inset-x-5 bottom-24 z-10 flex items-center justify-between md:hidden">
-          <p className="mrd-mono text-[7px] text-[#F1E8DD]/30">
-            {MADRECEIBA_PROJECT.shortLocation}
-          </p>
-          <p className="mrd-mono text-[7px] text-[#F1E8DD]/30">
-            {MADRECEIBA_PROJECT.delivery}
-          </p>
+        <div
+          className="mt-auto flex flex-col gap-3 px-4 pb-4 pt-1 sm:px-5 md:hidden"
+          style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="flex items-center justify-between gap-2 border-t border-[#F1E8DD]/10 pt-2.5">
+            <p className="mrd-mono text-[6.5px] text-[#F1E8DD]/38">
+              {MADRECEIBA_PROJECT.shortLocation}
+            </p>
+            <button
+              type="button"
+              onClick={onOpenDisclaimer}
+              className="mrd-mono text-[6.5px] text-[#F1E8DD]/52 underline decoration-[#F1E8DD]/25 underline-offset-4 transition-colors hover:text-[#F1E8DD]"
+            >
+              Aviso legal
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <LobbyDots active={activeSlide} />
+            <div className="rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/52 px-3 py-1.5 backdrop-blur-md">
+              <MadreceibaSeal />
+            </div>
+          </div>
         </div>
 
         <div className="absolute inset-x-5 bottom-8 z-10 hidden items-center justify-between md:flex md:px-3">
@@ -223,13 +266,6 @@ export default function MadreceibaLobby({
               ? "Precios ilustrativos. La disponibilidad es una réplica de la información pública del sitio web de Madreceiba a mediados de dic 2026 y no afecta de ninguna manera al master plan original. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
               : "Precios y planes se comparten en la cotización por WhatsApp. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."}
           </p>
-        </div>
-      </div>
-
-      {/* Mobile seal · bottom-right over the cover, clear of the progress dots */}
-      <div className="pointer-events-none absolute bottom-3 right-4 z-20 md:hidden">
-        <div className="rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/52 px-3 py-1.5 backdrop-blur-md">
-          <MadreceibaSeal />
         </div>
       </div>
     </section>
@@ -330,28 +366,28 @@ function LobbyMediaLayer({
   );
 }
 
-function LobbyBackdrop() {
-  const [active, setActive] = useState(0);
-  const [previous, setPrevious] = useState<number | null>(null);
-  const activeRef = useRef(0);
+function LobbyDots({ active }: { active: number }) {
+  return (
+    <div className="pointer-events-none flex items-center gap-1.5">
+      {LOBBY_MEDIA.map((slide, index) => (
+        <span
+          key={slide.src}
+          className={`block h-0.5 rounded-full transition-all duration-500 ${
+            index === active ? "w-5 bg-[#F1E8DD]" : "w-2 bg-[#F1E8DD]/28"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      const next = (activeRef.current + 1) % LOBBY_MEDIA.length;
-      setPrevious(activeRef.current);
-      setActive(next);
-      activeRef.current = next;
-    }, slideDuration(LOBBY_MEDIA[activeRef.current]));
-
-    return () => window.clearTimeout(timer);
-  }, [active]);
-
-  useEffect(() => {
-    if (previous === null) return;
-    const timer = window.setTimeout(() => setPrevious(null), 1600);
-    return () => window.clearTimeout(timer);
-  }, [previous]);
-
+function LobbyBackdrop({
+  active,
+  previous,
+}: {
+  active: number;
+  previous: number | null;
+}) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#101b17]">
       {previous !== null && previous !== active ? (
@@ -368,15 +404,8 @@ function LobbyBackdrop() {
         active
       />
 
-      <div className="pointer-events-none absolute bottom-[60px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 md:bottom-6">
-        {LOBBY_MEDIA.map((slide, index) => (
-          <span
-            key={slide.src}
-            className={`block h-0.5 rounded-full transition-all duration-500 ${
-              index === active ? "w-5 bg-[#F1E8DD]" : "w-2 bg-[#F1E8DD]/28"
-            }`}
-          />
-        ))}
+      <div className="pointer-events-none absolute bottom-6 left-1/2 z-10 hidden -translate-x-1/2 md:flex">
+        <LobbyDots active={active} />
       </div>
     </div>
   );
