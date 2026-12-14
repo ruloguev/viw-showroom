@@ -113,10 +113,12 @@ export default function MadreceibaLobby({
           next={nextSlide}
           onReady={markSlideReady}
         />
-        <div className="absolute inset-0 bg-[#101b17]/28" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#101b17]/94 via-[#101b17]/45 to-[#101b17]/12" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/92 via-transparent to-[#101b17]/62" />
-        <div className="absolute inset-0 mrd-topo opacity-60" />
+        <div className="pointer-events-none absolute inset-0 z-[3]">
+          <div className="absolute inset-0 bg-[#101b17]/28" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#101b17]/94 via-[#101b17]/45 to-[#101b17]/12" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/92 via-transparent to-[#101b17]/62" />
+          <div className="absolute inset-0 mrd-topo opacity-60" />
+        </div>
       </div>
 
       <div className="relative z-10 flex min-h-dvh flex-col md:h-full">
@@ -485,7 +487,7 @@ function LobbyBackdrop({
   onReady: (index: number) => void;
 }) {
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#101b17]">
+    <div className="absolute inset-0 isolate z-0 overflow-hidden bg-[#101b17]">
       {LOBBY_MEDIA.map((slide, index) => {
         const role =
           index === active
