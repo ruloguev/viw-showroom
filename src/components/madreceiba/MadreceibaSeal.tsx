@@ -36,12 +36,12 @@ export default function MadreceibaSeal({
         </span>
       </span>
 
-      <span className="h-4 w-px bg-[#F1E8DD]/18" />
+      <span className="h-4 w-px bg-[#F1E8DD]/24" />
 
-      <span className="mrd-mono text-[5.5px] uppercase leading-[1.7] tracking-[0.16em] text-[#F1E8DD]/32">
+      <span className="mrd-mono text-[5.5px] uppercase leading-[1.7] tracking-[0.16em] text-[#F1E8DD]/48">
         Una tecnología
         <br />
-        <span className="text-[#F1E8DD]/52">diseñada por Ultea</span>
+        <span className="text-[#F1E8DD]/72">diseñada por Ultea</span>
       </span>
     </div>
   );

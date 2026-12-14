@@ -217,7 +217,7 @@ export default function MadreceibaLobby({
           </p>
         </div>
 
-        <div className="absolute inset-x-5 bottom-5 z-10 hidden items-center justify-between md:flex md:px-3">
+        <div className="absolute inset-x-5 bottom-8 z-10 hidden items-center justify-between md:flex md:px-3">
           <p className="max-w-[440px] text-[8px] leading-relaxed text-[#F1E8DD]/24">
             {mode === "advisor"
               ? "Precios en MXN, sujetos a cambios sin previo aviso. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
@@ -228,7 +228,9 @@ export default function MadreceibaLobby({
 
       {/* Mobile seal · bottom-right over the cover, clear of the progress dots */}
       <div className="pointer-events-none absolute bottom-3 right-4 z-20 md:hidden">
-        <MadreceibaSeal />
+        <div className="rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/52 px-3 py-1.5 backdrop-blur-md">
+          <MadreceibaSeal />
+        </div>
       </div>
     </section>
   );
