@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MadreceibaAudioToggle from "@/components/madreceiba/MadreceibaAudioToggle";
 import MadreceibaLogo from "@/components/madreceiba/MadreceibaLogo";
 import MadreceibaModeSwitch from "@/components/madreceiba/MadreceibaModeSwitch";
+import MadreceibaSeal from "@/components/madreceiba/MadreceibaSeal";
 import { useMadreceibaInventory } from "@/context/MadreceibaInventoryContext";
 import { MADRECEIBA_PROJECT } from "@/data/madreceiba";
 import { formatMxn } from "@/lib/madreceiba";
@@ -222,11 +223,12 @@ export default function MadreceibaLobby({
               ? "Precios en MXN, sujetos a cambios sin previo aviso. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
               : "Precios y planes se comparten en la cotización por WhatsApp. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."}
           </p>
-          <p className="mrd-mono text-[7px] text-[#F1E8DD]/22">
-            Una experiencia{" "}
-            <span className="text-[#F1E8DD]/45">viw</span>
-          </p>
         </div>
+      </div>
+
+      {/* Mobile seal · bottom-right over the cover, clear of the progress dots */}
+      <div className="pointer-events-none absolute bottom-3 right-4 z-20 md:hidden">
+        <MadreceibaSeal />
       </div>
     </section>
   );
@@ -276,18 +278,27 @@ const LOBBY_MEDIA: LobbySlide[] = [
   },
 ];
 
-const SLIDE_MS = 8000;
+const IMAGE_SLIDE_MS = 7000;
+const VIDEO_SLIDE_MS = 3600;
+
+function slideDuration(slide: LobbySlide) {
+  // The showroom clips are ~3.1 s. Looping them inside an 8 s slot reads as
+  // the same animation playing three times, so video slots get one play.
+  return slide.type === "video" ? VIDEO_SLIDE_MS : IMAGE_SLIDE_MS;
+}
 
 function LobbyMediaLayer({
   slide,
+  index,
   active,
 }: {
   slide: LobbySlide;
+  index: number;
   active: boolean;
 }) {
   return (
     <div
-      className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${
+      className={`absolute inset-0 transition-opacity duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         active ? "opacity-100" : "opacity-0"
       }`}
       aria-hidden="true"
@@ -299,18 +310,19 @@ function LobbyMediaLayer({
           poster={slide.poster}
           autoPlay
           muted
-          loop
           playsInline
           preload="auto"
         />
       ) : (
-        <Image
-          src={slide.src}
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
+        <div className="absolute inset-0 overflow-hidden">
+          <Image
+            src={slide.src}
+            alt=""
+            fill
+            sizes="100vw"
+            className={`object-cover mrd-kenburns-${(index % 3) + 1}`}
+          />
+        </div>
       )}
     </div>
   );
@@ -322,14 +334,15 @@ function LobbyBackdrop() {
   const activeRef = useRef(0);
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       const next = (activeRef.current + 1) % LOBBY_MEDIA.length;
       setPrevious(activeRef.current);
       setActive(next);
       activeRef.current = next;
-    }, SLIDE_MS);
-    return () => window.clearInterval(timer);
-  }, []);
+    }, slideDuration(LOBBY_MEDIA[activeRef.current]));
+
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   useEffect(() => {
     if (previous === null) return;
@@ -340,9 +353,18 @@ function LobbyBackdrop() {
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#101b17]">
       {previous !== null && previous !== active ? (
-        <LobbyMediaLayer slide={LOBBY_MEDIA[previous]} active={false} />
+        <LobbyMediaLayer
+          slide={LOBBY_MEDIA[previous]}
+          index={previous}
+          active={false}
+        />
       ) : null}
-      <LobbyMediaLayer key={active} slide={LOBBY_MEDIA[active]} active />
+      <LobbyMediaLayer
+        key={active}
+        slide={LOBBY_MEDIA[active]}
+        index={active}
+        active
+      />
 
       <div className="pointer-events-none absolute bottom-[60px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 md:bottom-6">
         {LOBBY_MEDIA.map((slide, index) => (

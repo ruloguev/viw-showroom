@@ -10,6 +10,7 @@ import { useState } from "react";
 import MadreceibaAudioToggle from "@/components/madreceiba/MadreceibaAudioToggle";
 import MadreceibaLogo from "@/components/madreceiba/MadreceibaLogo";
 import MadreceibaModeSwitch from "@/components/madreceiba/MadreceibaModeSwitch";
+import MadreceibaSeal from "@/components/madreceiba/MadreceibaSeal";
 import { MADRECEIBA_NAV } from "@/components/madreceiba/nav-items";
 import { MADRECEIBA_PROJECT } from "@/data/madreceiba";
 import { formatMxn, whatsappLink } from "@/lib/madreceiba";
@@ -238,6 +239,9 @@ export default function MadreceibaTopBar({
               <p className="mt-6 text-[9px] leading-relaxed text-[#F1E8DD]/24">
                 {MADRECEIBA_PROJECT.shortLocation} · {MADRECEIBA_PROJECT.delivery}
               </p>
+              <div className="mt-5 flex justify-end border-t border-[#F1E8DD]/10 pt-4">
+                <MadreceibaSeal />
+              </div>
             </div>
           </div>
         </div>

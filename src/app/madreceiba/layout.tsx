@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Space_Mono } from "next/font/google";
+import MadreceibaSeal from "@/components/madreceiba/MadreceibaSeal";
 import { MadreceibaAudioProvider } from "@/context/MadreceibaAudioContext";
 import { MadreceibaInventoryProvider } from "@/context/MadreceibaInventoryContext";
 import "./madreceiba.css";
@@ -83,6 +84,13 @@ export default function MadreceibaLayout({
       <MadreceibaAudioProvider>
         <MadreceibaInventoryProvider>{children}</MadreceibaInventoryProvider>
       </MadreceibaAudioProvider>
+
+      {/* Desktop seal · bottom-right corner */}
+      <div className="pointer-events-none fixed bottom-2.5 right-3 z-[55] hidden md:block">
+        <div className="rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/42 px-3 py-1.5 backdrop-blur-md">
+          <MadreceibaSeal />
+        </div>
+      </div>
     </div>
   );
 }
