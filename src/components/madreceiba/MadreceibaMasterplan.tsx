@@ -57,6 +57,18 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function zoomToSliderValue(scale: number) {
+  return scale <= 1
+    ? ((scale - 0.55) / 0.45) * 50
+    : 50 + ((scale - 1) / (MAX_SCALE - 1)) * 50;
+}
+
+function sliderValueToZoom(value: number) {
+  return value <= 50
+    ? 0.55 + (value / 50) * 0.45
+    : 1 + ((value - 50) / 50) * (MAX_SCALE - 1);
+}
+
 export default function MadreceibaMasterplan({
   lots,
   mode,
@@ -711,14 +723,15 @@ export default function MadreceibaMasterplan({
         onPointerDown={(event) => event.stopPropagation()}
         onPointerMove={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
+        style={{ touchAction: "none", overscrollBehavior: "contain" }}
       >
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale * 1.18)}
+          onClick={() => zoomAt(transform.scale / 1.18)}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E8DD]/10 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/20 md:h-8 md:w-8"
-          aria-label="Acercar masterplan"
+          aria-label="Alejar masterplan"
         >
-          <Plus className="h-3.5 w-3.5" />
+          <Minus className="h-3.5 w-3.5" />
         </button>
         <span className="mrd-mono min-w-9 text-center text-[8px] font-semibold text-[#F1E8DD]/90">
           {Math.round(transform.scale * 100)}%
@@ -726,23 +739,23 @@ export default function MadreceibaMasterplan({
         <input
           aria-label="Nivel de zoom del masterplan"
           type="range"
-          min={MIN_SCALE}
-          max={MAX_SCALE}
-          step={0.01}
-          value={transform.scale}
-          onChange={(event) => zoomAt(Number(event.currentTarget.value))}
+          min={0}
+          max={100}
+          step={1}
+          value={zoomToSliderValue(transform.scale)}
+          onChange={(event) => zoomAt(sliderValueToZoom(Number(event.currentTarget.value)))}
           onPointerDown={(event) => event.stopPropagation()}
           onPointerMove={(event) => event.stopPropagation()}
           onPointerUp={(event) => event.stopPropagation()}
-          className="h-8 w-[88px] cursor-pointer accent-[#8FC9A8] md:w-24"
+          className="h-8 w-[88px] cursor-pointer touch-none accent-[#8FC9A8] md:w-24"
         />
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale * 0.85)}
+          onClick={() => zoomAt(transform.scale * 1.18)}
           className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F1E8DD]/10 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/20 md:h-8 md:w-8"
-          aria-label="Alejar masterplan"
+          aria-label="Acercar masterplan"
         >
-          <Minus className="h-3.5 w-3.5" />
+          <Plus className="h-3.5 w-3.5" />
         </button>
         <span className="mx-0.5 h-4 w-px bg-[#F1E8DD]/12" />
         <button
