@@ -76,6 +76,8 @@ export default function MadreceibaMasterplan({
     originY: 0,
     moved: 0,
   });
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ distance: number; scale: number } | null>(null);
   const [transform, setTransform] = useState<MapTransform>({
     x: 0,
     y: 0,
@@ -141,6 +143,17 @@ export default function MadreceibaMasterplan({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointersRef.current.size === 2) {
+      const [first, second] = [...pointersRef.current.values()];
+      pinchRef.current = {
+        distance: Math.hypot(first.x - second.x, first.y - second.y),
+        scale: transform.scale,
+      };
+      dragRef.current.active = false;
+      setDragging(false);
+      return;
+    }
     dragRef.current = {
       active: true,
       captured: false,
@@ -157,6 +170,20 @@ export default function MadreceibaMasterplan({
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (pointersRef.current.has(event.pointerId)) {
+      pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (pinchRef.current && pointersRef.current.size >= 2) {
+      const [first, second] = [...pointersRef.current.values()];
+      const distance = Math.hypot(first.x - second.x, first.y - second.y);
+      zoomAt(
+        pinchRef.current.scale * (distance / pinchRef.current.distance),
+        (first.x + second.x) / 2,
+        (first.y + second.y) / 2,
+      );
+      setHasInteracted(true);
+      return;
+    }
     if (!dragRef.current.active) return;
     if (!dragRef.current.captured) {
       const travelled =
@@ -186,6 +213,8 @@ export default function MadreceibaMasterplan({
   }
 
   function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
+    pointersRef.current.delete(event.pointerId);
+    if (pointersRef.current.size < 2) pinchRef.current = null;
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
     setDragging(false);
@@ -226,6 +255,7 @@ export default function MadreceibaMasterplan({
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
         style={{ touchAction: "none" }}
       >
         <div
