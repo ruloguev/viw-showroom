@@ -4,8 +4,9 @@ interface MadreceibaSealProps {
 }
 
 /**
- * VIW attribution seal used across the Madreceiba showroom. The wordmark is a
- * compact serif lockup plus the brand mark, followed by the studio credit.
+ * VIW attribution seal used across the Madreceiba showroom. The wordmark
+ * mirrors the original viw lockup (Poppins semibold, tight tracking) plus the
+ * brand mark, followed by the studio credit.
  */
 export default function MadreceibaSeal({
   className = "",
@@ -31,7 +32,7 @@ export default function MadreceibaSeal({
           />
           <circle cx="22.4" cy="7.3" r="1.7" fill="#D33E00" />
         </svg>
-        <span className="mrd-serif text-[16px] italic leading-none tracking-[-0.07em] text-[#F1E8DD]/92">
+        <span className="font-display text-[17px] font-semibold leading-none tracking-[-0.06em] text-[#F1E8DD]/95">
           viw
         </span>
       </span>

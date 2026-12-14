@@ -171,7 +171,7 @@ export default function MadreceibaLobby({
           </div>
         </div>
 
-        <div className="absolute bottom-6 right-5 hidden w-[285px] md:block lg:bottom-8 lg:right-8">
+        <div className="absolute right-5 hidden w-[285px] md:bottom-16 md:block lg:bottom-16 lg:right-8">
           <button
             type="button"
             onClick={onOpenDream}
