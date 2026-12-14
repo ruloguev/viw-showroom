@@ -207,18 +207,11 @@ export default function MadreceibaMasterplan({
         MIN_SCALE,
         MAX_SCALE,
       );
+      const focalX = (first.x + second.x) / 2;
+      const focalY = (first.y + second.y) / 2;
       const ratio = scale / pinch.scale;
-      const next = {
-        scale,
-        x: pinch.midpointX - (pinch.midpointX - pinch.originX) * ratio,
-        y: pinch.midpointY - (pinch.midpointY - pinch.originY) * ratio,
-      };
-      transformRef.current = next;
-      const canvas = viewportRef.current?.firstElementChild as HTMLDivElement | null;
-      if (canvas) {
-        canvas.style.transition = "none";
-        canvas.style.transform = `translate(calc(-50% + ${next.x}px), calc(-50% + ${next.y}px)) scale(${next.scale})`;
-      }
+      zoomAt(scale, focalX, focalY);
+      pinchRef.current = { ...pinch, distance, scale };
       return;
     }
     if (!dragRef.current.active) return;
@@ -238,22 +231,15 @@ export default function MadreceibaMasterplan({
     }
     const deltaX = event.clientX - dragRef.current.startX;
     const deltaY = event.clientY - dragRef.current.startY;
-    const current = transformRef.current;
     dragRef.current.moved = Math.max(
       dragRef.current.moved,
       Math.abs(deltaX) + Math.abs(deltaY),
     );
-    const next = {
+    setTransform((current) => ({
       ...current,
       x: dragRef.current.originX + deltaX,
       y: dragRef.current.originY + deltaY,
-    };
-    transformRef.current = next;
-    const canvas = viewportRef.current?.firstElementChild as HTMLDivElement | null;
-    if (canvas) {
-      canvas.style.transition = "none";
-      canvas.style.transform = `translate(calc(-50% + ${next.x}px), calc(-50% + ${next.y}px)) scale(${next.scale})`;
-    }
+    }));
   }
 
   function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
@@ -328,7 +314,7 @@ export default function MadreceibaMasterplan({
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
         onLostPointerCapture={finishDrag}
-        style={{ touchAction: "none" }}
+        style={{ touchAction: "pan-x pan-y pinch-zoom" }}
       >
         <div
           className="mrd-masterplan-canvas absolute left-1/2 top-1/2"
