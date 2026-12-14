@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import {
   ArrowRight,
+  ArrowLeft,
   LoaderCircle,
   MousePointer2,
   Play,
@@ -38,6 +39,7 @@ interface DreamLotExperienceProps {
   lot: LandLot | null;
   mode: MadreceibaMode;
   onClose: () => void;
+  onBackToMasterplan: () => void;
   onOpenLot?: (lot: LandLot) => void;
 }
 
@@ -50,6 +52,7 @@ export default function DreamLotExperience({
   lot,
   mode,
   onClose,
+  onBackToMasterplan,
   onOpenLot,
 }: DreamLotExperienceProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -308,6 +311,14 @@ export default function DreamLotExperience({
               </p>
             </div>
             <div className="pointer-events-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onBackToMasterplan}
+                className="mrd-glass flex h-9 items-center gap-2 rounded-full px-3 text-[7px] font-medium uppercase tracking-[0.08em] text-[#F1E8DD]/85 transition-colors hover:text-[#F1E8DD] sm:px-3.5 sm:text-[8px]"
+              >
+                <ArrowLeft className="h-3 w-3" />
+                Volver al masterplan
+              </button>
               {activeLot && onOpenLot ? (
                 <button
                   type="button"

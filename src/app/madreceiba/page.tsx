@@ -442,6 +442,10 @@ export default function MadreceibaPage() {
           lot={dreamLot}
           mode={mode}
           onClose={handleCloseDream}
+          onBackToMasterplan={() => {
+            setDreamOpen(false);
+            handleNavigateView("masterplan");
+          }}
           onOpenLot={(lot) => {
             setDreamOpen(false);
             handleOpenLot(lot);
