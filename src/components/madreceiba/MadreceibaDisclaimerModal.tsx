@@ -43,7 +43,7 @@ export default function MadreceibaDisclaimerModal({
       onClick={onClose}
     >
       <div
-        className="mrd-animate-modal relative w-full max-w-[460px] overflow-hidden rounded-[26px] border border-[#F1E8DD]/16 bg-[#101b17] p-5 text-[#F1E8DD] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:p-6"
+        className="mrd-animate-modal mrd-scrollbar relative max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto rounded-[26px] border border-[#F1E8DD]/16 bg-[#101b17] p-5 text-[#F1E8DD] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
@@ -99,11 +99,22 @@ export default function MadreceibaDisclaimerModal({
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D33E00]" />
             <span>
               <strong className="font-medium text-[#F1E8DD]">
-                Imágenes y entrega:
+                Aportaciones ilustrativas de ULTEA:
               </strong>{" "}
-              los renders, la casa concepto (lote C1-79), amenidades y fecha
-              estimada de entrega (Diciembre 2028) son de referencia y por
-              confirmar con el asesor.
+              las imágenes de la casa del lote de muestra (C1-79) y las vistas
+              360° son aportaciones de ULTEA únicamente en calidad ilustrativa.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D33E00]" />
+            <span>
+              <strong className="font-medium text-[#F1E8DD]">
+                Referencias y validación del proyecto:
+              </strong>{" "}
+              la fecha de entrega y otros datos no confirmados son únicamente
+              una referencia. En caso de aceptar una colaboración, antes se
+              valida que toda la información corresponda y se precise con los
+              datos reales del proyecto.
             </span>
           </li>
         </ul>
