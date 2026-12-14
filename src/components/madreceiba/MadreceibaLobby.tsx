@@ -1,0 +1,370 @@
+"use client";
+
+import { ArrowRight, ArrowUpRight, MapPin, Play } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useMemo, useRef, useState } from "react";
+import MadreceibaAudioToggle from "@/components/madreceiba/MadreceibaAudioToggle";
+import MadreceibaLogo from "@/components/madreceiba/MadreceibaLogo";
+import MadreceibaModeSwitch from "@/components/madreceiba/MadreceibaModeSwitch";
+import { useMadreceibaInventory } from "@/context/MadreceibaInventoryContext";
+import { MADRECEIBA_PROJECT } from "@/data/madreceiba";
+import { formatMxn } from "@/lib/madreceiba";
+import type { MadreceibaMode } from "@/types/madreceiba.types";
+
+interface MadreceibaLobbyProps {
+  mode: MadreceibaMode;
+  onModeChange: (mode: MadreceibaMode) => void;
+  onEnter: () => void;
+  onExploreLots: () => void;
+  onOpenDream: () => void;
+}
+
+export default function MadreceibaLobby({
+  mode,
+  onModeChange,
+  onEnter,
+  onExploreLots,
+  onOpenDream,
+}: MadreceibaLobbyProps) {
+  const { lots } = useMadreceibaInventory();
+
+  const live = useMemo(() => {
+    const available = lots.filter((lot) => lot.status === "available");
+    const prices = available
+      .map((lot) => lot.listPrice)
+      .filter((price): price is number => typeof price === "number");
+    return {
+      available: available.length,
+      priceFrom: prices.length
+        ? Math.min(...prices)
+        : MADRECEIBA_PROJECT.priceFromMxn,
+      areaFrom: available.length
+        ? Math.min(...available.map((lot) => lot.areaM2))
+        : MADRECEIBA_PROJECT.areaFromM2,
+      areaTo: available.length
+        ? Math.max(...available.map((lot) => lot.areaM2))
+        : MADRECEIBA_PROJECT.areaToM2,
+    };
+  }, [lots]);
+
+  return (
+    <section className="relative h-dvh min-h-[640px] w-full overflow-hidden bg-[#101b17] text-[#F1E8DD]">
+      <div className="absolute inset-0">
+        <LobbyBackdrop />
+        <div className="absolute inset-0 bg-[#101b17]/28" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#101b17]/94 via-[#101b17]/45 to-[#101b17]/12" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/92 via-transparent to-[#101b17]/62" />
+        <div className="absolute inset-0 mrd-topo opacity-60" />
+      </div>
+
+      <div className="relative z-10 flex h-full flex-col">
+        <header className="flex items-start justify-between px-5 pt-5 md:px-8 md:pt-7">
+          <div className="flex items-center gap-4">
+            <MadreceibaLogo className="h-[23px] w-auto md:h-[29px]" priority />
+            <span className="hidden h-8 w-px bg-[#F1E8DD]/16 sm:block" />
+            <div className="hidden sm:block">
+              <p className="mrd-mono text-[7px] text-[#F1E8DD]/42">
+                {MADRECEIBA_PROJECT.stage}
+              </p>
+              <p className="mt-0.5 text-[10px] text-[#F1E8DD]/72">
+                San Ignacio, Mérida
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1.5 rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/35 px-2.5 py-1.5 text-[8px] font-medium tracking-[0.03em] text-[#F1E8DD]/62 backdrop-blur-md">
+              <MapPin className="h-2.5 w-2.5 text-[#A376E1]" />
+              <span className="hidden sm:inline">San Ignacio, Yucatán</span>
+              <span className="sm:hidden">Mérida</span>
+            </span>
+            <MadreceibaAudioToggle />
+            <MadreceibaModeSwitch mode={mode} onChange={onModeChange} />
+          </div>
+        </header>
+
+        <div className="flex flex-1 items-center px-5 pb-28 pt-10 md:px-8 md:pb-24">
+          <div className="w-full max-w-[760px]">
+            <div className="mrd-animate-rise flex items-center gap-2.5">
+              <span className="h-px w-8 bg-[#D33E00]" />
+              <p className="mrd-mono text-[8px] text-[#F1E8DD]/58">
+                Etapa 1 · 280 lotes · 3 clusters
+              </p>
+            </div>
+
+            <h1 className="mrd-serif mrd-animate-rise mrd-delay-1 mt-5 max-w-[720px] text-[clamp(3.2rem,7.6vw,7.3rem)] font-light leading-[0.88] tracking-[-0.06em]">
+              Un lugar para
+              <br />
+              <span className="italic text-[#F1E8DD]/78">echar raíces.</span>
+            </h1>
+
+            <p className="mrd-animate-rise mrd-delay-2 mt-6 max-w-[430px] text-[11px] leading-[1.75] text-[#F1E8DD]/58 md:text-[12px]">
+              Terrenos residenciales premium entre naturaleza, casa club y más
+              de 18 amenidades. A 12 minutos de Mérida y del Puerto de Progreso.
+            </p>
+
+            <div className="mrd-animate-rise mrd-delay-3 mt-8 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={onEnter}
+                className="group flex items-center gap-3 rounded-full bg-[#F1E8DD] px-5 py-3.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#1b2526] transition-colors hover:bg-white md:px-6"
+              >
+                Explorar la etapa 1
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1b2526] text-[#F1E8DD] transition-transform group-hover:translate-x-0.5">
+                  <ArrowRight className="h-2.5 w-2.5" />
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={onExploreLots}
+                className="group flex items-center gap-2 rounded-full border border-[#F1E8DD]/20 px-5 py-3.5 text-[9px] font-medium uppercase tracking-[0.1em] text-[#F1E8DD]/72 backdrop-blur-sm transition-colors hover:border-[#F1E8DD]/40 hover:text-[#F1E8DD]"
+              >
+                Ver lotes disponibles
+                <ArrowUpRight className="h-3 w-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </button>
+            </div>
+
+            <div className="mrd-animate-rise mrd-delay-4 mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-[#F1E8DD]/12 pt-5">
+              <Stat
+                value={String(live.available).padStart(2, "0")}
+                label="disponibles hoy"
+              />
+              {mode === "advisor" ? (
+                <Stat value={formatMxn(live.priceFrom)} label="precio desde" />
+              ) : (
+                <Stat value="Contado · MSI" label="planes de pago" />
+              )}
+              <Stat
+                value={`${live.areaFrom.toLocaleString("es-MX")}–${live.areaTo.toLocaleString("es-MX")}`}
+                label="m² por lote"
+              />
+              <Stat value="Dic 2028" label="entrega" />
+            </div>
+
+            <button
+              type="button"
+              onClick={onOpenDream}
+              className="mrd-animate-rise mrd-delay-4 mt-6 flex w-full max-w-[420px] items-center gap-3 rounded-2xl border border-[#F1E8DD]/14 bg-[#101b17]/38 p-2.5 text-left backdrop-blur-md md:hidden"
+            >
+              <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl">
+                <Image
+                  src="/madreceiba/amenities/03-noche.webp"
+                  alt="Casa concepto del lote C1-79"
+                  fill
+                  sizes="48px"
+                  className="object-cover"
+                />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="mrd-mono block text-[6.5px] text-[#D33E00]">
+                  Lote muestra · C1-79
+                </span>
+                <span className="mrd-serif mt-0.5 block text-[18px] leading-none">
+                  Construye tus sueños
+                </span>
+              </span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F1E8DD] text-[#1b2526]">
+                <Play className="ml-0.5 h-3 w-3 fill-current" />
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-6 right-5 hidden w-[285px] md:block lg:bottom-8 lg:right-8">
+          <button
+            type="button"
+            onClick={onOpenDream}
+            className="mrd-glass group w-full overflow-hidden rounded-[22px] text-left transition-transform hover:-translate-y-1"
+          >
+            <div className="relative h-[120px] overflow-hidden">
+              <Image
+                src="/madreceiba/amenities/03-noche.webp"
+                alt="Casa concepto del lote C1-79"
+                fill
+                sizes="285px"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#101b17]/82 via-[#101b17]/18 to-transparent" />
+              <span className="absolute left-3 top-3 rounded-full bg-[#D33E00] px-2.5 py-1 text-[7px] font-semibold uppercase tracking-[0.12em] text-white">
+                Lote muestra · C1-79
+              </span>
+              <span className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition-colors group-hover:bg-[#F1E8DD] group-hover:text-[#1b2526]">
+                <Play className="ml-0.5 h-3.5 w-3.5 fill-current" />
+              </span>
+            </div>
+            <div className="p-4 pt-3.5">
+              <p className="mrd-mono text-[7px] text-[#D33E00]/90">
+                Experiencia inmersiva
+              </p>
+              <p className="mrd-serif mt-1.5 text-[24px] leading-[0.95]">
+                Construye tus sueños
+              </p>
+              <p className="mt-2 text-[9px] leading-relaxed text-[#F1E8DD]/44">
+                Mira la animación y recorre una casa posible para este lote en
+                360°.
+              </p>
+            </div>
+          </button>
+        </div>
+
+        <div className="absolute inset-x-5 bottom-24 z-10 flex items-center justify-between md:hidden">
+          <p className="mrd-mono text-[7px] text-[#F1E8DD]/30">
+            {MADRECEIBA_PROJECT.shortLocation}
+          </p>
+          <p className="mrd-mono text-[7px] text-[#F1E8DD]/30">
+            {MADRECEIBA_PROJECT.delivery}
+          </p>
+        </div>
+
+        <div className="absolute inset-x-5 bottom-5 z-10 hidden items-center justify-between md:flex md:px-3">
+          <p className="max-w-[440px] text-[8px] leading-relaxed text-[#F1E8DD]/24">
+            {mode === "advisor"
+              ? "Precios en MXN, sujetos a cambios sin previo aviso. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."
+              : "Precios y planes se comparten en la cotización por WhatsApp. Imágenes de referencia. Amenidades y fechas por confirmar con el asesor."}
+          </p>
+          <p className="mrd-mono text-[7px] text-[#F1E8DD]/22">
+            Una experiencia{" "}
+            <span className="text-[#F1E8DD]/45">viw</span>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+type LobbySlide =
+  | { type: "video"; src: string; poster: string; label: string }
+  | { type: "image"; src: string; label: string };
+
+const LOBBY_MEDIA: LobbySlide[] = [
+  {
+    type: "video",
+    src: "/madreceiba/anim-general.mp4",
+    poster: "/madreceiba/poster-general.webp",
+    label: "Recorrido aéreo",
+  },
+  {
+    type: "image",
+    src: "/madreceiba/amenities/02-casa-club.webp",
+    label: "Casa club",
+  },
+  {
+    type: "video",
+    src: "/madreceiba/anim-casa.mp4",
+    poster: "/madreceiba/amenities/03-noche.webp",
+    label: "Casa concepto",
+  },
+  {
+    type: "image",
+    src: "/madreceiba/amenities/05-piscinas.webp",
+    label: "Piscinas",
+  },
+  {
+    type: "image",
+    src: "/madreceiba/amenities/09-parques.webp",
+    label: "Parques",
+  },
+  {
+    type: "image",
+    src: "/madreceiba/amenities/04-wellness.webp",
+    label: "Wellness",
+  },
+  {
+    type: "image",
+    src: "/madreceiba/amenities/01-llegada.webp",
+    label: "Acceso",
+  },
+];
+
+const SLIDE_MS = 8000;
+
+function LobbyMediaLayer({
+  slide,
+  active,
+}: {
+  slide: LobbySlide;
+  active: boolean;
+}) {
+  return (
+    <div
+      className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${
+        active ? "opacity-100" : "opacity-0"
+      }`}
+      aria-hidden="true"
+    >
+      {slide.type === "video" ? (
+        <video
+          className="h-full w-full object-cover"
+          src={slide.src}
+          poster={slide.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+        />
+      ) : (
+        <Image
+          src={slide.src}
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+      )}
+    </div>
+  );
+}
+
+function LobbyBackdrop() {
+  const [active, setActive] = useState(0);
+  const [previous, setPrevious] = useState<number | null>(null);
+  const activeRef = useRef(0);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const next = (activeRef.current + 1) % LOBBY_MEDIA.length;
+      setPrevious(activeRef.current);
+      setActive(next);
+      activeRef.current = next;
+    }, SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (previous === null) return;
+    const timer = window.setTimeout(() => setPrevious(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [previous]);
+
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#101b17]">
+      {previous !== null && previous !== active ? (
+        <LobbyMediaLayer slide={LOBBY_MEDIA[previous]} active={false} />
+      ) : null}
+      <LobbyMediaLayer key={active} slide={LOBBY_MEDIA[active]} active />
+
+      <div className="pointer-events-none absolute bottom-[60px] left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 md:bottom-6">
+        {LOBBY_MEDIA.map((slide, index) => (
+          <span
+            key={slide.src}
+            className={`block h-0.5 rounded-full transition-all duration-500 ${
+              index === active ? "w-5 bg-[#F1E8DD]" : "w-2 bg-[#F1E8DD]/28"
+            }`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <div>
+      <p className="mrd-serif text-[21px] leading-none tracking-[-0.04em] text-[#F1E8DD]/88 md:text-[24px]">
+        {value}
+      </p>
+      <p className="mrd-mono mt-1.5 text-[6.5px] text-[#F1E8DD]/32">{label}</p>
+    </div>
+  );
+}

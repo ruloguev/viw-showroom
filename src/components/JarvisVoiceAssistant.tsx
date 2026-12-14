@@ -5,9 +5,27 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type JarvisStatus = "idle" | "listening" | "thinking" | "speaking";
 
+interface JarvisTheme {
+  accent: string;
+  surface: string;
+  border: string;
+  text: string;
+  muted: string;
+}
+
 interface JarvisVoiceAssistantProps {
   inventoryContext: unknown[];
   onExecuteAction: (name: string, args: Record<string, any>) => void;
+  /** API route that resolves the voice intent. Defaults to the Zpyra assistant. */
+  endpoint?: string;
+  /** Human label shown under the microphone and in the status announcement. */
+  assistantLabel?: string;
+  /** Optional pronunciation replacements applied before speech synthesis. */
+  pronunciations?: Record<string, string>;
+  /** Optional compact inventory serializer for the target project. */
+  compactInventory?: (inventory: unknown[]) => unknown;
+  /** Palette overrides so the assistant belongs to the active showroom. */
+  theme?: Partial<JarvisTheme>;
 }
 
 interface SpeechRecognitionEventLike {
@@ -27,6 +45,14 @@ interface SpeechRecognitionLike {
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
+const DEFAULT_THEME: JarvisTheme = {
+  accent: "#5CE1E6",
+  surface: "rgba(36, 35, 33, 0.82)",
+  border: "rgba(92, 225, 230, 0.4)",
+  text: "#EEF4F4",
+  muted: "rgba(238, 244, 244, 0.32)",
+};
+
 function getRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as {
@@ -36,10 +62,27 @@ function getRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
+function compactZpyraInventory(inventory: unknown[]) {
+  return inventory.map((u: any) => ({
+    code: u.code,
+    status: u.status,
+    bedrooms: u.bedrooms,
+    priceUsd: u.priceUsd,
+    floor: u.floor,
+    orientation: u.orientation,
+  }));
+}
+
 export default function JarvisVoiceAssistant({
   inventoryContext,
   onExecuteAction,
+  endpoint = "/api/jarvis",
+  assistantLabel = "Asistente viw",
+  pronunciations = { Zpyra: "S pai ra" },
+  compactInventory,
+  theme: themeOverrides,
 }: JarvisVoiceAssistantProps) {
+  const theme = { ...DEFAULT_THEME, ...themeOverrides };
   const [status, setStatus] = useState<JarvisStatus>("idle");
   const [transcript, setTranscript] = useState("");
   const [manualText, setManualText] = useState("");
@@ -52,40 +95,45 @@ export default function JarvisVoiceAssistant({
     statusRef.current = status;
   }, [status]);
 
-  const speak = useCallback((text: string) => {
-    if (typeof window === "undefined" || !window.speechSynthesis) return;
-    const spokenText = text.replace(/Zpyra/gi, "S pai ra");
-    const utterance = new SpeechSynthesisUtterance(spokenText);
-    const voices = window.speechSynthesis.getVoices();
-    const preferred =
-      voices.find((v) => v.lang === "es-MX") ||
-      voices.find((v) => v.lang.startsWith("es"));
-    if (preferred) utterance.voice = preferred;
-    utterance.lang = preferred?.lang ?? "es-MX";
-    utterance.rate = 1.05;
-    setStatus("speaking");
-    utterance.onend = () => setStatus("idle");
-    utterance.onerror = () => setStatus("idle");
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-  }, []);
+  const speak = useCallback(
+    (text: string) => {
+      if (typeof window === "undefined" || !window.speechSynthesis) return;
+      const replacements = Object.entries(pronunciations).sort(
+        (a, b) => b[0].length - a[0].length,
+      );
+      let spokenText = text;
+      for (const [source, replacement] of replacements) {
+        spokenText = spokenText.replace(
+          new RegExp(source.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"),
+          replacement,
+        );
+      }
+      const utterance = new SpeechSynthesisUtterance(spokenText);
+      const voices = window.speechSynthesis.getVoices();
+      const preferred =
+        voices.find((v) => v.lang === "es-MX") ||
+        voices.find((v) => v.lang.startsWith("es"));
+      if (preferred) utterance.voice = preferred;
+      utterance.lang = preferred?.lang ?? "es-MX";
+      utterance.rate = 1.05;
+      setStatus("speaking");
+      utterance.onend = () => setStatus("idle");
+      utterance.onerror = () => setStatus("idle");
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+    },
+    [pronunciations],
+  );
 
   const sendTranscript = useCallback(
     async (text: string) => {
       if (!text.trim()) return;
       setStatus("thinking");
       try {
-        const compact = Array.isArray(inventoryContext)
-          ? inventoryContext.map((u: any) => ({
-              code: u.code,
-              status: u.status,
-              bedrooms: u.bedrooms,
-              priceUsd: u.priceUsd,
-              floor: u.floor,
-              orientation: u.orientation,
-            }))
-          : inventoryContext;
-        const response = await fetch("/api/jarvis", {
+        const compact = compactInventory
+          ? compactInventory(inventoryContext)
+          : compactZpyraInventory(inventoryContext);
+        const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -107,7 +155,7 @@ export default function JarvisVoiceAssistant({
         setStatus("idle");
       }
     },
-    [inventoryContext, onExecuteAction, speak],
+    [compactInventory, endpoint, inventoryContext, onExecuteAction, speak],
   );
 
   const startListening = useCallback(() => {
@@ -195,24 +243,32 @@ export default function JarvisVoiceAssistant({
         ? "Pensando..."
         : status === "speaking"
           ? "Hablando..."
-          : "Asistente viw";
+          : assistantLabel;
+
+  const isListening = status === "listening";
 
   return (
     <div className="fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6">
       {showManual ? (
         <form
           onSubmit={handleManualSubmit}
-          className="viw-glass mb-1 flex items-center gap-2 rounded-full px-3 py-2"
+          className="mb-1 flex items-center gap-2 rounded-full px-3 py-2 backdrop-blur-md"
+          style={{
+            border: `1px solid ${theme.border}`,
+            background: theme.surface,
+          }}
         >
           <input
             value={manualText}
             onChange={(e) => setManualText(e.target.value)}
             placeholder="Escribe tu consulta..."
-            className="w-44 bg-transparent text-[11px] text-viw-text outline-none placeholder:text-viw-text/30"
+            className="w-44 bg-transparent text-[11px] outline-none placeholder:opacity-40"
+            style={{ color: theme.text }}
           />
           <button
             type="submit"
-            className="text-[10px] font-semibold text-viw-accent"
+            className="text-[10px] font-semibold"
+            style={{ color: theme.accent }}
           >
             Enviar
           </button>
@@ -220,7 +276,14 @@ export default function JarvisVoiceAssistant({
       ) : null}
 
       {transcript && status === "listening" ? (
-        <div className="viw-glass max-w-[260px] rounded-2xl px-3 py-2 text-[10px] text-viw-text/70">
+        <div
+          className="max-w-[260px] rounded-2xl px-3 py-2 text-[10px] backdrop-blur-md"
+          style={{
+            border: `1px solid ${theme.border}`,
+            background: theme.surface,
+            color: theme.text,
+          }}
+        >
           {transcript}
         </div>
       ) : null}
@@ -229,16 +292,23 @@ export default function JarvisVoiceAssistant({
         type="button"
         onClick={handleToggle}
         disabled={status === "thinking" || status === "speaking"}
-        className={`relative flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-all ${
-          status === "listening"
-            ? "border-[#5CE1E6] bg-[#5CE1E6]/20 text-[#5CE1E6] shadow-[0_0_32px_rgba(92,225,230,0.55)]"
-            : "border-[#5CE1E6]/40 bg-[#242321]/80 text-[#5CE1E6] shadow-[0_0_20px_rgba(92,225,230,0.25)] hover:bg-[#5CE1E6] hover:text-[#242321]"
-        }`}
+        className="relative flex h-12 w-12 items-center justify-center rounded-full border backdrop-blur-md transition-all"
+        style={{
+          borderColor: isListening ? theme.accent : theme.border,
+          background: isListening ? `${theme.accent}33` : theme.surface,
+          color: theme.accent,
+          boxShadow: isListening
+            ? `0 0 32px ${theme.accent}8c`
+            : `0 0 20px ${theme.accent}40`,
+        }}
         aria-label={statusLabel}
         title={statusLabel}
       >
         {status === "idle" ? (
-          <span className="pointer-events-none absolute inset-0 animate-ping rounded-full bg-[#5CE1E6]/15" />
+          <span
+            className="pointer-events-none absolute inset-0 animate-ping rounded-full"
+            style={{ background: `${theme.accent}26` }}
+          />
         ) : null}
         <svg
           viewBox="0 0 24 24"
@@ -255,7 +325,10 @@ export default function JarvisVoiceAssistant({
           <line x1="12" y1="18" x2="12" y2="22" />
         </svg>
       </button>
-      <span className="text-[8px] uppercase tracking-[0.14em] text-viw-text/30">
+      <span
+        className="text-[8px] uppercase tracking-[0.14em]"
+        style={{ color: theme.muted }}
+      >
         {statusLabel}
       </span>
     </div>

@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "madreceiba:data:demo": "node scripts/generate-madreceiba-data.mjs --mode demo",
+    "madreceiba:data:real": "node scripts/generate-madreceiba-data.mjs --mode real"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

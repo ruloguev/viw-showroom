@@ -24,6 +24,20 @@ interface Panorama360VRProps {
   scenes: Scene360[];
   activeSceneId: string;
   onSceneChange: (sceneId: string) => void;
+  /** Project name used for accessible labels. */
+  projectName?: string;
+  /** Accent color for markers, labels and interactive states. */
+  accent?: string;
+  /** Small uppercase label above the 360° heading. */
+  eyebrow?: string;
+  /** Large heading shown in the overlay. */
+  heading?: string;
+  /**
+   * Replaces the scene thumbnail rail with a slim hint pill. Useful when the
+   * viewer shows a single scene (e.g. the Madreceiba house experience), where
+   * a full-width thumbnail would cover the panorama.
+   */
+  compactUI?: boolean;
 }
 
 type RotationTarget = {
@@ -51,7 +65,15 @@ export default function Panorama360VR({
   scenes,
   activeSceneId,
   onSceneChange,
+  projectName = "Zpyra",
+  accent,
+  eyebrow = "Vista 03 · Tour inmersivo",
+  heading = "360°",
+  compactUI = false,
 }: Panorama360VRProps) {
+  const accentStyle = accent
+    ? ({ "--color-viw-accent": accent } as React.CSSProperties)
+    : undefined;
   const vrApiRef = useRef<VRApi | null>(null);
   const activeIndex = getSceneIndex(scenes, activeSceneId);
   const activeScene = scenes[activeIndex];
@@ -214,8 +236,8 @@ export default function Panorama360VR({
         isDragging ? "cursor-grabbing" : "cursor-grab"
       }`}
       onPointerDown={handlePointerDown}
-      style={{ touchAction: "none" }}
-      aria-label="Tour virtual 360 grados de Zpyra"
+      style={{ touchAction: "none", ...accentStyle }}
+      aria-label={`Tour virtual 360 grados de ${projectName}`}
     >
       <div className="absolute inset-0">
         <Canvas
@@ -237,6 +259,7 @@ export default function Panorama360VR({
               dragDistance={dragDistance}
               onNavigate={transitionToScene}
               onReady={handleReady}
+              accent={accent}
             />
           </Suspense>
         </Canvas>
@@ -250,13 +273,13 @@ export default function Panorama360VR({
         <div className="flex items-center gap-2">
           <span className="h-px w-5 bg-viw-accent/70" />
           <p className="text-[8px] font-medium uppercase tracking-[0.22em] text-white/55">
-            Vista 03 · Tour inmersivo
+            {eyebrow}
           </p>
         </div>
 
         <div className="mt-3 flex items-end gap-3">
           <span className="font-display text-[clamp(2.45rem,4.7vw,4.7rem)] font-medium leading-[0.9] tracking-[-0.065em] text-white/92 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
-            360°
+            {heading}
           </span>
           <div className="mb-1 hidden items-center gap-2 rounded-full border border-white/12 bg-black/15 px-2.5 py-1.5 backdrop-blur-sm sm:flex">
             <span className="h-1.5 w-1.5 animate-soft-pulse rounded-full bg-viw-accent" />
@@ -330,13 +353,31 @@ export default function Panorama360VR({
         data-ui="true"
         className="absolute inset-x-3 bottom-[84px] z-30 mx-auto max-w-[640px] md:bottom-5"
       >
+        {compactUI ? (
+          <div className="flex justify-center">
+            <div className="viw-glass flex items-center gap-2.5 rounded-full px-3.5 py-2">
+              <MousePointer2 className="h-3 w-3 text-white/30" />
+              <span className="text-[7px] font-medium uppercase tracking-[0.15em] text-white/42">
+                Arrastra para mirar
+              </span>
+              <span className="h-3 w-px bg-white/15" />
+              <span className="text-[7px] font-medium uppercase tracking-[0.12em] text-viw-accent/85">
+                {activeScene.shortName}
+              </span>
+            </div>
+          </div>
+        ) : (
+          <>
         <div className="mb-2 flex items-center justify-between px-1">
           <p className="flex items-center gap-1.5 text-[7px] font-medium uppercase tracking-[0.15em] text-white/32">
             <MousePointer2 className="h-3 w-3 text-white/25" />
             Arrastra para mirar
           </p>
           <p className="text-[7px] font-medium uppercase tracking-[0.15em] text-white/25">
-            {activeScene.shortName} · {activeScene.hotspots.length} conexiones
+            {activeScene.shortName} ·{" "}
+            {activeScene.hotspots.length > 0
+              ? `${activeScene.hotspots.length} conexiones`
+              : "Panorama inmersivo"}
           </p>
         </div>
 
@@ -393,6 +434,8 @@ export default function Panorama360VR({
             );
           })}
         </div>
+          </>
+        )}
       </div>
 
       <div
@@ -531,6 +574,7 @@ function PanoramaScene({
   dragDistance,
   onNavigate,
   onReady,
+  accent,
 }: {
   scenes: Scene360[];
   activeIndex: number;
@@ -538,6 +582,7 @@ function PanoramaScene({
   dragDistance: { current: number };
   onNavigate: (sceneId: string) => void;
   onReady: () => void;
+  accent?: string;
 }) {
   const desktopGroup = useRef<THREE.Group>(null);
   const immersiveSphere = useRef<THREE.Mesh>(null);
@@ -594,6 +639,7 @@ function PanoramaScene({
   });
 
   const activeScene = scenes[activeIndex] ?? scenes[0];
+  const accentRgb = accentToRgb(accent);
 
   return (
     <>
@@ -618,6 +664,8 @@ function PanoramaScene({
             index={index}
             dragDistance={dragDistance}
             onNavigate={onNavigate}
+            accent={accent}
+            accentRgb={accentRgb}
           />
         ))}
       </group>
@@ -647,19 +695,26 @@ function SceneHotspot({
   index,
   dragDistance,
   onNavigate,
+  accent,
+  accentRgb,
 }: {
   hotspot: Hotspot;
   index: number;
   dragDistance: { current: number };
   onNavigate: (sceneId: string) => void;
+  accent?: string;
+  accentRgb: string;
 }) {
   const group = useRef<THREE.Group>(null);
   const [hovered, setHovered] = useState(false);
 
-  const markerTexture = useMemo(() => createMarkerTexture(), []);
+  const markerTexture = useMemo(
+    () => createMarkerTexture(accentRgb),
+    [accentRgb],
+  );
   const label = useMemo(
-    () => createLabelTexture(hotspot.label),
-    [hotspot.label],
+    () => createLabelTexture(hotspot.label, accent, accentRgb),
+    [hotspot.label, accent, accentRgb],
   );
 
   useFrame(({ clock }, delta) => {
@@ -727,7 +782,23 @@ function SceneHotspot({
   );
 }
 
-function createMarkerTexture() {
+function accentToRgb(accent?: string) {
+  if (!accent) return "92, 225, 230";
+  const normalized = accent.replace("#", "").trim();
+  if (normalized.length === 3) {
+    const [r, g, b] = normalized.split("");
+    return `${parseInt(r + r, 16)}, ${parseInt(g + g, 16)}, ${parseInt(b + b, 16)}`;
+  }
+  if (normalized.length === 6) {
+    return `${parseInt(normalized.slice(0, 2), 16)}, ${parseInt(
+      normalized.slice(2, 4),
+      16,
+    )}, ${parseInt(normalized.slice(4, 6), 16)}`;
+  }
+  return "92, 225, 230";
+}
+
+function createMarkerTexture(accentRgb = "92, 225, 230") {
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -746,9 +817,9 @@ function createMarkerTexture() {
     size / 2,
     size / 2,
   );
-  glow.addColorStop(0, "rgba(92, 225, 230, 0.55)");
-  glow.addColorStop(0.42, "rgba(92, 225, 230, 0.16)");
-  glow.addColorStop(1, "rgba(92, 225, 230, 0)");
+  glow.addColorStop(0, `rgba(${accentRgb}, 0.55)`);
+  glow.addColorStop(0.42, `rgba(${accentRgb}, 0.16)`);
+  glow.addColorStop(1, `rgba(${accentRgb}, 0)`);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, size, size);
 
@@ -757,7 +828,7 @@ function createMarkerTexture() {
   ctx.fillStyle = "rgba(28, 31, 29, 0.88)";
   ctx.fill();
   ctx.lineWidth = 4;
-  ctx.strokeStyle = "rgba(92, 225, 230, 0.95)";
+  ctx.strokeStyle = `rgba(${accentRgb}, 0.95)`;
   ctx.stroke();
 
   ctx.beginPath();
@@ -784,7 +855,11 @@ function createMarkerTexture() {
   return texture;
 }
 
-function createLabelTexture(label: string) {
+function createLabelTexture(
+  label: string,
+  accent = "#5CE1E6",
+  accentRgb = "92, 225, 230",
+) {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const dpr = 2;
@@ -818,7 +893,7 @@ function createLabelTexture(label: string) {
 
   ctx.beginPath();
   ctx.arc(31, height / 2, 5, 0, Math.PI * 2);
-  ctx.fillStyle = "#5CE1E6";
+  ctx.fillStyle = accent;
   ctx.fill();
 
   ctx.fillStyle = "#EEF4F4";
@@ -826,7 +901,7 @@ function createLabelTexture(label: string) {
   ctx.textBaseline = "middle";
   ctx.fillText(label, 48, height / 2 + 1);
 
-  ctx.strokeStyle = "rgba(92, 225, 230, 0.7)";
+  ctx.strokeStyle = `rgba(${accentRgb}, 0.7)`;
   ctx.lineWidth = 2;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
