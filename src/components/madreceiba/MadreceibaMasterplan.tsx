@@ -76,8 +76,6 @@ export default function MadreceibaMasterplan({
     originY: 0,
     moved: 0,
   });
-  const transformRef = useRef<MapTransform>({ x: 0, y: 0, scale: 1 });
-  const movedRef = useRef(false);
   const [transform, setTransform] = useState<MapTransform>({
     x: 0,
     y: 0,
@@ -117,25 +115,21 @@ export default function MadreceibaMasterplan({
     (nextScale: number, clientX?: number, clientY?: number) => {
       setHasInteracted(true);
       const viewport = viewportRef.current;
-      const current = transformRef.current;
-      const scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
-      if (!viewport || clientX === undefined || clientY === undefined) {
-        const next = { ...current, scale };
-        transformRef.current = next;
-        setTransform(next);
-        return;
-      }
-      const rect = viewport.getBoundingClientRect();
-      const offsetX = clientX - rect.left - rect.width / 2;
-      const offsetY = clientY - rect.top - rect.height / 2;
-      const ratio = scale / current.scale;
-      const next = {
-        scale,
-        x: offsetX - (offsetX - current.x) * ratio,
-        y: offsetY - (offsetY - current.y) * ratio,
-      };
-      transformRef.current = next;
-      setTransform(next);
+      setTransform((current) => {
+        const scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+        if (!viewport || clientX === undefined || clientY === undefined) {
+          return { ...current, scale };
+        }
+        const rect = viewport.getBoundingClientRect();
+        const offsetX = clientX - rect.left - rect.width / 2;
+        const offsetY = clientY - rect.top - rect.height / 2;
+        const ratio = scale / current.scale;
+        return {
+          scale,
+          x: offsetX - (offsetX - current.x) * ratio,
+          y: offsetY - (offsetY - current.y) * ratio,
+        };
+      });
     },
     [],
   );
@@ -147,14 +141,13 @@ export default function MadreceibaMasterplan({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
-    movedRef.current = false;
     dragRef.current = {
       active: true,
       captured: false,
       startX: event.clientX,
       startY: event.clientY,
-      originX: transformRef.current.x,
-      originY: transformRef.current.y,
+      originX: transform.x,
+      originY: transform.y,
       moved: 0,
     };
     setDragging(true);
@@ -170,7 +163,7 @@ export default function MadreceibaMasterplan({
         Math.abs(event.clientX - dragRef.current.startX) +
         Math.abs(event.clientY - dragRef.current.startY);
       if (travelled > 7) {
-        movedRef.current = true;
+        setHasInteracted(true);
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
           dragRef.current.captured = true;
@@ -196,12 +189,6 @@ export default function MadreceibaMasterplan({
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
     setDragging(false);
-    const current = transformRef.current;
-    setTransform(current);
-    if (movedRef.current) {
-      setHasInteracted(true);
-      movedRef.current = false;
-    }
     if (dragRef.current.captured) {
       dragRef.current.captured = false;
       try {
@@ -239,7 +226,6 @@ export default function MadreceibaMasterplan({
         onPointerMove={handlePointerMove}
         onPointerUp={finishDrag}
         onPointerCancel={finishDrag}
-        onLostPointerCapture={finishDrag}
         style={{ touchAction: "none" }}
       >
         <div
@@ -716,44 +702,40 @@ export default function MadreceibaMasterplan({
             hasInteracted ? "opacity-0" : "opacity-100"
           }`}
         >
-          Arrastra para explorar · usa +/− para zoom
+          Arrastra y pellizca para explorar
         </p>
       </div>
 
-      <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1.5 rounded-full border border-[#F1E8DD]/25 bg-[#101b17]/90 p-1.5 shadow-[0_8px_24px_rgba(16,27,23,0.35)] backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-2 md:p-2 lg:bottom-[106px]">
-        <span className="mrd-mono pl-1 text-[7px] font-semibold tracking-[0.14em] text-[#F1E8DD]/75">ZOOM</span>
+      <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/72 p-1 backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-1.5 md:p-1.5 lg:bottom-[106px]">
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale * 1.2)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1E8DD]/12 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/22"
+          onClick={() => zoomAt(transform.scale * 1.18)}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Acercar masterplan"
         >
           <Plus className="h-3.5 w-3.5" />
         </button>
-        <span className="mrd-mono min-w-10 text-center text-[9px] font-semibold text-[#F1E8DD]">
+        <span className="mrd-mono w-8 text-center text-[7px] text-[#F1E8DD]/32">
           {Math.round(transform.scale * 100)}%
         </span>
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale / 1.2)}
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F1E8DD]/12 text-[#F1E8DD] transition-colors hover:bg-[#F1E8DD]/22"
+          onClick={() => zoomAt(transform.scale * 0.85)}
+          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Alejar masterplan"
         >
           <Minus className="h-3.5 w-3.5" />
         </button>
-        <span className="mx-0.5 h-5 w-px bg-[#F1E8DD]/25" />
+        <span className="mx-0.5 h-4 w-px bg-[#F1E8DD]/12" />
         <button
           type="button"
           onClick={() => {
-            const reset = { x: 0, y: 0, scale: 1 };
-            transformRef.current = reset;
-            setTransform(reset);
+            setTransform({ x: 0, y: 0, scale: 1 });
           }}
-          className="flex h-10 items-center justify-center gap-1 rounded-full px-2 text-[#F1E8DD]/85 transition-colors hover:bg-[#F1E8DD]/12"
+          className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Centrar masterplan"
         >
           <RotateCcw className="h-3.5 w-3.5" />
-          <span className="mrd-mono text-[7px] font-medium">CENTRAR</span>
         </button>
       </div>
 
