@@ -77,7 +77,16 @@ export default function MadreceibaMasterplan({
     moved: 0,
   });
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
-  const pinchRef = useRef<{ distance: number; scale: number } | null>(null);
+  const pinchRef = useRef<{
+    distance: number;
+    scale: number;
+    midpointX: number;
+    midpointY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
+  const transformRef = useRef<MapTransform>({ x: 0, y: 0, scale: 1 });
+  const movedRef = useRef(false);
   const [transform, setTransform] = useState<MapTransform>({
     x: 0,
     y: 0,
@@ -117,21 +126,25 @@ export default function MadreceibaMasterplan({
     (nextScale: number, clientX?: number, clientY?: number) => {
       setHasInteracted(true);
       const viewport = viewportRef.current;
-      setTransform((current) => {
-        const scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
-        if (!viewport || clientX === undefined || clientY === undefined) {
-          return { ...current, scale };
-        }
-        const rect = viewport.getBoundingClientRect();
-        const offsetX = clientX - rect.left - rect.width / 2;
-        const offsetY = clientY - rect.top - rect.height / 2;
-        const ratio = scale / current.scale;
-        return {
-          scale,
-          x: offsetX - (offsetX - current.x) * ratio,
-          y: offsetY - (offsetY - current.y) * ratio,
-        };
-      });
+      const current = transformRef.current;
+      const scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+      if (!viewport || clientX === undefined || clientY === undefined) {
+        const next = { ...current, scale };
+        transformRef.current = next;
+        setTransform(next);
+        return;
+      }
+      const rect = viewport.getBoundingClientRect();
+      const offsetX = clientX - rect.left - rect.width / 2;
+      const offsetY = clientY - rect.top - rect.height / 2;
+      const ratio = scale / current.scale;
+      const next = {
+        scale,
+        x: offsetX - (offsetX - current.x) * ratio,
+        y: offsetY - (offsetY - current.y) * ratio,
+      };
+      transformRef.current = next;
+      setTransform(next);
     },
     [],
   );
@@ -143,15 +156,27 @@ export default function MadreceibaMasterplan({
 
   function handlePointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
+    if (pointersRef.current.size === 0) movedRef.current = false;
     pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointersRef.current.size === 2) {
       const [first, second] = [...pointersRef.current.values()];
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      const rect = viewport.getBoundingClientRect();
+      const midpointX = (first.x + second.x) / 2 - rect.left - rect.width / 2;
+      const midpointY = (first.y + second.y) / 2 - rect.top - rect.height / 2;
+      const current = transformRef.current;
       pinchRef.current = {
         distance: Math.hypot(first.x - second.x, first.y - second.y),
-        scale: transform.scale,
+        scale: current.scale,
+        midpointX,
+        midpointY,
+        originX: current.x,
+        originY: current.y,
       };
       dragRef.current.active = false;
       setDragging(false);
+      movedRef.current = true;
       return;
     }
     dragRef.current = {
@@ -159,8 +184,8 @@ export default function MadreceibaMasterplan({
       captured: false,
       startX: event.clientX,
       startY: event.clientY,
-      originX: transform.x,
-      originY: transform.y,
+      originX: transformRef.current.x,
+      originY: transformRef.current.y,
       moved: 0,
     };
     setDragging(true);
@@ -176,12 +201,24 @@ export default function MadreceibaMasterplan({
     if (pinchRef.current && pointersRef.current.size >= 2) {
       const [first, second] = [...pointersRef.current.values()];
       const distance = Math.hypot(first.x - second.x, first.y - second.y);
-      zoomAt(
-        pinchRef.current.scale * (distance / pinchRef.current.distance),
-        (first.x + second.x) / 2,
-        (first.y + second.y) / 2,
+      const pinch = pinchRef.current;
+      const scale = clamp(
+        pinch.scale * (distance / Math.max(pinch.distance, 1)),
+        MIN_SCALE,
+        MAX_SCALE,
       );
-      setHasInteracted(true);
+      const ratio = scale / pinch.scale;
+      const next = {
+        scale,
+        x: pinch.midpointX - (pinch.midpointX - pinch.originX) * ratio,
+        y: pinch.midpointY - (pinch.midpointY - pinch.originY) * ratio,
+      };
+      transformRef.current = next;
+      const canvas = viewportRef.current?.firstElementChild as HTMLDivElement | null;
+      if (canvas) {
+        canvas.style.transition = "none";
+        canvas.style.transform = `translate(calc(-50% + ${next.x}px), calc(-50% + ${next.y}px)) scale(${next.scale})`;
+      }
       return;
     }
     if (!dragRef.current.active) return;
@@ -190,7 +227,7 @@ export default function MadreceibaMasterplan({
         Math.abs(event.clientX - dragRef.current.startX) +
         Math.abs(event.clientY - dragRef.current.startY);
       if (travelled > 7) {
-        setHasInteracted(true);
+        movedRef.current = true;
         try {
           event.currentTarget.setPointerCapture(event.pointerId);
           dragRef.current.captured = true;
@@ -201,23 +238,58 @@ export default function MadreceibaMasterplan({
     }
     const deltaX = event.clientX - dragRef.current.startX;
     const deltaY = event.clientY - dragRef.current.startY;
+    const current = transformRef.current;
     dragRef.current.moved = Math.max(
       dragRef.current.moved,
       Math.abs(deltaX) + Math.abs(deltaY),
     );
-    setTransform((current) => ({
+    const next = {
       ...current,
       x: dragRef.current.originX + deltaX,
       y: dragRef.current.originY + deltaY,
-    }));
+    };
+    transformRef.current = next;
+    const canvas = viewportRef.current?.firstElementChild as HTMLDivElement | null;
+    if (canvas) {
+      canvas.style.transition = "none";
+      canvas.style.transform = `translate(calc(-50% + ${next.x}px), calc(-50% + ${next.y}px)) scale(${next.scale})`;
+    }
   }
 
   function finishDrag(event: ReactPointerEvent<HTMLDivElement>) {
     pointersRef.current.delete(event.pointerId);
-    if (pointersRef.current.size < 2) pinchRef.current = null;
+    if (pinchRef.current && pointersRef.current.size === 1) {
+      const [[pointerId, point]] = [...pointersRef.current.entries()];
+      pinchRef.current = null;
+      dragRef.current = {
+        active: true,
+        captured: false,
+        startX: point.x,
+        startY: point.y,
+        originX: transformRef.current.x,
+        originY: transformRef.current.y,
+        moved: 8,
+      };
+      try {
+        event.currentTarget.setPointerCapture(pointerId);
+        dragRef.current.captured = true;
+      } catch {
+        dragRef.current.captured = false;
+      }
+      setDragging(true);
+      return;
+    }
+    if (pointersRef.current.size === 0) pinchRef.current = null;
+    if (pointersRef.current.size > 0) return;
     if (!dragRef.current.active) return;
     dragRef.current.active = false;
     setDragging(false);
+    const current = transformRef.current;
+    setTransform(current);
+    if (movedRef.current) {
+      setHasInteracted(true);
+      movedRef.current = false;
+    }
     if (dragRef.current.captured) {
       dragRef.current.captured = false;
       try {
@@ -739,7 +811,7 @@ export default function MadreceibaMasterplan({
       <div className="pointer-events-auto absolute bottom-[88px] left-3 z-20 flex items-center gap-1 rounded-full border border-[#F1E8DD]/12 bg-[#101b17]/72 p-1 backdrop-blur-md md:bottom-[86px] md:left-auto md:right-6 md:gap-1.5 md:p-1.5 lg:bottom-[106px]">
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale * 1.18)}
+          onClick={() => zoomAt(transformRef.current.scale * 1.18)}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Acercar masterplan"
         >
@@ -750,7 +822,7 @@ export default function MadreceibaMasterplan({
         </span>
         <button
           type="button"
-          onClick={() => zoomAt(transform.scale * 0.85)}
+          onClick={() => zoomAt(transformRef.current.scale * 0.85)}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Alejar masterplan"
         >
@@ -760,7 +832,9 @@ export default function MadreceibaMasterplan({
         <button
           type="button"
           onClick={() => {
-            setTransform({ x: 0, y: 0, scale: 1 });
+            const reset = { x: 0, y: 0, scale: 1 };
+            transformRef.current = reset;
+            setTransform(reset);
           }}
           className="flex h-8 w-8 items-center justify-center rounded-full text-[#F1E8DD]/60 transition-colors hover:bg-[#F1E8DD]/8 hover:text-[#F1E8DD]"
           aria-label="Centrar masterplan"
