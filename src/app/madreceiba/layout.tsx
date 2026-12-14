@@ -86,7 +86,7 @@ export default function MadreceibaLayout({
       </MadreceibaAudioProvider>
 
       {/* Desktop seal · bottom-right corner */}
-      <div className="pointer-events-none fixed bottom-2.5 right-3 z-[55] hidden md:block">
+      <div className="pointer-events-none fixed bottom-2.5 right-3 z-[55] hidden lg:block">
         <div className="rounded-full border border-[#F1E8DD]/14 bg-[#101b17]/52 px-3 py-1.5 backdrop-blur-md">
           <MadreceibaSeal />
         </div>
