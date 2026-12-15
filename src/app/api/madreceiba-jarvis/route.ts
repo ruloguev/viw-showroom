@@ -123,7 +123,7 @@ Datos del proyecto:
 - Ubicación: San Ignacio, sobre el corredor Mérida–Progreso, a 12 minutos de Mérida y del Puerto de Progreso.
 - Amenidades: más de 18, con casa club y canchas de más de 5,000 m², y más de 8,000 m² de parques.
 - Lote muestra: C1-79, experiencia "Construye tus sueños" con animación y recorrido 360°.
-- WhatsApp: +52 990 101 3425.
+- WhatsApp: +52 55 6866 1831.
 
 Herramientas:
 - filtrarLotes(cluster?, estatus?, precioMax?, superficieMin?, esquina?): aplica filtros al inventario.
