@@ -776,14 +776,20 @@ function SceneHotspot({
 }) {
   const group = useRef<THREE.Group>(null);
   const aureole = useRef<THREE.Group>(null);
-  const pulse = useRef<THREE.Mesh>(null);
-  const pulseMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const ringMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const labelMaterial = useRef<THREE.SpriteMaterial>(null);
   const [pointerHovered, setPointerHovered] = useState(false);
   const hovered = pointerHovered || forceHovered;
   const isMiravel = hotspot.variant === "miravel";
   const labelOnHoverOnly = hotspot.labelVisibility === "hover";
+  // Apparent-size compensation: scale the Miravel marker with its
+  // horizontal ground radius (9–16.5, see miravel-hotspots.ts) so a far
+  // destination reads the same size as a near one instead of shrinking
+  // away, and a near one does not cover the path. Reference radius 12.
+  const horizontalRadius = Math.hypot(hotspot.position[0], hotspot.position[2]);
+  const distanceScale = isMiravel
+    ? THREE.MathUtils.clamp(horizontalRadius / 12, 0.82, 1.38)
+    : 1;
 
   const markerTexture = useMemo(
     () => (isMiravel ? null : createMarkerTexture(accentRgb, hotspot.variant)),
@@ -798,33 +804,32 @@ function SceneHotspot({
   useFrame(({ camera, clock }, delta) => {
     if (!group.current) return;
     if (isMiravel && aureole.current) {
-      // Billboard the aureole toward the camera. Its built-in vertical
-      // squash (scaleY 0.45) keeps the D5/videogame ground-spot ellipse
-      // readable even when calibration puts the marker near the horizon
-      // (pitch ≈ -1.5°), where a truly flat ring foreshortens to a line.
+      // Floating aureole facing the camera (billboard) with a soft
+      // elliptical squash (scaleY 0.62) for perspective, gently bobbing
+      // above its calibrated ground point, staggered by index so
+      // neighbouring rings do not move in lockstep. No radar pulse.
       aureole.current.lookAt(camera.position);
+      aureole.current.position.y =
+        0.38 + Math.sin(clock.elapsedTime * 1.5 + index * 1.7) * 0.06;
     }
-    const targetScale = hovered ? (isMiravel ? 1.12 : 1.16) : 1;
+    const targetScale = isMiravel
+      ? distanceScale * (hovered ? 1.14 : 1)
+      : hovered
+        ? 1.16
+        : 1;
     const nextScale = THREE.MathUtils.lerp(
       group.current.scale.x,
       targetScale,
       1 - Math.exp(-10 * delta),
     );
     group.current.scale.setScalar(nextScale);
-    // Miravel markers stay anchored to their calibrated point: no
-    // floating bob. The default sprite marker keeps its gentle float.
+    // The Miravel ground point stays anchored to its calibrated
+    // position; only the aureole above it floats. The default sprite
+    // marker keeps its gentle float.
     group.current.position.y = isMiravel
       ? hotspot.position[1]
       : hotspot.position[1] + Math.sin(clock.elapsedTime * 1.45 + index) * 0.075;
 
-    if (pulse.current && pulseMaterial.current) {
-      // Expanding wave in the aureole plane; the parent vertical squash
-      // keeps the pulse elliptical while it grows and fades out.
-      const phase = (clock.elapsedTime * 0.5 + index * 0.37) % 1;
-      const pulseScale = 1 + phase * 0.55;
-      pulse.current.scale.set(pulseScale, pulseScale, 1);
-      pulseMaterial.current.opacity = (hovered ? 0.85 : 0.55) * (1 - phase);
-    }
     if (ringMaterial.current) {
       ringMaterial.current.opacity = hovered ? 1 : 0.92;
     }
@@ -849,6 +854,7 @@ function SceneHotspot({
     <group
       ref={group}
       position={hotspot.position}
+      scale={distanceScale}
       onPointerOver={(event) => {
         event.stopPropagation();
         setPointerHovered(true);
@@ -865,10 +871,8 @@ function SceneHotspot({
       }}
     >
       {isMiravel ? (
-        <MiravelGroundRing
+        <MiravelFloatingAureole
           aureoleRef={aureole}
-          pulseRef={pulse}
-          pulseMaterialRef={pulseMaterial}
           ringMaterialRef={ringMaterial}
           hovered={hovered}
         />
@@ -885,7 +889,7 @@ function SceneHotspot({
         </sprite>
       ) : null}
       <sprite
-        position={[0, isMiravel ? 0.6 : -0.82, 0]}
+        position={[0, isMiravel ? 0.95 : -0.82, 0]}
         scale={[
           label.aspect * (isMiravel ? 0.68 : 0.58),
           isMiravel ? 0.68 : 0.58,
@@ -924,30 +928,30 @@ function accentToRgb(accent?: string) {
 }
 
 /**
- * Miravel marker: a golden aureole with the perspective feel of a D5 /
- * videogame ground spot. The main ring is billboarded toward the camera
- * (see SceneHotspot) and vertically squashed to 0.45, so it reads as an
- * ellipse at any calibrated pitch — including pitch ≈ -1.5°, the real
- * camera point, where a ring lying flat on the floor foreshortens into
- * an invisible line. A faint flat shadow ellipse underneath keeps the
- * grounded feel. Outer diameter ≈ 2.0 world units. All layers ignore
- * depth so the aureole reads over the panorama; renderOrder keeps it
- * under the tooltip.
+ * Miravel marker: a floating aureole facing the camera, like the
+ * original ring marker but with a soft elliptical squash (scaleY
+ * 0.62) so it keeps a perspective feel instead of reading as a flat
+ * radar circle. Ochre gold #D9B777 ring with a subtle cream
+ * #F4EEDF outer edge, very light translucent wine centre, inner
+ * hairline and centre point, soft glow, gentle staggered bob above the
+ * calibrated ground point. No radar/pulse effect. On hover/focus the
+ * ring and glow brighten to cream, as if lit, and the whole marker
+ * scales up slightly (see SceneHotspot). The marker is scaled by its
+ * horizontal radius for consistent apparent size, and destinations
+ * separate in depth by real map distance, so neighbouring aureoles
+ * read apart instead of stacking. Outer diameter \u2248 1.24 local units
+ * before distance scaling. All layers ignore depth; renderOrder keeps
+ * the tooltip on top.
  */
-function MiravelGroundRing({
+function MiravelFloatingAureole({
   aureoleRef,
-  pulseRef,
-  pulseMaterialRef,
   ringMaterialRef,
   hovered,
 }: {
   aureoleRef: { current: THREE.Group | null };
-  pulseRef: { current: THREE.Mesh | null };
-  pulseMaterialRef: { current: THREE.MeshBasicMaterial | null };
   ringMaterialRef: { current: THREE.MeshBasicMaterial | null };
   hovered: boolean;
 }) {
-  const flat: [number, number, number] = [-Math.PI / 2, 0, 0];
   const layer = {
     transparent: true,
     depthTest: false,
@@ -955,82 +959,63 @@ function MiravelGroundRing({
     toneMapped: false,
     side: THREE.DoubleSide,
   } as const;
+  const ringColor = hovered ? "#F4EEDF" : "#D9B777";
 
   return (
-    <group>
-      {/* Faint shadow ellipse on the floor beneath the aureole */}
-      <mesh rotation={flat} position={[0, -0.24, 0]} renderOrder={1}>
-        <circleGeometry args={[0.851, 48]} />
-        <meshBasicMaterial color="#3F101B" opacity={0.16} {...layer} />
-      </mesh>
-      <mesh rotation={flat} position={[0, -0.23, 0]} renderOrder={1}>
-        <ringGeometry args={[0.745, 0.826, 64]} />
+    <group ref={aureoleRef} position={[0, 0.38, 0]} scale={[1, 0.62, 1]}>
+      {/* Soft glow, brighter and cream when lit */}
+      <mesh renderOrder={1}>
+        <circleGeometry args={[0.78, 48]} />
         <meshBasicMaterial
-          color="#D9B777"
-          opacity={hovered ? 0.28 : 0.18}
+          color={ringColor}
+          opacity={hovered ? 0.3 : 0.14}
           blending={THREE.AdditiveBlending}
           {...layer}
         />
       </mesh>
-
-      {/* Billboarded elliptical aureole (vertical squash = perspective) */}
-      <group ref={aureoleRef} scale={[1, 0.45, 1]}>
-        {/* Soft ochre glow */}
-        <mesh renderOrder={1}>
-          <circleGeometry args={[0.948, 48]} />
-          <meshBasicMaterial
-            color="#D9B777"
-            opacity={hovered ? 0.2 : 0.13}
-            blending={THREE.AdditiveBlending}
-            {...layer}
-          />
-        </mesh>
-        {/* Very light translucent wine centre */}
-        <mesh position={[0, 0, 0.01]} renderOrder={1}>
-          <circleGeometry args={[0.689, 48]} />
-          <meshBasicMaterial color="#3F101B" opacity={0.2} {...layer} />
-        </mesh>
-        {/* Expanding pulse wave */}
-        <mesh ref={pulseRef} position={[0, 0, 0.02]} renderOrder={2}>
-          <ringGeometry args={[0.729, 0.786, 64]} />
-          <meshBasicMaterial
-            ref={pulseMaterialRef}
-            color="#D9B777"
-            opacity={0.55}
-            {...layer}
-          />
-        </mesh>
-        {/* Main ochre aureole */}
-        <mesh position={[0, 0, 0.03]} renderOrder={2}>
-          <ringGeometry args={[0.632, 0.761, 64]} />
-          <meshBasicMaterial
-            ref={ringMaterialRef}
-            color="#D9B777"
-            opacity={0.92}
-            {...layer}
-          />
-        </mesh>
-        {/* Subtle cream outer edge */}
-        <mesh position={[0, 0, 0.035]} renderOrder={2}>
-          <ringGeometry args={[0.761, 0.802, 64]} />
-          <meshBasicMaterial color="#F4EEDF" opacity={0.75} {...layer} />
-        </mesh>
-        {/* Inner hairline + centre point */}
-        <mesh position={[0, 0, 0.03]} renderOrder={2}>
-          <ringGeometry args={[0.446, 0.478, 64]} />
-          <meshBasicMaterial color="#D9B777" opacity={0.45} {...layer} />
-        </mesh>
-        <mesh position={[0, 0, 0.04]} renderOrder={3}>
-          <circleGeometry args={[0.073, 32]} />
-          <meshBasicMaterial color="#F4EEDF" opacity={0.95} {...layer} />
-        </mesh>
-        {/* Invisible, comfortable hit area (tap target). Counter-squashed
-            so the vertical tap zone stays generous. */}
-        <mesh position={[0, 0, 0.05]} scale={[1, 1.6, 1]} renderOrder={3}>
-          <circleGeometry args={[1.175, 32]} />
-          <meshBasicMaterial opacity={0} {...layer} />
-        </mesh>
-      </group>
+      {/* Very light translucent wine centre */}
+      <mesh position={[0, 0, 0.01]} renderOrder={1}>
+        <circleGeometry args={[0.53, 48]} />
+        <meshBasicMaterial
+          color="#3F101B"
+          opacity={hovered ? 0.12 : 0.2}
+          {...layer}
+        />
+      </mesh>
+      {/* Main aureole ring: ochre gold, cream when lit */}
+      <mesh position={[0, 0, 0.02]} renderOrder={2}>
+        <ringGeometry args={[0.49, 0.59, 64]} />
+        <meshBasicMaterial
+          ref={ringMaterialRef}
+          color={ringColor}
+          opacity={0.92}
+          {...layer}
+        />
+      </mesh>
+      {/* Cream outer edge */}
+      <mesh position={[0, 0, 0.025]} renderOrder={2}>
+        <ringGeometry args={[0.59, 0.62, 64]} />
+        <meshBasicMaterial
+          color="#F4EEDF"
+          opacity={hovered ? 1 : 0.75}
+          {...layer}
+        />
+      </mesh>
+      {/* Inner hairline + centre point */}
+      <mesh position={[0, 0, 0.02]} renderOrder={2}>
+        <ringGeometry args={[0.345, 0.37, 64]} />
+        <meshBasicMaterial color={ringColor} opacity={0.45} {...layer} />
+      </mesh>
+      <mesh position={[0, 0, 0.03]} renderOrder={3}>
+        <circleGeometry args={[0.057, 32]} />
+        <meshBasicMaterial color="#F4EEDF" opacity={0.95} {...layer} />
+      </mesh>
+      {/* Invisible, comfortable hit area (tap target), counter-squashed
+          so the vertical tap zone stays generous */}
+      <mesh position={[0, 0, 0.04]} scale={[1, 1.35, 1]} renderOrder={3}>
+        <circleGeometry args={[0.85, 32]} />
+        <meshBasicMaterial opacity={0} {...layer} />
+      </mesh>
     </group>
   );
 }
