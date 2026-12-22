@@ -885,7 +885,7 @@ function SceneHotspot({
         </sprite>
       ) : null}
       <sprite
-        position={[0, isMiravel ? 0.72 : -0.82, 0]}
+        position={[0, isMiravel ? 0.6 : -0.82, 0]}
         scale={[
           label.aspect * (isMiravel ? 0.68 : 0.58),
           isMiravel ? 0.68 : 0.58,
@@ -959,12 +959,12 @@ function MiravelGroundRing({
   return (
     <group>
       {/* Faint shadow ellipse on the floor beneath the aureole */}
-      <mesh rotation={flat} position={[0, -0.3, 0]} renderOrder={1}>
-        <circleGeometry args={[1.05, 48]} />
+      <mesh rotation={flat} position={[0, -0.24, 0]} renderOrder={1}>
+        <circleGeometry args={[0.851, 48]} />
         <meshBasicMaterial color="#3F101B" opacity={0.16} {...layer} />
       </mesh>
-      <mesh rotation={flat} position={[0, -0.29, 0]} renderOrder={1}>
-        <ringGeometry args={[0.92, 1.02, 64]} />
+      <mesh rotation={flat} position={[0, -0.23, 0]} renderOrder={1}>
+        <ringGeometry args={[0.745, 0.826, 64]} />
         <meshBasicMaterial
           color="#D9B777"
           opacity={hovered ? 0.28 : 0.18}
@@ -977,7 +977,7 @@ function MiravelGroundRing({
       <group ref={aureoleRef} scale={[1, 0.45, 1]}>
         {/* Soft ochre glow */}
         <mesh renderOrder={1}>
-          <circleGeometry args={[1.17, 48]} />
+          <circleGeometry args={[0.948, 48]} />
           <meshBasicMaterial
             color="#D9B777"
             opacity={hovered ? 0.2 : 0.13}
@@ -987,12 +987,12 @@ function MiravelGroundRing({
         </mesh>
         {/* Very light translucent wine centre */}
         <mesh position={[0, 0, 0.01]} renderOrder={1}>
-          <circleGeometry args={[0.85, 48]} />
+          <circleGeometry args={[0.689, 48]} />
           <meshBasicMaterial color="#3F101B" opacity={0.2} {...layer} />
         </mesh>
         {/* Expanding pulse wave */}
         <mesh ref={pulseRef} position={[0, 0, 0.02]} renderOrder={2}>
-          <ringGeometry args={[0.9, 0.97, 64]} />
+          <ringGeometry args={[0.729, 0.786, 64]} />
           <meshBasicMaterial
             ref={pulseMaterialRef}
             color="#D9B777"
@@ -1002,7 +1002,7 @@ function MiravelGroundRing({
         </mesh>
         {/* Main ochre aureole */}
         <mesh position={[0, 0, 0.03]} renderOrder={2}>
-          <ringGeometry args={[0.78, 0.94, 64]} />
+          <ringGeometry args={[0.632, 0.761, 64]} />
           <meshBasicMaterial
             ref={ringMaterialRef}
             color="#D9B777"
@@ -1012,22 +1012,22 @@ function MiravelGroundRing({
         </mesh>
         {/* Subtle cream outer edge */}
         <mesh position={[0, 0, 0.035]} renderOrder={2}>
-          <ringGeometry args={[0.94, 0.99, 64]} />
+          <ringGeometry args={[0.761, 0.802, 64]} />
           <meshBasicMaterial color="#F4EEDF" opacity={0.75} {...layer} />
         </mesh>
         {/* Inner hairline + centre point */}
         <mesh position={[0, 0, 0.03]} renderOrder={2}>
-          <ringGeometry args={[0.55, 0.59, 64]} />
+          <ringGeometry args={[0.446, 0.478, 64]} />
           <meshBasicMaterial color="#D9B777" opacity={0.45} {...layer} />
         </mesh>
         <mesh position={[0, 0, 0.04]} renderOrder={3}>
-          <circleGeometry args={[0.09, 32]} />
+          <circleGeometry args={[0.073, 32]} />
           <meshBasicMaterial color="#F4EEDF" opacity={0.95} {...layer} />
         </mesh>
         {/* Invisible, comfortable hit area (tap target). Counter-squashed
             so the vertical tap zone stays generous. */}
         <mesh position={[0, 0, 0.05]} scale={[1, 1.6, 1]} renderOrder={3}>
-          <circleGeometry args={[1.45, 32]} />
+          <circleGeometry args={[1.175, 32]} />
           <meshBasicMaterial opacity={0} {...layer} />
         </mesh>
       </group>

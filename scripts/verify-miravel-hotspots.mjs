@@ -8,7 +8,7 @@
  *  - sin autoenlaces ni destinos duplicados;
  *  - signo: destino al sur (dy > 0) con angleDeg = 0 queda a la derecha (x > 0);
  *  - destino al este con angleDeg = 0 queda al frente (z < 0, x ≈ 0);
- *  - northOffset rota los hotspots y pitch -14° los deja bajo el ojo (y < 0);
+ *  - northOffset rota los hotspots y pitch -5° los deja bajo el ojo (y < 0);
  *  - la profundidad en el suelo crece con la distancia real del mapa:
  *    destino lejano a mayor radio horizontal que destino cercano, todos
  *    sobre el mismo plano de suelo (misma Y), y en la parada 01 los dos
@@ -86,7 +86,7 @@ for (const scene of scenes) {
 const origin = { ...scenes[0], point: [0, 0], angleDeg: 0 };
 const south = { ...scenes[1], point: [0, 100] }; // dy > 0 = sur en el mapa
 const east = { ...scenes[1], point: [100, 0] };
-const calibration = { northOffsetDeg: 0, hotspotPitchDeg: -14 };
+const calibration = { northOffsetDeg: 0, hotspotPitchDeg: -5 };
 
 const southPos = miravelHotspotPosition(origin, south, calibration);
 check(
@@ -101,13 +101,13 @@ check(
 );
 
 check(
-  `pitch -14° deja el hotspot bajo el ojo (y=${eastPos[1].toFixed(2)} < 0)`,
+  `pitch -5° deja el hotspot bajo el ojo (y=${eastPos[1].toFixed(2)} < 0)`,
   eastPos[1] < 0,
 );
 
 const rotatedPos = miravelHotspotPosition(origin, east, {
   northOffsetDeg: 90,
-  hotspotPitchDeg: -14,
+  hotspotPitchDeg: -5,
 });
 check(
   `northOffset +90° rota el frente hacia la derecha (x=${rotatedPos[0].toFixed(2)} > 0)`,
@@ -128,9 +128,9 @@ check(
   farRadius > nearRadius,
 );
 check(
-  "radio horizontal acotado entre 8.5 y 13.5",
-  miravelHotspotHorizontalRadius(1) === 8.5 &&
-    miravelHotspotHorizontalRadius(5000) === 13.5,
+  "radio horizontal acotado entre 9 y 16.5",
+  miravelHotspotHorizontalRadius(1) === 9 &&
+    miravelHotspotHorizontalRadius(5000) === 16.5,
 );
 
 const horizontalRadiusOf = ([x, , z]) => Math.hypot(x, z);
@@ -151,12 +151,12 @@ console.log(
     `centros a ${stop01CenterDistance.toFixed(2)} unidades`,
 );
 check(
-  `parada 01: hotspots separados en profundidad (Δr=${stop01DepthGap.toFixed(2)} > 1.5)`,
-  stop01DepthGap > 1.5,
+  `parada 01: hotspots separados en profundidad (Δr=${stop01DepthGap.toFixed(2)} > 2.5)`,
+  stop01DepthGap > 2.5,
 );
 check(
-  `parada 01: centros más lejos que el diámetro de la aureola (${stop01CenterDistance.toFixed(2)} > 1.98)`,
-  stop01CenterDistance > 1.98,
+  `parada 01: centros más lejos que el diámetro de la aureola (${stop01CenterDistance.toFixed(2)} > 1.60)`,
+  stop01CenterDistance > 1.60,
 );
 check(
   "parada 01: ambas aureolas sobre el mismo plano de suelo (misma Y)",

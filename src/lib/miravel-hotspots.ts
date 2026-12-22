@@ -19,10 +19,10 @@ export const MIRAVEL_HOTSPOT_MAX_PER_SCENE = 4;
 export const MIRAVEL_HOTSPOT_MIN_PER_SCENE = 2;
 export const MIRAVEL_HOTSPOT_MAX_NEARBY_DISTANCE = 550;
 export const MIRAVEL_HOTSPOT_RADIUS = 12;
-export const MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG = -14;
+export const MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG = -5;
 /** Horizontal ground distance for the nearest / farthest map destinations. */
-export const MIRAVEL_HOTSPOT_MIN_HORIZONTAL_RADIUS = 8.5;
-export const MIRAVEL_HOTSPOT_MAX_HORIZONTAL_RADIUS = 13.5;
+export const MIRAVEL_HOTSPOT_MIN_HORIZONTAL_RADIUS = 9;
+export const MIRAVEL_HOTSPOT_MAX_HORIZONTAL_RADIUS = 16.5;
 /** Map-distance anchors (canvas units) for the logarithmic depth mapping. */
 export const MIRAVEL_HOTSPOT_MIN_MAP_DISTANCE = 40;
 export const MIRAVEL_HOTSPOT_MAX_MAP_DISTANCE = 800;
@@ -105,20 +105,20 @@ export function selectMiravelHotspotDestinations(
  * south (dy > 0) → relativeYaw = +90° → x = +r, i.e. on the right-hand side,
  * which is where south is when facing east. `northOffsetDeg` rotates every
  * hotspot of the scene to compensate for how the D5 panorama was exported.
- * The marker is a flat ground aureole, so the default pitch is -14°: low
- * enough to sit on the floor of the panorama and foreshorten into a legible
- * ellipse, instead of floating at eye level.
+ * The marker is an elliptical billboard aureole, so the default pitch is
+ * -5°: near Rulo's real camera point (≈-1.5°) yet low enough to sit on the
+ * path ahead instead of floating at eye level or falling short on asphalt.
  *
  * Depth from real map distance: the horizontal ground radius grows
  * logarithmically with the point-map distance between origin and
- * destination (8.5 units for ≤40 canvas units, 13.5 for ≥800), so a near
+ * destination (9 units for ≤40 canvas units, 16.5 for ≥800), so a near
  * destination sits closer on the floor and a far one farther away. Two
  * destinations with a similar bearing therefore separate in depth instead
  * of stacking on the same spot (e.g. stop 01 → Pilar at 219 canvas units
- * lands at ≈11.3, while 01 → Portal at 764 lands at ≈13.4).
+ * lands at ≈13.3, while 01 → Portal at 764 lands at ≈16.4).
  *
  * Ground plane: Y is shared by every hotspot of the scene,
- * `tan(pitch) * REFERENCE_HORIZONTAL_RADIUS` (≈-2.90 at the default -14°),
+ * `tan(pitch) * REFERENCE_HORIZONTAL_RADIUS` (≈-1.05 at the default -5°),
  * so all aureoles lie on one floor and farther ones read higher on screen,
  * nearer the horizon. The pitch calibration raises/lowers that whole floor;
  * northOffset keeps rotating bearings as before.
