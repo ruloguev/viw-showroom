@@ -104,16 +104,19 @@ export default function Panorama360VR({
   const [enteringVR, setEnteringVR] = useState(false);
   const [vrActive, setVrActive] = useState(false);
   const [vrError, setVrError] = useState(false);
+  const [focusedHotspotId, setFocusedHotspotId] = useState<string | null>(
+    null,
+  );
 
   const handleReady = useCallback(() => setReady(true), []);
 
+  const activeInitialYaw = activeScene.initialYaw;
   useEffect(() => {
-    const nextScene = scenes[getSceneIndex(scenes, activeSceneId)];
     rotationTarget.current = {
-      yaw: nextScene.initialYaw,
+      yaw: activeInitialYaw,
       pitch: 0,
     };
-  }, [activeSceneId, scenes]);
+  }, [activeSceneId, activeInitialYaw]);
 
   useEffect(() => {
     if (!scrollableRail) return;
@@ -284,6 +287,7 @@ export default function Panorama360VR({
               onNavigate={transitionToScene}
               onReady={handleReady}
               accent={accent}
+              focusedHotspotId={focusedHotspotId}
             />
           </Suspense>
         </Canvas>
@@ -508,6 +512,30 @@ export default function Panorama360VR({
         </p>
       </div>
 
+      {activeScene.hotspots.some(
+        (hotspot) => hotspot.labelVisibility === "hover",
+      ) ? (
+        <div
+          data-ui="true"
+          className="absolute left-1/2 top-[76px] z-30 flex -translate-x-1/2 gap-1.5 md:top-[100px]"
+        >
+          {activeScene.hotspots
+            .filter((hotspot) => hotspot.labelVisibility === "hover")
+            .map((hotspot) => (
+              <button
+                key={hotspot.id}
+                type="button"
+                onFocus={() => setFocusedHotspotId(hotspot.id)}
+                onBlur={() => setFocusedHotspotId(null)}
+                onClick={() => transitionToScene(hotspot.targetSceneId)}
+                className="sr-only rounded-full border border-[#D9B777]/70 bg-[#3F101B]/92 px-3 py-1.5 text-[10px] font-semibold text-[#F4EEDF] backdrop-blur-md focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-[#D9B777]"
+              >
+                Ir a {hotspot.label}
+              </button>
+            ))}
+        </div>
+      ) : null}
+
       <p className="sr-only" aria-live="polite">
         Escena actual: {activeScene.name}. {activeScene.caption}
       </p>
@@ -611,6 +639,7 @@ function PanoramaScene({
   onNavigate,
   onReady,
   accent,
+  focusedHotspotId,
 }: {
   scenes: Scene360[];
   activeIndex: number;
@@ -619,6 +648,7 @@ function PanoramaScene({
   onNavigate: (sceneId: string) => void;
   onReady: () => void;
   accent?: string;
+  focusedHotspotId?: string | null;
 }) {
   const desktopGroup = useRef<THREE.Group>(null);
   const immersiveSphere = useRef<THREE.Mesh>(null);
@@ -702,6 +732,7 @@ function PanoramaScene({
             onNavigate={onNavigate}
             accent={accent}
             accentRgb={accentRgb}
+            forceHovered={focusedHotspotId === hotspot.id}
           />
         ))}
       </group>
@@ -733,6 +764,7 @@ function SceneHotspot({
   onNavigate,
   accent,
   accentRgb,
+  forceHovered = false,
 }: {
   hotspot: Hotspot;
   index: number;
@@ -740,17 +772,29 @@ function SceneHotspot({
   onNavigate: (sceneId: string) => void;
   accent?: string;
   accentRgb: string;
+  forceHovered?: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
-  const [hovered, setHovered] = useState(false);
+  const pulse = useRef<THREE.Sprite>(null);
+  const pulseMaterial = useRef<THREE.SpriteMaterial>(null);
+  const labelMaterial = useRef<THREE.SpriteMaterial>(null);
+  const [pointerHovered, setPointerHovered] = useState(false);
+  const hovered = pointerHovered || forceHovered;
+  const isMiravel = hotspot.variant === "miravel";
+  const labelOnHoverOnly = hotspot.labelVisibility === "hover";
 
   const markerTexture = useMemo(
-    () => createMarkerTexture(accentRgb),
-    [accentRgb],
+    () => createMarkerTexture(accentRgb, hotspot.variant),
+    [accentRgb, hotspot.variant],
+  );
+  const pulseTexture = useMemo(
+    () => (isMiravel ? createPulseTexture() : null),
+    [isMiravel],
   );
   const label = useMemo(
-    () => createLabelTexture(hotspot.label, accent, accentRgb),
-    [hotspot.label, accent, accentRgb],
+    () =>
+      createLabelTexture(hotspot.label, accent, accentRgb, hotspot.variant),
+    [hotspot.label, accent, accentRgb, hotspot.variant],
   );
 
   useFrame(({ clock }, delta) => {
@@ -764,6 +808,22 @@ function SceneHotspot({
     group.current.scale.setScalar(nextScale);
     group.current.position.y =
       hotspot.position[1] + Math.sin(clock.elapsedTime * 1.45 + index) * 0.075;
+
+    if (pulse.current && pulseMaterial.current) {
+      const phase = (clock.elapsedTime * 0.55 + index * 0.37) % 1;
+      const pulseScale = 1.3 + phase * 0.85;
+      pulse.current.scale.set(pulseScale, pulseScale, 1);
+      pulseMaterial.current.opacity = (hovered ? 0.75 : 0.5) * (1 - phase);
+    }
+
+    if (labelMaterial.current) {
+      const targetOpacity = !labelOnHoverOnly || hovered ? 1 : 0;
+      labelMaterial.current.opacity = THREE.MathUtils.lerp(
+        labelMaterial.current.opacity,
+        targetOpacity,
+        1 - Math.exp(-12 * delta),
+      );
+    }
   });
 
   useEffect(() => {
@@ -778,11 +838,11 @@ function SceneHotspot({
       position={hotspot.position}
       onPointerOver={(event) => {
         event.stopPropagation();
-        setHovered(true);
+        setPointerHovered(true);
         document.body.style.cursor = "pointer";
       }}
       onPointerOut={() => {
-        setHovered(false);
+        setPointerHovered(false);
         document.body.style.cursor = "";
       }}
       onClick={(event) => {
@@ -791,6 +851,19 @@ function SceneHotspot({
         onNavigate(hotspot.targetSceneId);
       }}
     >
+      {pulseTexture ? (
+        <sprite ref={pulse} scale={[1.3, 1.3, 1]} renderOrder={1}>
+          <spriteMaterial
+            ref={pulseMaterial}
+            map={pulseTexture}
+            transparent
+            opacity={0.5}
+            depthTest={false}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </sprite>
+      ) : null}
       <sprite scale={[1.25, 1.25, 1]} renderOrder={2}>
         <spriteMaterial
           map={markerTexture}
@@ -807,8 +880,10 @@ function SceneHotspot({
         renderOrder={3}
       >
         <spriteMaterial
+          ref={labelMaterial}
           map={label.texture}
           transparent
+          opacity={labelOnHoverOnly ? 0 : 1}
           depthTest={false}
           depthWrite={false}
           toneMapped={false}
@@ -834,7 +909,30 @@ function accentToRgb(accent?: string) {
   return "92, 225, 230";
 }
 
-function createMarkerTexture(accentRgb = "92, 225, 230") {
+function createPulseTexture() {
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return new THREE.CanvasTexture(canvas);
+
+  ctx.clearRect(0, 0, size, size);
+  ctx.beginPath();
+  ctx.arc(size / 2, size / 2, 92, 0, Math.PI * 2);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "rgba(217, 183, 119, 0.9)"; // ocre claro #D9B777
+  ctx.stroke();
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function createMarkerTexture(
+  accentRgb = "92, 225, 230",
+  variant: Hotspot["variant"] = "default",
+) {
   const size = 256;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -859,22 +957,31 @@ function createMarkerTexture(accentRgb = "92, 225, 230") {
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, size, size);
 
+  const isMiravel = variant === "miravel";
+
   ctx.beginPath();
   ctx.arc(size / 2, size / 2, 54, 0, Math.PI * 2);
-  ctx.fillStyle = "rgba(28, 31, 29, 0.88)";
+  // Miravel: translucent dark-wine centre #3F101B inside an ochre ring.
+  ctx.fillStyle = isMiravel
+    ? "rgba(63, 16, 27, 0.72)"
+    : "rgba(28, 31, 29, 0.88)";
   ctx.fill();
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = `rgba(${accentRgb}, 0.95)`;
+  ctx.lineWidth = isMiravel ? 7 : 4;
+  ctx.strokeStyle = isMiravel
+    ? "rgba(217, 183, 119, 0.98)" // ocre claro #D9B777
+    : `rgba(${accentRgb}, 0.95)`;
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(size / 2, size / 2, 40, 0, Math.PI * 2);
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = isMiravel
+    ? "rgba(244, 238, 223, 0.85)" // crema #F4EEDF
+    : "rgba(255, 255, 255, 0.18)";
+  ctx.lineWidth = isMiravel ? 2.5 : 1.5;
   ctx.stroke();
 
   const center = size / 2;
-  ctx.strokeStyle = "#EEF4F4";
+  ctx.strokeStyle = isMiravel ? "#F4EEDF" : "#EEF4F4";
   ctx.lineWidth = 5;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -895,7 +1002,9 @@ function createLabelTexture(
   label: string,
   accent = "#5CE1E6",
   accentRgb = "92, 225, 230",
+  variant: Hotspot["variant"] = "default",
 ) {
+  const isMiravel = variant === "miravel";
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d");
   const dpr = 2;
@@ -920,23 +1029,29 @@ function createLabelTexture(
   ctx.scale(dpr, dpr);
 
   ctx.clearRect(0, 0, width, height);
-  ctx.fillStyle = "rgba(30, 32, 29, 0.88)";
+  ctx.fillStyle = isMiravel
+    ? "rgba(63, 16, 27, 0.88)" // vino oscuro #3F101B
+    : "rgba(30, 32, 29, 0.88)";
   roundedRect(ctx, 2, 4, width - 4, height - 8, height / 2);
   ctx.fill();
   ctx.lineWidth = 1;
-  ctx.strokeStyle = "rgba(238, 244, 244, 0.18)";
+  ctx.strokeStyle = isMiravel
+    ? "rgba(217, 183, 119, 0.65)" // ocre claro #D9B777
+    : "rgba(238, 244, 244, 0.18)";
   ctx.stroke();
 
   ctx.beginPath();
   ctx.arc(31, height / 2, 5, 0, Math.PI * 2);
-  ctx.fillStyle = accent;
+  ctx.fillStyle = isMiravel ? "#D9B777" : accent;
   ctx.fill();
 
-  ctx.fillStyle = "#EEF4F4";
+  ctx.fillStyle = isMiravel ? "#F4EEDF" : "#EEF4F4";
   ctx.font = `500 ${fontSize}px "Inter", "Helvetica Neue", sans-serif`;
   ctx.textBaseline = "middle";
   ctx.fillText(label, 48, height / 2 + 1);
 
+  // The Miravel label already ends in "→"; don't draw a second arrow.
+  if (!isMiravel) {
   ctx.strokeStyle = `rgba(${accentRgb}, 0.7)`;
   ctx.lineWidth = 2;
   ctx.lineCap = "round";
@@ -949,6 +1064,7 @@ function createLabelTexture(
   ctx.lineTo(arrowX + 6, height / 2);
   ctx.lineTo(arrowX + 1, height / 2 + 5);
   ctx.stroke();
+  }
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
