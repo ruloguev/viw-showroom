@@ -1,0 +1,176 @@
+"use client";
+
+import { ArrowRight, Compass, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { useState } from "react";
+import { MIRAVEL_SCENES, MIRAVEL_STATIONS } from "@/data/miravel";
+import { stationWhatsappLink } from "@/lib/miravel";
+
+interface MiravelStationsProps {
+  onOpenScene: (sceneId: string) => void;
+}
+
+export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const active = MIRAVEL_STATIONS[activeIndex] ?? MIRAVEL_STATIONS[0];
+  const sceneCover =
+    MIRAVEL_SCENES.find((scene) => scene.id === active.sceneId)?.cover ??
+    "/miravel/covers/01-arcos-del-asombro.webp";
+
+  return (
+    <section
+      id="estaciones"
+      className="mv-view bg-[#F4EEDF] text-[#2B1D1A]"
+    >
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.5]"
+        style={{
+          backgroundImage:
+            "radial-gradient(ellipse at 88% 12%, transparent 0 26%, rgba(181,137,63,0.22) 26.3% 26.7%, transparent 27% 34%, rgba(181,137,63,0.16) 34.3% 34.7%, transparent 35%)",
+        }}
+      />
+
+      <div className="mv-view-inner">
+        <div className="max-w-[820px]">
+          <div className="flex items-center gap-3">
+            <span className="h-px w-9 bg-[#B5893F]" />
+            <p className="mv-eyebrow text-[#6B1E2E]">
+              Diez rincones · Diez virtudes
+            </p>
+          </div>
+          <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B]">
+            10 rincones,
+            <br />
+            <span className="text-[#B5893F]">10 virtudes.</span>
+          </h2>
+          <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72">
+            Cada rincón de Miravel lleva el nombre de una virtud y abre un
+            escenario distinto para tu historia. Estos son los diez lugares
+            principales del recorrido narrativo; el visor 360° suma cinco
+            paradas complementarias.
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-14 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10">
+          {/* Station list */}
+          <div>
+            <div className="mv-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
+              {MIRAVEL_STATIONS.map((station, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={station.id}
+                    type="button"
+                    onClick={() => setActiveIndex(index)}
+                    aria-pressed={isActive}
+                    className={`group flex shrink-0 items-center gap-3 rounded-full border px-3.5 py-2 text-left transition-colors lg:w-full lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-b lg:border-[#B5893F]/28 lg:px-1 lg:py-3.5 ${
+                      isActive
+                        ? "border-[#3F101B] bg-[#3F101B] text-[#F4EEDF] lg:bg-transparent lg:text-[#3F101B]"
+                        : "border-[#B5893F]/35 bg-transparent text-[#2B1D1A]/62 hover:text-[#3F101B] lg:border-[#B5893F]/28"
+                    }`}
+                  >
+                    <span
+                      className={`mv-num flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[0.62rem] font-bold transition-colors ${
+                        isActive
+                          ? "bg-[#B5893F] text-[#2B1D1A]"
+                          : "border border-[#B5893F]/45 text-[#6B1E2E]"
+                      }`}
+                    >
+                      {String(station.number).padStart(2, "0")}
+                    </span>
+                    <span className="min-w-0">
+                      <span
+                        className={`block whitespace-nowrap text-[0.8rem] font-medium lg:whitespace-normal lg:text-[0.9rem] ${
+                          isActive ? "lg:font-bold" : ""
+                        }`}
+                      >
+                        {station.name}
+                      </span>
+                      <span className="hidden text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#B5893F] lg:block">
+                        {station.virtue}
+                      </span>
+                    </span>
+                    <ArrowRight
+                      className={`ml-auto hidden h-3.5 w-3.5 shrink-0 text-[#B5893F] transition-transform lg:block ${
+                        isActive
+                          ? "translate-x-0 opacity-100"
+                          : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Active station */}
+          <article
+            key={active.id}
+            className="mv-animate-fade grid grid-cols-1 overflow-hidden rounded-[26px] border border-[#B5893F]/35 bg-[#FBF7EC] shadow-[0_30px_70px_rgba(63,16,27,0.12)] md:grid-cols-[1.05fr_1fr]"
+          >
+            <div className="relative min-h-[240px] md:min-h-[460px]">
+              <Image
+                src={sceneCover}
+                alt={`${active.name}, Miravel`}
+                fill
+                sizes="(max-width: 768px) 100vw, 45vw"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#2B0D15]/72 via-transparent to-transparent" />
+              <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-[#F4EEDF]/25 bg-[#2B0D15]/50 px-3 py-1.5 backdrop-blur-md">
+                <Compass className="h-3.5 w-3.5 text-[#D9B777]" />
+                <span className="mv-num text-[0.62rem] font-bold tracking-[0.18em] text-[#F4EEDF]">
+                  RINCÓN {String(active.number).padStart(2, "0")} / 10
+                </span>
+              </div>
+              <div className="absolute inset-x-5 bottom-5">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]">
+                  Virtud · {active.virtue}
+                </p>
+                <p className="mv-title mt-1.5 text-[clamp(1.5rem,2.8vw,2.15rem)] text-[#F4EEDF]">
+                  {active.name}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:p-10">
+              <div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#9DAF8B] px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#2B1D1A]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2B1D1A]" />
+                  {active.virtue}
+                </span>
+                <p className="mv-title mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.22] text-[#3F101B]">
+                  “{active.tagline}”
+                </p>
+                <div className="mv-rule my-5" />
+                <p className="mv-body text-[0.95rem] leading-[1.8] text-[#2B1D1A]/78">
+                  {active.copy}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenScene(active.sceneId)}
+                  className="group inline-flex items-center gap-2.5 rounded-full bg-[#3F101B] px-5 py-3 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF] transition-colors hover:bg-[#6B1E2E]"
+                >
+                  Ver parada en 360°
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                </button>
+                <a
+                  href={stationWhatsappLink(active.name)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-[#3F101B]/22 px-5 py-3 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#3F101B] transition-colors hover:border-[#B5893F] hover:bg-[#B5893F]/12"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" />
+                  Preguntar
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  );
+}

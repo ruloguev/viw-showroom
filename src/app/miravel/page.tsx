@@ -1,0 +1,590 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { LoaderCircle } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import JarvisVoiceAssistant from "@/components/JarvisVoiceAssistant";
+import MiravelAdmin from "@/components/miravel/MiravelAdmin";
+import MiravelAmenities from "@/components/miravel/MiravelAmenities";
+import MiravelDisclaimerModal, {
+  MIRAVEL_DISCLAIMER_STORAGE_KEY,
+} from "@/components/miravel/MiravelDisclaimerModal";
+import MiravelHero from "@/components/miravel/MiravelHero";
+import MiravelLocation from "@/components/miravel/MiravelLocation";
+import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
+import MiravelLotsExplorer from "@/components/miravel/MiravelLotsExplorer";
+import MiravelMasterplan from "@/components/miravel/MiravelMasterplan";
+import MiravelSideRail from "@/components/miravel/MiravelSideRail";
+import MiravelStations from "@/components/miravel/MiravelStations";
+import MiravelTopBar from "@/components/miravel/MiravelTopBar";
+import { useMiravelAudio } from "@/context/MiravelAudioContext";
+import { useMiravelInventory } from "@/context/MiravelInventoryContext";
+import {
+  MIRAVEL_CATEGORY_LABELS,
+  MIRAVEL_SCENES,
+  MIRAVEL_ZONE_LABELS,
+} from "@/data/miravel";
+import { MIRAVEL_STATUS_LABELS } from "@/lib/miravel";
+import type {
+  MiravelJarvisFilter,
+  MiravelLot,
+  MiravelSort,
+  MiravelStatusFilter,
+  MiravelView,
+  MiravelZoneFilter,
+} from "@/types/miravel.types";
+
+const VIEW_PARAMS: Record<MiravelView, string> = {
+  masterplan: "masterplan",
+  lotes: "lotes",
+  recorrido: "recorrido",
+  estaciones: "estaciones",
+  amenidades: "amenidades",
+  ubicacion: "ubicacion",
+};
+
+const VIEW_FROM_PARAM: Record<string, MiravelView> = {
+  masterplan: "masterplan",
+  plano: "masterplan",
+  mapa: "masterplan",
+  lotes: "lotes",
+  lots: "lotes",
+  inventario: "lotes",
+  recorrido: "recorrido",
+  tour: "recorrido",
+  "360": "recorrido",
+  estaciones: "estaciones",
+  stations: "estaciones",
+  amenidades: "amenidades",
+  amenities: "amenidades",
+  ubicacion: "ubicacion",
+  location: "ubicacion",
+};
+
+function normalizeScene(value: string): string | null {
+  const raw = value.trim().toLocaleLowerCase("es");
+  if (!raw) return null;
+  const byId = MIRAVEL_SCENES.find((scene) => scene.id === raw);
+  if (byId) return byId.id;
+  const numeric = Number(raw);
+  if (Number.isInteger(numeric) && numeric >= 1 && numeric <= MIRAVEL_SCENES.length) {
+    return MIRAVEL_SCENES[numeric - 1]?.id ?? null;
+  }
+  const byName = MIRAVEL_SCENES.find((scene) => {
+    const name = scene.name.toLocaleLowerCase("es");
+    const shortName = scene.shortName.toLocaleLowerCase("es");
+    return name.includes(raw) || shortName.includes(raw) || raw.includes(shortName);
+  });
+  return byName?.id ?? null;
+}
+
+function normalizeLotId(value: string): string {
+  const raw = value.trim().toUpperCase().replace(/\s+/g, "");
+  if (/^\d+$/.test(raw)) return `L-${raw.padStart(2, "0")}`;
+  const match = raw.match(/^L-?(\d+)$/);
+  if (match) return `L-${match[1].padStart(2, "0")}`;
+  return raw;
+}
+
+function asNumber(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : undefined;
+}
+
+function asString(value: unknown) {
+  return typeof value === "string" ? value : undefined;
+}
+
+function statusFromArg(value: unknown): MiravelStatusFilter {
+  const label = (asString(value) ?? "").toLocaleLowerCase("es");
+  if (label.includes("dispon")) return "disponible";
+  if (label.includes("apart")) return "apartado";
+  if (label.includes("vend")) return "vendido";
+  return "all";
+}
+
+function zoneFromArg(value: unknown): MiravelZoneFilter {
+  const label = (asString(value) ?? "").toLocaleLowerCase("es");
+  if (label.includes("ribera") || label.includes("lago")) return "ribera";
+  if (label.includes("amenidad")) return "amenidades";
+  if (label.includes("interior")) return "interior";
+  return "all";
+}
+
+const PanoramaViewer = dynamic(
+  () =>
+    import("@/components/miravel/MiravelTour").then((mod) => mod.default),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mv-view flex items-center justify-center bg-[#2B0D15]">
+        <div className="flex flex-col items-center gap-3">
+          <LoaderCircle className="h-5 w-5 animate-spin text-[#D9B777]" />
+          <p className="mv-eyebrow text-[0.52rem] text-[#F4EEDF]/45">
+            Preparando recorrido virtual
+          </p>
+        </div>
+      </div>
+    ),
+  },
+);
+
+export default function MiravelPage() {
+  const { lots } = useMiravelInventory();
+  const { startFromGesture } = useMiravelAudio();
+
+  const [showLobby, setShowLobby] = useState(true);
+  const [view, setView] = useState<MiravelView>("masterplan");
+  const [statusFilter, setStatusFilter] = useState<MiravelStatusFilter>("all");
+  const [zoneFilter, setZoneFilter] = useState<MiravelZoneFilter>("all");
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<MiravelSort>("recomendado");
+  const [jarvisFilter, setJarvisFilter] = useState<MiravelJarvisFilter | null>(
+    null,
+  );
+  const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const [disclaimerOpen, setDisclaimerOpen] = useState(false);
+  const [requirePreload, setRequirePreload] = useState(false);
+  const [activeSceneId, setActiveSceneId] = useState(
+    MIRAVEL_SCENES[0]?.id ?? "arcos-del-asombro",
+  );
+  const didReadDeepLink = useRef(false);
+  const didPreloadRef = useRef(false);
+
+  const selectedLot = useMemo(
+    () => lots.find((lot) => lot.id === selectedLotId) ?? null,
+    [lots, selectedLotId],
+  );
+
+  const availableLots = useMemo(
+    () => lots.filter((lot) => lot.status === "disponible"),
+    [lots],
+  );
+
+  const priceFrom = useMemo(() => {
+    const prices = availableLots
+      .map((lot) => lot.listPrice)
+      .filter((price): price is number => typeof price === "number");
+    return prices.length ? Math.min(...prices) : 0;
+  }, [availableLots]);
+
+  const syncUrl = useCallback(
+    (nextView: MiravelView, lotId?: string | null) => {
+      if (typeof window === "undefined") return;
+      const url = new URL(window.location.href);
+      if (nextView === "masterplan") {
+        url.searchParams.delete("vista");
+      } else {
+        url.searchParams.set("vista", VIEW_PARAMS[nextView]);
+      }
+      if (lotId) {
+        url.searchParams.set("lote", lotId);
+      } else {
+        url.searchParams.delete("lote");
+      }
+      const search = url.searchParams.toString();
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${search ? `?${search}` : ""}`,
+      );
+    },
+    [],
+  );
+
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (didReadDeepLink.current || typeof window === "undefined") return;
+    didReadDeepLink.current = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const viewParam = (params.get("vista") ?? "").toLowerCase();
+    const mappedView = VIEW_FROM_PARAM[viewParam];
+    const lotParam = params.get("lote");
+    const linkedLot = lotParam
+      ? lots.find(
+          (lot) =>
+            lot.id.toLowerCase() === normalizeLotId(lotParam).toLowerCase(),
+        ) ?? null
+      : null;
+    const sceneParam = params.get("escena");
+    const linkedScene = sceneParam ? normalizeScene(sceneParam) : null;
+
+    if (linkedScene) setActiveSceneId(linkedScene);
+
+    if (mappedView) {
+      setView(mappedView);
+      setShowLobby(false);
+    }
+
+    if (linkedLot) {
+      setSelectedLotId(linkedLot.id);
+      setShowLobby(false);
+    }
+  }, [lots]);
+
+  useEffect(() => {
+    try {
+      const seen = window.localStorage.getItem(
+        MIRAVEL_DISCLAIMER_STORAGE_KEY,
+      );
+      if (!seen) {
+        setRequirePreload(true);
+        setDisclaimerOpen(true);
+      }
+    } catch {
+      setRequirePreload(true);
+      setDisclaimerOpen(true);
+    }
+  }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
+
+  const handleCloseDisclaimer = useCallback(() => {
+    // User gesture directly unlocks background audio in Chrome / Safari.
+    startFromGesture();
+    setDisclaimerOpen(false);
+    setRequirePreload(false);
+    didPreloadRef.current = true;
+    try {
+      window.localStorage.setItem(MIRAVEL_DISCLAIMER_STORAGE_KEY, "1");
+    } catch {
+      // localStorage can be unavailable.
+    }
+  }, [startFromGesture]);
+
+  const handleOpenDisclaimer = useCallback(() => {
+    setRequirePreload(!didPreloadRef.current && showLobby);
+    setDisclaimerOpen(true);
+  }, [showLobby]);
+
+  const handleNavigateView = useCallback(
+    (nextView: MiravelView) => {
+      setShowLobby(false);
+      setView(nextView);
+      setSelectedLotId(null);
+      setAdminOpen(false);
+      syncUrl(nextView, null);
+    },
+    [syncUrl],
+  );
+
+  const handleOpenLot = useCallback(
+    (lot: MiravelLot) => {
+      setShowLobby(false);
+      setSelectedLotId(lot.id);
+      syncUrl(view, lot.id);
+    },
+    [syncUrl, view],
+  );
+
+  const handleCloseLot = useCallback(() => {
+    setSelectedLotId(null);
+    syncUrl(view, null);
+  }, [syncUrl, view]);
+
+  const handleOpenLobby = useCallback(() => {
+    setShowLobby(true);
+    setSelectedLotId(null);
+    setAdminOpen(false);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+  }, []);
+
+  const handleEnterShowroom = useCallback(() => {
+    setShowLobby(false);
+    setView("masterplan");
+    setSelectedLotId(null);
+    syncUrl("masterplan", null);
+  }, [syncUrl]);
+
+  const handleStartTour = useCallback(() => {
+    setShowLobby(false);
+    setView("recorrido");
+    setSelectedLotId(null);
+    syncUrl("recorrido", null);
+  }, [syncUrl]);
+
+  const handleExploreLots = useCallback(() => {
+    setShowLobby(false);
+    setView("lotes");
+    setSelectedLotId(null);
+    setAdminOpen(false);
+    syncUrl("lotes", null);
+  }, [syncUrl]);
+
+  const handleOpenScene = useCallback(
+    (sceneId: string) => {
+      setActiveSceneId(sceneId);
+      setShowLobby(false);
+      setView("recorrido");
+      setSelectedLotId(null);
+      syncUrl("recorrido", null);
+    },
+    [syncUrl],
+  );
+
+  const compactInventory = useCallback(
+    (inventory: unknown[]) =>
+      (inventory as MiravelLot[]).map((lot) => ({
+        id: lot.id,
+        numero: lot.number,
+        calle: lot.street,
+        superficieM2: lot.areaM2,
+        estatus: MIRAVEL_STATUS_LABELS[lot.status],
+        zona: MIRAVEL_ZONE_LABELS[lot.zone],
+        categoria: MIRAVEL_CATEGORY_LABELS[lot.category],
+        frenteAlLago: lot.lakefront,
+        juntoAAmenidades: lot.amenityAdjacent,
+        precioMXN: lot.listPrice,
+        precioPorM2: Math.round(lot.pricePerM2),
+      })),
+    [],
+  );
+
+  const handleJarvisAction = useCallback(
+    (name: string, args: Record<string, unknown>) => {
+      setShowLobby(false);
+      setAdminOpen(false);
+
+      if (name === "filtrarLotes") {
+        setStatusFilter(statusFromArg(args.estatus));
+        setZoneFilter(zoneFromArg(args.zona));
+        setQuery("");
+        const nextFilter: MiravelJarvisFilter = {};
+        const priceMax = asNumber(args.precioMax);
+        const areaMin = asNumber(args.superficieMin);
+        if (priceMax !== undefined) nextFilter.priceMax = priceMax;
+        if (areaMin !== undefined) nextFilter.areaMin = areaMin;
+        if (typeof args.frenteAlLago === "boolean") {
+          nextFilter.lakefront = args.frenteAlLago;
+        }
+        if (typeof args.juntoAAmenidades === "boolean") {
+          nextFilter.amenityAdjacent = args.juntoAAmenidades;
+        }
+        setJarvisFilter(
+          Object.keys(nextFilter).length > 0 ? nextFilter : null,
+        );
+        setSelectedLotId(null);
+        setView("lotes");
+        syncUrl("lotes", null);
+        return;
+      }
+
+      if (name === "seleccionarLote") {
+        const raw =
+          asString(args.loteId) ??
+          asString(args.id) ??
+          asString(args.lote) ??
+          "";
+        const match = lots.find(
+          (lot) => lot.id.toUpperCase() === normalizeLotId(raw),
+        );
+        if (match) {
+          setSelectedLotId(match.id);
+          syncUrl(view, match.id);
+        } else {
+          setView("lotes");
+          setSelectedLotId(null);
+          syncUrl("lotes", null);
+        }
+        return;
+      }
+
+      if (name === "abrirRecorrido") {
+        const scene = asString(args.escena);
+        const sceneId = scene ? normalizeScene(scene) : null;
+        if (sceneId) setActiveSceneId(sceneId);
+        setSelectedLotId(null);
+        setView("recorrido");
+        syncUrl("recorrido", null);
+        return;
+      }
+
+      if (name === "abrirEstaciones") {
+        setSelectedLotId(null);
+        setView("estaciones");
+        syncUrl("estaciones", null);
+        return;
+      }
+
+      if (name === "verAmenidades") {
+        setSelectedLotId(null);
+        setView("amenidades");
+        syncUrl("amenidades", null);
+        return;
+      }
+
+      if (name === "verUbicacion") {
+        setSelectedLotId(null);
+        setView("ubicacion");
+        syncUrl("ubicacion", null);
+        return;
+      }
+
+      if (name === "verMasterplan") {
+        setSelectedLotId(null);
+        setView("masterplan");
+        syncUrl("masterplan", null);
+        return;
+      }
+
+      if (name === "verLotes") {
+        setSelectedLotId(null);
+        setView("lotes");
+        syncUrl("lotes", null);
+        return;
+      }
+
+      if (name === "reiniciarVista" || name === "reiniciar") {
+        setStatusFilter("all");
+        setZoneFilter("all");
+        setQuery("");
+        setJarvisFilter(null);
+        setSelectedLotId(null);
+        setActiveSceneId(MIRAVEL_SCENES[0]?.id ?? "arcos-del-asombro");
+        setView("masterplan");
+        syncUrl("masterplan", null);
+      }
+    },
+    [lots, syncUrl, view],
+  );
+
+  const jarvisProps = {
+    inventoryContext: lots,
+    onExecuteAction: handleJarvisAction,
+    endpoint: "/api/miravel-jarvis",
+    assistantLabel: "Asistente Miravel",
+    compactInventory,
+    pronunciations: {
+      Miravel: "Mi-ra-vel",
+      "m²": "metros cuadrados",
+      "L-": "lote ",
+    },
+    theme: {
+      accent: "#D9B777",
+      surface: "rgba(43, 13, 21, 0.9)",
+      border: "rgba(217, 183, 119, 0.42)",
+      text: "#F4EEDF",
+      muted: "rgba(244, 238, 223, 0.42)",
+    },
+  };
+
+  const sharedOverlays = (
+    <>
+      <MiravelAdmin open={adminOpen} onClose={() => setAdminOpen(false)} />
+      <MiravelDisclaimerModal
+        open={disclaimerOpen}
+        requirePreload={requirePreload}
+        onClose={handleCloseDisclaimer}
+        onPreloadComplete={() => {
+          didPreloadRef.current = true;
+        }}
+      />
+    </>
+  );
+
+  if (showLobby) {
+    return (
+      <div className="relative min-h-dvh bg-[#3F101B] text-[#F4EEDF]">
+        <MiravelHero
+          onStartTour={handleStartTour}
+          onEnter={handleEnterShowroom}
+          onExploreLots={handleExploreLots}
+          onOpenDisclaimer={handleOpenDisclaimer}
+        />
+        {sharedOverlays}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative h-dvh w-full overflow-hidden bg-[#3F101B] text-[#F4EEDF]">
+      <MiravelTopBar
+        view={view}
+        availableCount={availableLots.length}
+        priceFrom={priceFrom}
+        onNavigate={handleNavigateView}
+        onOpenLobby={handleOpenLobby}
+        onOpenAdmin={() => setAdminOpen(true)}
+        onOpenDisclaimer={handleOpenDisclaimer}
+        mobileAssistant={
+          <JarvisVoiceAssistant {...jarvisProps} variant="inline" />
+        }
+      />
+
+      <MiravelSideRail
+        activeView={view}
+        onChange={handleNavigateView}
+        onOpenLobby={handleOpenLobby}
+        onOpenAdmin={() => setAdminOpen(true)}
+      />
+
+      <main className="relative h-dvh w-full overflow-hidden">
+        <div key={view} className="mv-animate-fade absolute inset-0">
+          {view === "masterplan" ? (
+            <MiravelMasterplan
+              lots={lots}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              zoneFilter={zoneFilter}
+              onZoneFilterChange={setZoneFilter}
+              selectedLotId={selectedLotId}
+              onSelectLot={handleOpenLot}
+              onExploreLots={handleExploreLots}
+              onOpenAdmin={() => setAdminOpen(true)}
+            />
+          ) : null}
+
+          {view === "lotes" ? (
+            <MiravelLotsExplorer
+              lots={lots}
+              statusFilter={statusFilter}
+              onStatusFilterChange={setStatusFilter}
+              zoneFilter={zoneFilter}
+              onZoneFilterChange={setZoneFilter}
+              query={query}
+              onQueryChange={setQuery}
+              sort={sort}
+              onSortChange={setSort}
+              jarvisFilter={jarvisFilter}
+              onClearJarvisFilter={() => setJarvisFilter(null)}
+              onOpenLot={handleOpenLot}
+              onOpenMasterplan={() => handleNavigateView("masterplan")}
+              onOpenAdmin={() => setAdminOpen(true)}
+            />
+          ) : null}
+
+          {view === "recorrido" ? (
+            <PanoramaViewer
+              activeSceneId={activeSceneId}
+              onSceneChange={setActiveSceneId}
+            />
+          ) : null}
+
+          {view === "estaciones" ? (
+            <MiravelStations onOpenScene={handleOpenScene} />
+          ) : null}
+
+          {view === "amenidades" ? <MiravelAmenities /> : null}
+
+          {view === "ubicacion" ? (
+            <MiravelLocation onNavigate={handleNavigateView} />
+          ) : null}
+        </div>
+      </main>
+
+      <MiravelLotDrawer
+        lot={selectedLot}
+        onClose={handleCloseLot}
+      />
+
+      {sharedOverlays}
+
+      <JarvisVoiceAssistant
+        {...jarvisProps}
+        className="hidden md:flex md:bottom-6 md:left-6 md:translate-x-0"
+      />
+    </div>
+  );
+}

@@ -38,6 +38,10 @@ interface Panorama360VRProps {
    * a full-width thumbnail would cover the panorama.
    */
   compactUI?: boolean;
+  /** Optional extra action(s) rendered in the top-right control cluster. */
+  extraActions?: React.ReactNode;
+  /** When true, the scene rail scrolls horizontally with fixed-width cards. */
+  scrollableRail?: boolean;
 }
 
 type RotationTarget = {
@@ -70,6 +74,8 @@ export default function Panorama360VR({
   eyebrow = "Vista 03 · Tour inmersivo",
   heading = "360°",
   compactUI = false,
+  extraActions,
+  scrollableRail = false,
 }: Panorama360VRProps) {
   const accentStyle = accent
     ? ({ "--color-viw-accent": accent } as React.CSSProperties)
@@ -90,6 +96,7 @@ export default function Panorama360VR({
   const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [isDragging, setIsDragging] = useState(false);
+  const railRef = useRef<HTMLDivElement>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [ready, setReady] = useState(false);
   const [blackout, setBlackout] = useState(false);
@@ -107,6 +114,23 @@ export default function Panorama360VR({
       pitch: 0,
     };
   }, [activeSceneId, scenes]);
+
+  useEffect(() => {
+    if (!scrollableRail) return;
+    const rail = railRef.current;
+    if (!rail) return;
+    const activeThumb = rail.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!activeThumb) return;
+    const railRect = rail.getBoundingClientRect();
+    const thumbRect = activeThumb.getBoundingClientRect();
+    const target =
+      rail.scrollLeft +
+      (thumbRect.left - railRect.left) -
+      (railRect.width - thumbRect.width) / 2;
+    if (typeof rail.scrollTo === "function") {
+      rail.scrollTo({ left: Math.max(0, target), behavior: "smooth" });
+    }
+  }, [activeSceneId, scrollableRail]);
 
   useEffect(() => {
     const xr = (navigator as XRNavigator).xr;
@@ -307,6 +331,7 @@ export default function Panorama360VR({
         data-ui="true"
         className="absolute right-3 top-[88px] z-30 flex items-center gap-1.5 md:right-5 md:top-[112px]"
       >
+        {extraActions}
         {supportsVR || vrActive ? (
           <button
             type="button"
@@ -381,7 +406,14 @@ export default function Panorama360VR({
           </p>
         </div>
 
-        <div className="viw-glass flex items-stretch gap-1 rounded-[18px] p-1.5">
+        <div
+          ref={railRef}
+          className={`viw-glass flex items-stretch gap-1 rounded-[18px] p-1.5 ${
+            scrollableRail
+              ? "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              : ""
+          }`}
+        >
           {scenes.map((scene, index) => {
             const isActive = scene.id === activeSceneId;
 
@@ -392,7 +424,11 @@ export default function Panorama360VR({
                 onClick={() => transitionToScene(scene.id)}
                 aria-current={isActive ? "true" : undefined}
                 aria-label={`Ir a ${scene.name}`}
-                className={`group relative min-w-0 flex-1 overflow-hidden rounded-[12px] border p-1 text-left transition-all duration-300 ${
+                className={`group relative overflow-hidden rounded-[12px] border p-1 text-left transition-all duration-300 ${
+                  scrollableRail
+                    ? "w-[86px] shrink-0"
+                    : "min-w-0 flex-1"
+                } ${
                   isActive
                     ? "border-viw-accent/35 bg-viw-accent/[0.08]"
                     : "border-transparent hover:bg-white/[0.045]"

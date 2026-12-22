@@ -1,0 +1,593 @@
+/* Miravel theme — every token and rule is scoped under .miravel-theme. */
+
+.miravel-theme {
+  --vino-oscuro: #3f101b;
+  --vino: #6b1e2e;
+  --ocre: #b5893f;
+  --ocre-claro: #d9b777;
+  --salvia: #9daf8b;
+  --crema: #f4eedf;
+  --tinta: #2b1d1a;
+  --miravel-font-body: var(--font-alegreya-sans), "Alegreya Sans", sans-serif;
+  --miravel-font-title: var(--font-cinzel-decorative), "Cinzel Decorative",
+    Georgia, serif;
+  --miravel-font-mark: var(--font-marcellus-sc), "Marcellus SC", Georgia, serif;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--vino-oscuro);
+  color: var(--crema);
+  font-family: var(--miravel-font-body);
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.miravel-theme *,
+.miravel-theme *::before,
+.miravel-theme *::after {
+  box-sizing: border-box;
+}
+
+.miravel-theme ::selection {
+  background: var(--ocre-claro);
+  color: var(--vino-oscuro);
+}
+
+.miravel-theme :focus-visible {
+  outline: 2px solid var(--ocre-claro);
+  outline-offset: 3px;
+}
+
+.miravel-theme button,
+.miravel-theme a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mv-wordmark {
+  font-family: var(--miravel-font-mark);
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  line-height: 1;
+}
+
+.mv-title {
+  font-family: var(--miravel-font-title);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.mv-title-strong {
+  font-weight: 700;
+}
+
+.mv-body {
+  font-family: var(--miravel-font-body);
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.mv-eyebrow {
+  font-family: var(--miravel-font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.mv-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.mv-rule {
+  height: 1px;
+  width: 100%;
+  background: var(--ocre);
+  opacity: 0.42;
+}
+
+.mv-glass-dark {
+  background: rgba(43, 29, 26, 0.72);
+  border: 1px solid rgba(244, 238, 223, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mv-glass-light {
+  background: rgba(244, 238, 223, 0.84);
+  border: 1px solid rgba(181, 137, 63, 0.32);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.mv-hero-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(30, 9, 15, 0.93) 0%,
+      rgba(45, 13, 22, 0.74) 34%,
+      rgba(63, 16, 27, 0.3) 66%,
+      rgba(63, 16, 27, 0.08) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(30, 9, 15, 0.92) 0%,
+      rgba(30, 9, 15, 0.24) 34%,
+      rgba(30, 9, 15, 0.12) 60%,
+      rgba(30, 9, 15, 0.62) 100%
+    );
+}
+
+@media (max-width: 767px) {
+  .mv-hero-shade {
+    background:
+      linear-gradient(
+        0deg,
+        rgba(30, 9, 15, 0.96) 0%,
+        rgba(30, 9, 15, 0.72) 42%,
+        rgba(30, 9, 15, 0.24) 72%,
+        rgba(30, 9, 15, 0.5) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(30, 9, 15, 0.7) 0%,
+        rgba(30, 9, 15, 0.18) 70%,
+        rgba(30, 9, 15, 0.1) 100%
+      );
+  }
+}
+
+.mv-topo {
+  background-image:
+    radial-gradient(
+      ellipse at 18% 22%,
+      transparent 0 23%,
+      rgba(244, 238, 223, 0.06) 23.4% 23.9%,
+      transparent 24.3% 30%,
+      rgba(244, 238, 223, 0.05) 30.4% 30.9%,
+      transparent 31.3% 38%,
+      rgba(244, 238, 223, 0.04) 38.4% 38.9%,
+      transparent 39.3%
+    ),
+    radial-gradient(
+      ellipse at 86% 76%,
+      transparent 0 18%,
+      rgba(244, 238, 223, 0.05) 18.4% 18.9%,
+      transparent 19.3% 26%,
+      rgba(244, 238, 223, 0.045) 26.4% 26.9%,
+      transparent 27.3% 34%,
+      rgba(244, 238, 223, 0.035) 34.4% 34.9%,
+      transparent 35.3%
+    );
+}
+
+.mv-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(181, 137, 63, 0.55) transparent;
+}
+
+.mv-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mv-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.mv-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(181, 137, 63, 0.55);
+}
+
+.mv-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mv-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.mv-masterplan-canvas {
+  width: min(100%, calc((100dvh - 72px) * 1.529));
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .mv-masterplan-canvas {
+    width: max(100%, calc((100dvh - 248px) * 1.529));
+  }
+}
+
+/* Shared viewer primitives scoped to the Miravel palette and typography. */
+.miravel-theme .font-display {
+  font-family: var(--miravel-font-title);
+}
+
+.miravel-theme .viw-glass {
+  border-color: rgba(181, 137, 63, 0.35);
+  background: rgba(43, 13, 21, 0.74);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(244, 238, 223, 0.06);
+}
+
+/*
+ * globals.css declares the accent utilities with @theme inline, so Tailwind
+ * compiles them to literal cyan values instead of reading the CSS variable.
+ * Re-map the accent utilities used by the shared 360° viewer to the Miravel
+ * gold passed through the viewer's `accent` prop.
+ */
+.miravel-theme .bg-viw-accent {
+  background-color: var(--color-viw-accent, #d9b777);
+}
+
+.miravel-theme .bg-viw-accent\/70 {
+  background-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 70%,
+    transparent
+  );
+}
+
+.miravel-theme .bg-viw-accent\/\[0\.08\] {
+  background-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 8%,
+    transparent
+  );
+}
+
+.miravel-theme .text-viw-accent {
+  color: var(--color-viw-accent, #d9b777);
+}
+
+.miravel-theme .text-viw-accent\/85 {
+  color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 85%,
+    transparent
+  );
+}
+
+.miravel-theme .text-viw-accent\/60 {
+  color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 60%,
+    transparent
+  );
+}
+
+.miravel-theme .border-viw-accent\/35 {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 35%,
+    transparent
+  );
+}
+
+.miravel-theme .border-viw-accent\/25 {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 25%,
+    transparent
+  );
+}
+
+.miravel-theme .hover\:border-viw-accent\/30:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #d9b777) 30%,
+    transparent
+  );
+}
+
+.miravel-theme .hover\:text-viw-accent:hover {
+  color: var(--color-viw-accent, #d9b777);
+}
+
+.miravel-theme [class*="shadow-[0_0_8px_rgba(92,225,230"] {
+  box-shadow: 0 0 8px rgba(217, 183, 119, 0.9);
+}
+
+.miravel-theme [class*="shadow-[0_0_16px_rgba(92,225,230"] {
+  box-shadow: 0 0 16px rgba(217, 183, 119, 0.8);
+}
+
+.mv-pin-pulse::before,
+.mv-pin-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(181, 137, 63, 0.75);
+  animation: mv-pin-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mv-pin-pulse::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes mv-pin-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+@keyframes mv-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mv-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mv-sheet-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mv-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mv-kenburns {
+  0% {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.11) translate3d(-1.2%, -1%, 0);
+  }
+}
+
+@keyframes mv-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.mv-animate-rise {
+  animation: mv-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mv-animate-fade {
+  animation: mv-fade-in 0.35s ease both;
+}
+
+.mv-animate-modal {
+  animation: mv-modal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mv-animate-sheet {
+  animation: mv-sheet-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mv-delay-1 {
+  animation-delay: 0.1s;
+}
+
+.mv-delay-2 {
+  animation-delay: 0.2s;
+}
+
+.mv-delay-3 {
+  animation-delay: 0.32s;
+}
+
+.mv-delay-4 {
+  animation-delay: 0.46s;
+}
+
+@keyframes mv-drawer-in {
+  from {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.mv-lot-panel {
+  animation: mv-sheet-up 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (min-width: 768px) {
+  .mv-lot-panel {
+    animation-name: mv-drawer-in;
+  }
+}
+
+.mv-view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mv-view-inner {
+  position: relative;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1520px;
+  padding: 92px 1rem 7.5rem;
+}
+
+@media (min-width: 640px) {
+  .mv-view-inner {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .mv-view-inner {
+    padding: 100px 1.5rem 3rem 100px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .mv-view-inner {
+    padding-left: 116px;
+    padding-right: 2.5rem;
+  }
+}
+
+.mv-lot-path {
+  transition:
+    fill 0.25s ease,
+    opacity 0.25s ease,
+    stroke 0.25s ease;
+  cursor: pointer;
+}
+
+.mv-lot-path:hover {
+  filter: brightness(1.08);
+}
+
+.mv-lot-path:focus-visible {
+  outline: none;
+  stroke: var(--ocre-claro);
+  stroke-width: 5;
+}
+
+.mv-station-dot {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mv-station-dot:hover {
+  transform: scale(1.18);
+}
+
+.mv-kenburns {
+  animation: mv-kenburns 16s ease-out both;
+}
+
+.mv-float {
+  animation: mv-float 5s ease-in-out infinite;
+}
+
+/* Dynamic Location map animations */
+@keyframes mv-map-breathe {
+  0% {
+    transform: scale(1) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(-1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(0.8%, 0.4%, 0);
+  }
+}
+
+@keyframes mv-route-flow {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mv-map-pulse {
+  0% {
+    transform: scale(0.75);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes mv-compass-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.mv-map-breathe {
+  transform-origin: 54% 48%;
+  animation: mv-map-breathe 22s ease-in-out infinite alternate;
+}
+
+.mv-route-flow {
+  animation: mv-route-flow 2.8s linear infinite;
+}
+
+.mv-map-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mv-map-pulse 3s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.mv-map-pulse-delay {
+  animation-delay: 1.5s;
+}
+
+.mv-compass-sway {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mv-compass-sway 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .miravel-theme *,
+  .miravel-theme *::before,
+  .miravel-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

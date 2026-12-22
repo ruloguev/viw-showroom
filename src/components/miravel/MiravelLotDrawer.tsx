@@ -1,0 +1,309 @@
+"use client";
+
+import { ArrowUpRight, CalendarClock, MessageCircle, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  MIRAVEL_CATEGORY_LABELS,
+  MIRAVEL_PROJECT,
+  MIRAVEL_ZONE_LABELS,
+} from "@/data/miravel";
+import {
+  formatArea,
+  formatMxn,
+  formatPricePerM2,
+  lotWhatsappLink,
+  MIRAVEL_STATUS_LABELS,
+  MIRAVEL_STATUS_MAP,
+  whatsappLink,
+} from "@/lib/miravel";
+import type { MiravelLot } from "@/types/miravel.types";
+
+const FINANCING_TERMS = [12, 24, 36] as const;
+type FinancingTerm = (typeof FINANCING_TERMS)[number];
+
+interface MiravelLotDrawerProps {
+  lot: MiravelLot | null;
+  onClose: () => void;
+}
+
+export default function MiravelLotDrawer({
+  lot,
+  onClose,
+}: MiravelLotDrawerProps) {
+  const [selectedTerm, setSelectedTerm] = useState<FinancingTerm>(24);
+
+  useEffect(() => {
+    if (!lot) return;
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") onClose();
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [lot, onClose]);
+
+  if (!lot) return null;
+
+  const statusStyle = MIRAVEL_STATUS_MAP[lot.status];
+  const mailHref = `mailto:${MIRAVEL_PROJECT.email}?subject=${encodeURIComponent(
+    `Información del lote ${lot.id} de Miravel`,
+  )}&body=${encodeURIComponent(
+    `Hola, me interesa el lote ${lot.id} (${formatArea(lot.areaM2)}, ${lot.street}, ${formatMxn(lot.listPrice)} MXN). ¿Me pueden compartir una cotización de financiamiento a ${selectedTerm} meses?`,
+  )}`;
+
+  const financingHref = whatsappLink(
+    `Hola, me interesa cotizar un plan de financiamiento a ${selectedTerm} meses para el lote ${lot.id} de Miravel (${formatArea(
+      lot.areaM2,
+    )}, precio de lista ${formatMxn(lot.listPrice)} MXN, ${formatPricePerM2(
+      lot.pricePerM2,
+    )}). ¿Me comparten enganche, condiciones y corridas?`,
+  );
+
+  return (
+    <div className="fixed inset-0 z-[95]">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Cerrar ficha del lote"
+        className="mv-animate-fade absolute inset-0 bg-[#1B070D]/72 backdrop-blur-[4px]"
+      />
+
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={`Ficha del lote ${lot.id}`}
+        className="mv-lot-panel absolute inset-x-0 bottom-0 flex max-h-[88dvh] flex-col overflow-hidden rounded-t-[26px] border border-[#B5893F]/45 bg-[#F4EEDF] text-[#2B1D1A] shadow-[0_-30px_80px_rgba(10,3,6,0.45)] md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-full md:max-w-[460px] md:rounded-none md:border-y-0 md:border-r-0 md:shadow-[-40px_0_100px_rgba(10,3,6,0.5)]"
+      >
+        {/* Header */}
+        <div className="relative shrink-0 overflow-hidden bg-[#3F101B] px-5 pb-5 pt-4 text-[#F4EEDF] sm:px-6 sm:pb-6 sm:pt-5">
+          <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
+          <div className="relative mx-auto mb-3 h-1 w-11 rounded-full bg-[#F4EEDF]/28 md:hidden" />
+          <div className="relative flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]">
+                Ficha de lote · Miravel
+              </p>
+              <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-2">
+                <h2 className="mv-title text-[2.4rem] leading-none text-[#F4EEDF] sm:text-[2.8rem]">
+                  {lot.id}
+                </h2>
+                <span
+                  className={`mb-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[0.62rem] font-bold uppercase tracking-[0.16em] ${statusStyle.badgeClass}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${statusStyle.dotClass}`}
+                  />
+                  {MIRAVEL_STATUS_LABELS[lot.status]}
+                </span>
+                {lot.id === "L-19" ? (
+                  <span className="mb-1 inline-flex items-center rounded-full border border-[#D9B777]/55 bg-[#D9B777]/18 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#D9B777]">
+                    Casa Muestra
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-2.5 text-[0.82rem] text-[#F4EEDF]/66">
+                {lot.street}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar ficha del lote"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#F4EEDF]/22 text-[#F4EEDF] transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B]"
+            >
+              <X className="h-4.5 w-4.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="mv-scrollbar flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-2xl border border-[#B5893F]/30 bg-[#FBF7EC] p-4">
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]/70">
+                Superficie
+              </p>
+              <p className="mv-num mt-1.5 text-[1.55rem] leading-none text-[#2B1D1A]">
+                {formatArea(lot.areaM2)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[#B5893F]/30 bg-[#FBF7EC] p-4">
+              <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]/70">
+                Precio por m²
+              </p>
+              <p className="mv-num mt-1.5 text-[1.35rem] leading-none text-[#2B1D1A]">
+                {formatPricePerM2(lot.pricePerM2)}
+              </p>
+            </div>
+            <div className="col-span-2 rounded-2xl bg-[#6B1E2E] p-4 text-[#F4EEDF]">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
+                  Precio total MXN
+                </p>
+                <span className="mv-num rounded-full border border-[#D9B777]/40 px-2.5 py-0.5 text-[0.6rem] font-bold text-[#D9B777]">
+                  ×{lot.multiplier.toFixed(2)}
+                </span>
+              </div>
+              <p className="mv-num mt-2 text-[clamp(1.9rem,5vw,2.35rem)] leading-none text-[#F4EEDF]">
+                {formatMxn(lot.listPrice)}
+                <span className="ml-2 text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/55">
+                  MXN
+                </span>
+              </p>
+            </div>
+          </div>
+
+          {/* Open / pending financing quote selector (12, 24, 36 meses) */}
+          <div className="mt-4 rounded-2xl border border-[#B5893F]/38 bg-[#FBF7EC] p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <CalendarClock className="h-3.5 w-3.5 text-[#6B1E2E]" />
+                <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]">
+                  Plan de financiamiento
+                </p>
+              </div>
+              <span className="rounded-full border border-[#B5893F]/40 bg-[#B5893F]/12 px-2 py-0.5 text-[0.52rem] font-bold uppercase tracking-[0.12em] text-[#6B1E2E]">
+                A cotizar
+              </span>
+            </div>
+
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {FINANCING_TERMS.map((term) => {
+                const active = selectedTerm === term;
+                return (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setSelectedTerm(term)}
+                    aria-pressed={active}
+                    className={`rounded-xl border px-2 py-2.5 text-center transition-colors ${
+                      active
+                        ? "border-[#3F101B] bg-[#3F101B] text-[#F4EEDF]"
+                        : "border-[#B5893F]/32 bg-white/60 text-[#2B1D1A]/75 hover:border-[#6B1E2E]"
+                    }`}
+                  >
+                    <span className="mv-num block text-[1rem] font-bold leading-none">
+                      {term}
+                    </span>
+                    <span
+                      className={`mt-1 block text-[0.52rem] font-bold uppercase tracking-[0.12em] ${
+                        active ? "text-[#D9B777]" : "text-[#6B1E2E]/65"
+                      }`}
+                    >
+                      meses
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="mt-3 text-[0.74rem] leading-relaxed text-[#2B1D1A]/68">
+              Enganche, tasa y mensualidad definitiva se definen al momento de
+              tu cotización personalizada para{" "}
+              <strong className="font-semibold text-[#3F101B]">
+                {selectedTerm} meses
+              </strong>
+              .
+            </p>
+
+            <a
+              href={financingHref}
+              target="_blank"
+              rel="noreferrer"
+              className="group mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#3F101B]/28 bg-transparent px-4 py-2.5 text-[0.64rem] font-bold uppercase tracking-[0.14em] text-[#3F101B] transition-colors hover:border-[#3F101B] hover:bg-[#3F101B] hover:text-[#F4EEDF]"
+            >
+              Cotizar plan a {selectedTerm} meses
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+          </div>
+
+          <div className="mv-rule my-5" />
+
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
+            <DetailRow
+              label="Categoría"
+              value={MIRAVEL_CATEGORY_LABELS[lot.category]}
+            />
+            <DetailRow
+              label="Zona"
+              value={MIRAVEL_ZONE_LABELS[lot.zone]}
+            />
+            <DetailRow
+              label="Precio base"
+              value={`${formatMxn(lot.basePricePerM2)} / m²`}
+            />
+            <DetailRow
+              label="Multiplicador"
+              value={`${lot.multiplier.toFixed(2)}× base`}
+            />
+            <DetailRow
+              label="Frente a lago"
+              value={lot.lakefront ? "Sí · ribera" : "No · interior"}
+            />
+            <DetailRow
+              label="Junto a amenidades"
+              value={lot.amenityAdjacent ? "Sí" : "No"}
+            />
+          </dl>
+
+          {lot.status === "vendido" ? (
+            <div className="mt-5 rounded-2xl border border-[#6B1E2E]/25 bg-[#6B1E2E]/8 p-4 text-[0.8rem] leading-relaxed text-[#6B1E2E]">
+              Este lote aparece como vendido y se conserva como referencia de
+              inventario. Podemos compartirte lotes disponibles con
+              características similares.
+            </div>
+          ) : null}
+
+          <p className="mt-5 text-[0.74rem] leading-relaxed text-[#2B1D1A]/52">
+            Superficie tomada del cuadro de lotes del plano conceptual, sujeta a
+            verificación. Precio de lista de demostración en pesos mexicanos;
+            no incluye escrituración ni gastos de cierre. Disponibilidad
+            inicial asignada para el showroom.
+          </p>
+        </div>
+
+        {/* Footer CTA */}
+        <div className="shrink-0 border-t border-[#B5893F]/35 bg-[#FBF7EC] px-5 py-4 sm:px-6 sm:py-5">
+          <div className="flex flex-col gap-2.5">
+            <a
+              href={lotWhatsappLink(lot)}
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-[#3F101B] px-5 py-3.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF] transition-colors hover:bg-[#6B1E2E]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              Solicitar información
+              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </a>
+            <div className="flex items-center justify-between gap-3 text-[0.72rem] text-[#2B1D1A]/55">
+              <a
+                href={mailHref}
+                className="underline decoration-[#B5893F]/50 underline-offset-4 transition-colors hover:text-[#6B1E2E]"
+              >
+                {MIRAVEL_PROJECT.email}
+              </a>
+              <span className="mv-num">{MIRAVEL_PROJECT.whatsappDisplay}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function DetailRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]/62">
+        {label}
+      </dt>
+      <dd className="mt-1 text-[0.88rem] font-medium text-[#2B1D1A]">
+        {value}
+      </dd>
+    </div>
+  );
+}
