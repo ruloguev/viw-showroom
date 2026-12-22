@@ -8,7 +8,11 @@
  *  - sin autoenlaces ni destinos duplicados;
  *  - signo: destino al sur (dy > 0) con angleDeg = 0 queda a la derecha (x > 0);
  *  - destino al este con angleDeg = 0 queda al frente (z < 0, x ≈ 0);
- *  - northOffset rota los hotspots y pitch -14° los deja bajo el ojo (y < 0).
+ *  - northOffset rota los hotspots y pitch -14° los deja bajo el ojo (y < 0);
+ *  - la profundidad en el suelo crece con la distancia real del mapa:
+ *    destino lejano a mayor radio horizontal que destino cercano, todos
+ *    sobre el mismo plano de suelo (misma Y), y en la parada 01 los dos
+ *    hotspots quedan separados en profundidad sin encimarse.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -40,6 +44,7 @@ if (scenes.length !== 15) {
 
 const {
   buildMiravelHotspots,
+  miravelHotspotHorizontalRadius,
   miravelHotspotPosition,
   selectMiravelHotspotDestinations,
 } = await import(path.join(root, "src/lib/miravel-hotspots.ts"));
@@ -113,6 +118,50 @@ const destinations = selectMiravelHotspotDestinations(scenes, scenes[0]);
 check(
   "la entrada enlaza con la siguiente parada de la ruta",
   destinations.some((scene) => scene.id === scenes[1].id),
+);
+
+// Profundidad según distancia real del mapa.
+const nearRadius = miravelHotspotHorizontalRadius(100);
+const farRadius = miravelHotspotHorizontalRadius(700);
+check(
+  `destino lejano a mayor radio horizontal que cercano (${farRadius.toFixed(2)} > ${nearRadius.toFixed(2)})`,
+  farRadius > nearRadius,
+);
+check(
+  "radio horizontal acotado entre 8.5 y 13.5",
+  miravelHotspotHorizontalRadius(1) === 8.5 &&
+    miravelHotspotHorizontalRadius(5000) === 13.5,
+);
+
+const horizontalRadiusOf = ([x, , z]) => Math.hypot(x, z);
+const stop01 = hotspotsByScene[scenes[0].id];
+const [stop01Near, stop01Far] = [...stop01].sort(
+  (a, b) => horizontalRadiusOf(a.position) - horizontalRadiusOf(b.position),
+);
+const stop01DepthGap =
+  horizontalRadiusOf(stop01Far.position) -
+  horizontalRadiusOf(stop01Near.position);
+const stop01CenterDistance = Math.hypot(
+  stop01Far.position[0] - stop01Near.position[0],
+  stop01Far.position[2] - stop01Near.position[2],
+);
+console.log(
+  `01 profundidad: ${stop01Near.targetSceneId} r=${horizontalRadiusOf(stop01Near.position).toFixed(2)}, ` +
+    `${stop01Far.targetSceneId} r=${horizontalRadiusOf(stop01Far.position).toFixed(2)}, ` +
+    `centros a ${stop01CenterDistance.toFixed(2)} unidades`,
+);
+check(
+  `parada 01: hotspots separados en profundidad (Δr=${stop01DepthGap.toFixed(2)} > 1.5)`,
+  stop01DepthGap > 1.5,
+);
+check(
+  `parada 01: centros más lejos que el diámetro de la aureola (${stop01CenterDistance.toFixed(2)} > 1.98)`,
+  stop01CenterDistance > 1.98,
+);
+check(
+  "parada 01: ambas aureolas sobre el mismo plano de suelo (misma Y)",
+  Math.abs(stop01Near.position[1] - stop01Far.position[1]) < 1e-9 &&
+    stop01Near.position[1] < 0,
 );
 
 if (failures > 0) {

@@ -20,6 +20,20 @@ export const MIRAVEL_HOTSPOT_MIN_PER_SCENE = 2;
 export const MIRAVEL_HOTSPOT_MAX_NEARBY_DISTANCE = 550;
 export const MIRAVEL_HOTSPOT_RADIUS = 12;
 export const MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG = -14;
+/** Horizontal ground distance for the nearest / farthest map destinations. */
+export const MIRAVEL_HOTSPOT_MIN_HORIZONTAL_RADIUS = 8.5;
+export const MIRAVEL_HOTSPOT_MAX_HORIZONTAL_RADIUS = 13.5;
+/** Map-distance anchors (canvas units) for the logarithmic depth mapping. */
+export const MIRAVEL_HOTSPOT_MIN_MAP_DISTANCE = 40;
+export const MIRAVEL_HOTSPOT_MAX_MAP_DISTANCE = 800;
+/**
+ * Reference horizontal radius at the default pitch. The ground plane height
+ * is derived from this fixed reference (see miravelHotspotPosition), so all
+ * aureoles share one floor Y while their horizontal distance varies.
+ */
+export const MIRAVEL_HOTSPOT_REFERENCE_HORIZONTAL_RADIUS =
+  MIRAVEL_HOTSPOT_RADIUS *
+  Math.cos(MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG * (Math.PI / 180));
 
 export interface MiravelHotspotCalibration {
   northOffsetDeg: number;
@@ -94,7 +108,39 @@ export function selectMiravelHotspotDestinations(
  * The marker is a flat ground aureole, so the default pitch is -14°: low
  * enough to sit on the floor of the panorama and foreshorten into a legible
  * ellipse, instead of floating at eye level.
+ *
+ * Depth from real map distance: the horizontal ground radius grows
+ * logarithmically with the point-map distance between origin and
+ * destination (8.5 units for ≤40 canvas units, 13.5 for ≥800), so a near
+ * destination sits closer on the floor and a far one farther away. Two
+ * destinations with a similar bearing therefore separate in depth instead
+ * of stacking on the same spot (e.g. stop 01 → Pilar at 219 canvas units
+ * lands at ≈11.3, while 01 → Portal at 764 lands at ≈13.4).
+ *
+ * Ground plane: Y is shared by every hotspot of the scene,
+ * `tan(pitch) * REFERENCE_HORIZONTAL_RADIUS` (≈-2.90 at the default -14°),
+ * so all aureoles lie on one floor and farther ones read higher on screen,
+ * nearer the horizon. The pitch calibration raises/lowers that whole floor;
+ * northOffset keeps rotating bearings as before.
  */
+
+/** Horizontal ground radius for a destination `mapDistance` canvas units away. */
+export function miravelHotspotHorizontalRadius(mapDistance: number): number {
+  const clamped = Math.min(
+    Math.max(mapDistance, MIRAVEL_HOTSPOT_MIN_MAP_DISTANCE),
+    MIRAVEL_HOTSPOT_MAX_MAP_DISTANCE,
+  );
+  const t =
+    (Math.log(clamped) - Math.log(MIRAVEL_HOTSPOT_MIN_MAP_DISTANCE)) /
+    (Math.log(MIRAVEL_HOTSPOT_MAX_MAP_DISTANCE) -
+      Math.log(MIRAVEL_HOTSPOT_MIN_MAP_DISTANCE));
+  return (
+    MIRAVEL_HOTSPOT_MIN_HORIZONTAL_RADIUS +
+    t *
+      (MIRAVEL_HOTSPOT_MAX_HORIZONTAL_RADIUS -
+        MIRAVEL_HOTSPOT_MIN_HORIZONTAL_RADIUS)
+  );
+}
 export function miravelHotspotPosition(
   origin: MiravelScene,
   destination: MiravelScene,
@@ -107,13 +153,14 @@ export function miravelHotspotPosition(
     origin.angleDeg * DEG_TO_RAD +
     calibration.northOffsetDeg * DEG_TO_RAD;
   const pitch = calibration.hotspotPitchDeg * DEG_TO_RAD;
-  const r = MIRAVEL_HOTSPOT_RADIUS;
-  const cosPitch = Math.cos(pitch);
+  const horizontalRadius = miravelHotspotHorizontalRadius(Math.hypot(dx, dy));
+  const groundY =
+    Math.tan(pitch) * MIRAVEL_HOTSPOT_REFERENCE_HORIZONTAL_RADIUS;
 
   return [
-    Math.sin(relativeYaw) * cosPitch * r,
-    Math.sin(pitch) * r,
-    -Math.cos(relativeYaw) * cosPitch * r,
+    Math.sin(relativeYaw) * horizontalRadius,
+    groundY,
+    -Math.cos(relativeYaw) * horizontalRadius,
   ];
 }
 

@@ -876,7 +876,7 @@ function SceneHotspot({
         </sprite>
       ) : null}
       <sprite
-        position={[0, isMiravel ? 0.85 : -0.82, 0]}
+        position={[0, isMiravel ? 0.62 : -0.82, 0]}
         scale={[
           label.aspect * (isMiravel ? 0.68 : 0.58),
           isMiravel ? 0.68 : 0.58,
@@ -917,9 +917,11 @@ function accentToRgb(accent?: string) {
 /**
  * Miravel ground marker: a golden aureole lying flat on the floor, D5 /
  * videogame-spot style. Ring geometry rotated -90° about X so real
- * perspective foreshortens it into an ellipse. Outer diameter ≈ 3.3 world
- * units at the hotspot radius of 12 (≈15° wide), far more legible than the
- * old 1.25-unit floating sprite. All layers ignore depth so the aureole
+ * perspective foreshortens it into an ellipse. Outer diameter ≈ 2.0 world
+ * units (≈9° wide at the reference ground distance): an elegant floor
+ * spot, not a helipad. Destinations also sit at variable ground depth
+ * (see miravel-hotspots.ts), so similar bearings separate instead of
+ * stacking. All layers ignore depth so the aureole
  * reads over the panorama; renderOrder keeps it under the tooltip.
  */
 function MiravelGroundRing({
@@ -946,7 +948,7 @@ function MiravelGroundRing({
     <group>
       {/* Soft ochre glow pooling on the ground */}
       <mesh rotation={flat} renderOrder={1}>
-        <circleGeometry args={[1.95, 48]} />
+        <circleGeometry args={[1.17, 48]} />
         <meshBasicMaterial
           color="#D9B777"
           opacity={hovered ? 0.2 : 0.13}
@@ -956,12 +958,12 @@ function MiravelGroundRing({
       </mesh>
       {/* Very light translucent wine centre */}
       <mesh rotation={flat} position={[0, 0.01, 0]} renderOrder={1}>
-        <circleGeometry args={[1.42, 48]} />
+        <circleGeometry args={[0.85, 48]} />
         <meshBasicMaterial color="#3F101B" opacity={0.2} {...layer} />
       </mesh>
       {/* Expanding pulse wave */}
       <mesh ref={pulseRef} rotation={flat} position={[0, 0.02, 0]} renderOrder={2}>
-        <ringGeometry args={[1.5, 1.62, 64]} />
+        <ringGeometry args={[0.9, 0.97, 64]} />
         <meshBasicMaterial
           ref={pulseMaterialRef}
           color="#D9B777"
@@ -971,7 +973,7 @@ function MiravelGroundRing({
       </mesh>
       {/* Main ochre aureole */}
       <mesh rotation={flat} position={[0, 0.03, 0]} renderOrder={2}>
-        <ringGeometry args={[1.3, 1.56, 64]} />
+        <ringGeometry args={[0.78, 0.94, 64]} />
         <meshBasicMaterial
           ref={ringMaterialRef}
           color="#D9B777"
@@ -981,21 +983,21 @@ function MiravelGroundRing({
       </mesh>
       {/* Subtle cream outer edge */}
       <mesh rotation={flat} position={[0, 0.035, 0]} renderOrder={2}>
-        <ringGeometry args={[1.56, 1.65, 64]} />
+        <ringGeometry args={[0.94, 0.99, 64]} />
         <meshBasicMaterial color="#F4EEDF" opacity={0.75} {...layer} />
       </mesh>
       {/* Inner hairline + centre point */}
       <mesh rotation={flat} position={[0, 0.03, 0]} renderOrder={2}>
-        <ringGeometry args={[0.92, 0.99, 64]} />
+        <ringGeometry args={[0.55, 0.59, 64]} />
         <meshBasicMaterial color="#D9B777" opacity={0.45} {...layer} />
       </mesh>
       <mesh rotation={flat} position={[0, 0.04, 0]} renderOrder={3}>
-        <circleGeometry args={[0.15, 32]} />
+        <circleGeometry args={[0.09, 32]} />
         <meshBasicMaterial color="#F4EEDF" opacity={0.95} {...layer} />
       </mesh>
       {/* Invisible, comfortable hit area (tap target) */}
       <mesh rotation={flat} position={[0, 0.05, 0]} renderOrder={3}>
-        <circleGeometry args={[2.05, 32]} />
+        <circleGeometry args={[1.45, 32]} />
         <meshBasicMaterial opacity={0} {...layer} />
       </mesh>
     </group>
