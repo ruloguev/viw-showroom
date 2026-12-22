@@ -8,7 +8,7 @@
  *  - sin autoenlaces ni destinos duplicados;
  *  - signo: destino al sur (dy > 0) con angleDeg = 0 queda a la derecha (x > 0);
  *  - destino al este con angleDeg = 0 queda al frente (z < 0, x ≈ 0);
- *  - northOffset rota los hotspots y pitch -8° los deja bajo el ojo (y < 0).
+ *  - northOffset rota los hotspots y pitch -14° los deja bajo el ojo (y < 0).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -81,7 +81,7 @@ for (const scene of scenes) {
 const origin = { ...scenes[0], point: [0, 0], angleDeg: 0 };
 const south = { ...scenes[1], point: [0, 100] }; // dy > 0 = sur en el mapa
 const east = { ...scenes[1], point: [100, 0] };
-const calibration = { northOffsetDeg: 0, hotspotPitchDeg: -8 };
+const calibration = { northOffsetDeg: 0, hotspotPitchDeg: -14 };
 
 const southPos = miravelHotspotPosition(origin, south, calibration);
 check(
@@ -96,13 +96,13 @@ check(
 );
 
 check(
-  `pitch -8° deja el hotspot bajo el ojo (y=${eastPos[1].toFixed(2)} < 0)`,
+  `pitch -14° deja el hotspot bajo el ojo (y=${eastPos[1].toFixed(2)} < 0)`,
   eastPos[1] < 0,
 );
 
 const rotatedPos = miravelHotspotPosition(origin, east, {
   northOffsetDeg: 90,
-  hotspotPitchDeg: -8,
+  hotspotPitchDeg: -14,
 });
 check(
   `northOffset +90° rota el frente hacia la derecha (x=${rotatedPos[0].toFixed(2)} > 0)`,

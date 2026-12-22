@@ -225,7 +225,7 @@ export default function MiravelTour({
         {IS_DEV ? (
           <div
             data-ui="true"
-            className="absolute bottom-[196px] left-3 z-40 w-[248px] rounded-[16px] border border-[#D9B777]/55 bg-[#2B0D15]/94 p-3 text-[#F4EEDF] shadow-2xl backdrop-blur-xl md:bottom-[150px] md:left-5"
+            className="absolute bottom-[196px] left-3 z-40 w-[min(248px,calc(100vw-24px))] rounded-[16px] border border-[#D9B777]/55 bg-[#2B0D15]/94 p-3 text-[#F4EEDF] shadow-2xl backdrop-blur-xl md:bottom-[150px] md:left-[92px]"
           >
             <p className="text-[0.55rem] font-bold uppercase tracking-[0.18em] text-[#D9B777]">
               Calibración hotspots · dev

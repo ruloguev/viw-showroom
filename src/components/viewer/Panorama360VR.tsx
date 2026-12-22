@@ -775,8 +775,9 @@ function SceneHotspot({
   forceHovered?: boolean;
 }) {
   const group = useRef<THREE.Group>(null);
-  const pulse = useRef<THREE.Sprite>(null);
-  const pulseMaterial = useRef<THREE.SpriteMaterial>(null);
+  const pulse = useRef<THREE.Mesh>(null);
+  const pulseMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const ringMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const labelMaterial = useRef<THREE.SpriteMaterial>(null);
   const [pointerHovered, setPointerHovered] = useState(false);
   const hovered = pointerHovered || forceHovered;
@@ -784,12 +785,8 @@ function SceneHotspot({
   const labelOnHoverOnly = hotspot.labelVisibility === "hover";
 
   const markerTexture = useMemo(
-    () => createMarkerTexture(accentRgb, hotspot.variant),
-    [accentRgb, hotspot.variant],
-  );
-  const pulseTexture = useMemo(
-    () => (isMiravel ? createPulseTexture() : null),
-    [isMiravel],
+    () => (isMiravel ? null : createMarkerTexture(accentRgb, hotspot.variant)),
+    [accentRgb, hotspot.variant, isMiravel],
   );
   const label = useMemo(
     () =>
@@ -799,21 +796,29 @@ function SceneHotspot({
 
   useFrame(({ clock }, delta) => {
     if (!group.current) return;
-    const targetScale = hovered ? 1.16 : 1;
+    const targetScale = hovered ? (isMiravel ? 1.12 : 1.16) : 1;
     const nextScale = THREE.MathUtils.lerp(
       group.current.scale.x,
       targetScale,
       1 - Math.exp(-10 * delta),
     );
     group.current.scale.setScalar(nextScale);
-    group.current.position.y =
-      hotspot.position[1] + Math.sin(clock.elapsedTime * 1.45 + index) * 0.075;
+    // Miravel markers lie on the ground: no floating bob. The default
+    // sprite marker keeps its gentle float.
+    group.current.position.y = isMiravel
+      ? hotspot.position[1]
+      : hotspot.position[1] + Math.sin(clock.elapsedTime * 1.45 + index) * 0.075;
 
     if (pulse.current && pulseMaterial.current) {
-      const phase = (clock.elapsedTime * 0.55 + index * 0.37) % 1;
-      const pulseScale = 1.3 + phase * 0.85;
+      // Expanding ground wave: the flat ring grows in its own plane
+      // (local X/Y before the -90° X rotation) and fades out.
+      const phase = (clock.elapsedTime * 0.5 + index * 0.37) % 1;
+      const pulseScale = 1 + phase * 0.55;
       pulse.current.scale.set(pulseScale, pulseScale, 1);
-      pulseMaterial.current.opacity = (hovered ? 0.75 : 0.5) * (1 - phase);
+      pulseMaterial.current.opacity = (hovered ? 0.85 : 0.55) * (1 - phase);
+    }
+    if (ringMaterial.current) {
+      ringMaterial.current.opacity = hovered ? 1 : 0.92;
     }
 
     if (labelMaterial.current) {
@@ -851,33 +856,33 @@ function SceneHotspot({
         onNavigate(hotspot.targetSceneId);
       }}
     >
-      {pulseTexture ? (
-        <sprite ref={pulse} scale={[1.3, 1.3, 1]} renderOrder={1}>
+      {isMiravel ? (
+        <MiravelGroundRing
+          pulseRef={pulse}
+          pulseMaterialRef={pulseMaterial}
+          ringMaterialRef={ringMaterial}
+          hovered={hovered}
+        />
+      ) : markerTexture ? (
+        <sprite scale={[1.25, 1.25, 1]} renderOrder={2}>
           <spriteMaterial
-            ref={pulseMaterial}
-            map={pulseTexture}
+            map={markerTexture}
             transparent
-            opacity={0.5}
+            opacity={hovered ? 1 : 0.88}
             depthTest={false}
             depthWrite={false}
             toneMapped={false}
           />
         </sprite>
       ) : null}
-      <sprite scale={[1.25, 1.25, 1]} renderOrder={2}>
-        <spriteMaterial
-          map={markerTexture}
-          transparent
-          opacity={hovered ? 1 : 0.88}
-          depthTest={false}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </sprite>
       <sprite
-        position={[0, -0.82, 0]}
-        scale={[label.aspect * 0.58, 0.58, 1]}
-        renderOrder={3}
+        position={[0, isMiravel ? 0.85 : -0.82, 0]}
+        scale={[
+          label.aspect * (isMiravel ? 0.68 : 0.58),
+          isMiravel ? 0.68 : 0.58,
+          1,
+        ]}
+        renderOrder={4}
       >
         <spriteMaterial
           ref={labelMaterial}
@@ -909,24 +914,92 @@ function accentToRgb(accent?: string) {
   return "92, 225, 230";
 }
 
-function createPulseTexture() {
-  const size = 256;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return new THREE.CanvasTexture(canvas);
+/**
+ * Miravel ground marker: a golden aureole lying flat on the floor, D5 /
+ * videogame-spot style. Ring geometry rotated -90° about X so real
+ * perspective foreshortens it into an ellipse. Outer diameter ≈ 3.3 world
+ * units at the hotspot radius of 12 (≈15° wide), far more legible than the
+ * old 1.25-unit floating sprite. All layers ignore depth so the aureole
+ * reads over the panorama; renderOrder keeps it under the tooltip.
+ */
+function MiravelGroundRing({
+  pulseRef,
+  pulseMaterialRef,
+  ringMaterialRef,
+  hovered,
+}: {
+  pulseRef: { current: THREE.Mesh | null };
+  pulseMaterialRef: { current: THREE.MeshBasicMaterial | null };
+  ringMaterialRef: { current: THREE.MeshBasicMaterial | null };
+  hovered: boolean;
+}) {
+  const flat: [number, number, number] = [-Math.PI / 2, 0, 0];
+  const layer = {
+    transparent: true,
+    depthTest: false,
+    depthWrite: false,
+    toneMapped: false,
+    side: THREE.DoubleSide,
+  } as const;
 
-  ctx.clearRect(0, 0, size, size);
-  ctx.beginPath();
-  ctx.arc(size / 2, size / 2, 92, 0, Math.PI * 2);
-  ctx.lineWidth = 5;
-  ctx.strokeStyle = "rgba(217, 183, 119, 0.9)"; // ocre claro #D9B777
-  ctx.stroke();
-
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
+  return (
+    <group>
+      {/* Soft ochre glow pooling on the ground */}
+      <mesh rotation={flat} renderOrder={1}>
+        <circleGeometry args={[1.95, 48]} />
+        <meshBasicMaterial
+          color="#D9B777"
+          opacity={hovered ? 0.2 : 0.13}
+          blending={THREE.AdditiveBlending}
+          {...layer}
+        />
+      </mesh>
+      {/* Very light translucent wine centre */}
+      <mesh rotation={flat} position={[0, 0.01, 0]} renderOrder={1}>
+        <circleGeometry args={[1.42, 48]} />
+        <meshBasicMaterial color="#3F101B" opacity={0.2} {...layer} />
+      </mesh>
+      {/* Expanding pulse wave */}
+      <mesh ref={pulseRef} rotation={flat} position={[0, 0.02, 0]} renderOrder={2}>
+        <ringGeometry args={[1.5, 1.62, 64]} />
+        <meshBasicMaterial
+          ref={pulseMaterialRef}
+          color="#D9B777"
+          opacity={0.55}
+          {...layer}
+        />
+      </mesh>
+      {/* Main ochre aureole */}
+      <mesh rotation={flat} position={[0, 0.03, 0]} renderOrder={2}>
+        <ringGeometry args={[1.3, 1.56, 64]} />
+        <meshBasicMaterial
+          ref={ringMaterialRef}
+          color="#D9B777"
+          opacity={0.92}
+          {...layer}
+        />
+      </mesh>
+      {/* Subtle cream outer edge */}
+      <mesh rotation={flat} position={[0, 0.035, 0]} renderOrder={2}>
+        <ringGeometry args={[1.56, 1.65, 64]} />
+        <meshBasicMaterial color="#F4EEDF" opacity={0.75} {...layer} />
+      </mesh>
+      {/* Inner hairline + centre point */}
+      <mesh rotation={flat} position={[0, 0.03, 0]} renderOrder={2}>
+        <ringGeometry args={[0.92, 0.99, 64]} />
+        <meshBasicMaterial color="#D9B777" opacity={0.45} {...layer} />
+      </mesh>
+      <mesh rotation={flat} position={[0, 0.04, 0]} renderOrder={3}>
+        <circleGeometry args={[0.15, 32]} />
+        <meshBasicMaterial color="#F4EEDF" opacity={0.95} {...layer} />
+      </mesh>
+      {/* Invisible, comfortable hit area (tap target) */}
+      <mesh rotation={flat} position={[0, 0.05, 0]} renderOrder={3}>
+        <circleGeometry args={[2.05, 32]} />
+        <meshBasicMaterial opacity={0} {...layer} />
+      </mesh>
+    </group>
+  );
 }
 
 function createMarkerTexture(

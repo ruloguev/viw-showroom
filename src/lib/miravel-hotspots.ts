@@ -19,7 +19,7 @@ export const MIRAVEL_HOTSPOT_MAX_PER_SCENE = 4;
 export const MIRAVEL_HOTSPOT_MIN_PER_SCENE = 2;
 export const MIRAVEL_HOTSPOT_MAX_NEARBY_DISTANCE = 550;
 export const MIRAVEL_HOTSPOT_RADIUS = 12;
-export const MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG = -8;
+export const MIRAVEL_HOTSPOT_DEFAULT_PITCH_DEG = -14;
 
 export interface MiravelHotspotCalibration {
   northOffsetDeg: number;
@@ -91,6 +91,9 @@ export function selectMiravelHotspotDestinations(
  * south (dy > 0) → relativeYaw = +90° → x = +r, i.e. on the right-hand side,
  * which is where south is when facing east. `northOffsetDeg` rotates every
  * hotspot of the scene to compensate for how the D5 panorama was exported.
+ * The marker is a flat ground aureole, so the default pitch is -14°: low
+ * enough to sit on the floor of the panorama and foreshorten into a legible
+ * ellipse, instead of floating at eye level.
  */
 export function miravelHotspotPosition(
   origin: MiravelScene,
