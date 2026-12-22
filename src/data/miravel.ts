@@ -80,8 +80,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: 0,
     point: [34.4, 604.4],
     angleDeg: 0.3,
-    northOffsetDeg: 0,
-    hotspotPitchDeg: -5,
+    northOffsetDeg: 1.5,
+    hotspotPitchDeg: -2.5,
   },
   {
     id: "pilar-de-la-templanza",
