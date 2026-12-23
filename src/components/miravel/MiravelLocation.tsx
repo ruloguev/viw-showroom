@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Clock3,
@@ -21,12 +22,35 @@ interface MiravelLocationProps {
 
 export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
   const firstScene = MIRAVEL_SCENES[0];
+  const sectionRef = useRef<HTMLElement>(null);
+  const rafRef = useRef<number | null>(null);
+  const [sweep, setSweep] = useState(0);
+
+  // Editorial page-change sweep: scroll progress inside the section drives
+  // the lateral reveal of the closing contact panel (and reverses on the
+  // way back up). CSS consumes --mv-loc-p; tall viewports force it to 1.
+  const handleScroll = () => {
+    if (rafRef.current !== null) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      const el = sectionRef.current;
+      if (!el) return;
+      const next = Math.min(
+        1,
+        Math.max(0, el.scrollTop / (el.clientHeight * 0.6)),
+      );
+      setSweep((prev) => (Math.abs(prev - next) > 0.001 ? next : prev));
+    });
+  };
 
   return (
     <>
     <section
       id="ubicacion"
-      className="mv-view overflow-x-clip bg-[#F4EEDF] text-[#2B1D1A]"
+      ref={sectionRef}
+      onScroll={handleScroll}
+      style={{ "--mv-loc-p": sweep } as CSSProperties}
+      className="mv-view mv-location overflow-x-clip bg-[#F4EEDF] text-[#2B1D1A]"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-50"
@@ -36,21 +60,23 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
         }}
       />
 
-      <div className="mv-view-inner relative z-10">
-        <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-          <div className="min-w-0 max-w-[760px]">
+      <div className="mv-view-inner mv-location-inner relative z-10">
+        {/* Stage 1 · fits one desktop screen, centered, nothing cut */}
+        <div className="mv-location-stage relative lg:flex lg:flex-col">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <div className="min-w-0 max-w-[760px] lg:shrink-0">
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-[#B5893F]" />
               <p className="mv-eyebrow min-w-0 break-words text-[#6B1E2E]">
                 Ubicación · Experiencia residencial temática
               </p>
             </div>
-            <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B]">
+            <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B] lg:mt-2 lg:text-[2.4rem] lg:leading-none">
               Entre el bosque
-              <br />
+              <br className="lg:hidden" />{" "}
               y <span className="text-[#B5893F]">el Popocatépetl.</span>
             </h2>
-            <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72">
+            <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72 lg:mt-3 lg:max-w-[560px] lg:text-[0.9rem] lg:leading-relaxed">
               Miravel se imagina como una experiencia residencial temática en
               los bosques de la falda del volcán: suficientemente cerca de
               Puebla y de la Ciudad de México para
@@ -59,7 +85,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap gap-2.5 lg:shrink-0 lg:flex-col lg:items-end">
             <a
               href={whatsappLink(
                 "Hola, quiero agendar una visita guiada a Miravel. ¿Me pueden compartir disponibilidad?",
@@ -83,10 +109,10 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           {/* Stylized map */}
-          <div className="relative overflow-hidden rounded-[26px] border border-[#B5893F]/40 bg-[#2B0D15] shadow-[0_34px_80px_rgba(63,16,27,0.22)]">
-            <div className="relative aspect-[16/11] w-full sm:aspect-[16/9]">
+          <div className="mv-location-map relative overflow-hidden rounded-[26px] border border-[#B5893F]/40 bg-[#2B0D15] shadow-[0_34px_80px_rgba(63,16,27,0.22)] lg:flex lg:min-h-0 lg:flex-col">
+            <div className="relative aspect-[16/11] w-full sm:aspect-[16/9] lg:aspect-auto lg:min-h-0 lg:flex-1">
               <svg
                 viewBox="0 0 900 560"
                 className="mv-map-breathe absolute inset-0 h-full w-full will-change-transform"
@@ -319,7 +345,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 border-t border-[#B5893F]/28 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div className="flex flex-col gap-2 border-t border-[#B5893F]/28 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:shrink-0 lg:py-3">
               <p className="flex items-center gap-2 text-[0.74rem] text-[#F4EEDF]/56">
                 <Route className="h-3.5 w-3.5 shrink-0 text-[#D9B777]" />
                 Ruta ilustrativa desde CDMX y Puebla · dirección inicial del
@@ -332,20 +358,20 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
           </div>
 
           {/* Facts */}
-          <div className="flex flex-col gap-4">
-            <div className="rounded-[24px] border border-[#B5893F]/35 bg-[#FBF7EC] p-5 sm:p-6">
+          <div className="mv-location-facts flex flex-col gap-4 lg:min-h-0">
+            <div className="rounded-[24px] border border-[#B5893F]/35 bg-[#FBF7EC] p-5 sm:p-6 lg:flex-1 lg:p-5">
               <div className="flex items-center justify-between gap-3">
                 <p className="mv-eyebrow text-[#6B1E2E]">El lugar</p>
                 <Mountain className="h-4 w-4 text-[#B5893F]" />
               </div>
-              <p className="mv-title mt-3 text-[1.6rem] leading-[1.15] text-[#3F101B]">
+              <p className="mv-title mt-3 text-[1.6rem] leading-[1.15] text-[#3F101B] lg:text-[1.38rem]">
                 Experiencia residencial temática,
                 <br />
                 <span className="text-[#B5893F]">
                   en los bosques de la falda del volcán.
                 </span>
               </p>
-              <p className="mv-body mt-3 text-[0.88rem] leading-relaxed text-[#2B1D1A]/68">
+              <p className="mv-body mt-3 text-[0.88rem] leading-relaxed text-[#2B1D1A]/68 lg:text-[0.84rem]">
                 {MIRAVEL_PROJECT.addressNote}. Un acceso privado entre bosque
                 de altura, con el lago como centro y las amenidades a pocos
                 minutos a pie de cada lote.
@@ -386,7 +412,9 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
               </div>
             </div>
 
-            <div className="rounded-[24px] bg-[#3F101B] p-5 text-[#F4EEDF] sm:p-6">
+            {/* Mobile keeps the contact card inline; desktop closes with
+                the lateral-sweep contact panel below. */}
+            <div className="rounded-[24px] bg-[#3F101B] p-5 text-[#F4EEDF] sm:p-6 lg:hidden">
               <p className="mv-eyebrow text-[#D9B777]">Contacto</p>
               <p className="mt-2.5 text-[0.92rem] leading-relaxed text-[#F4EEDF]/72">
                 Escríbenos para recibir la ficha completa, el plano en alta
@@ -415,9 +443,114 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             </div>
           </div>
         </div>
+
+        {/* Scroll hint · desktop only, fades as the sweep begins */}
+        <div
+          aria-hidden="true"
+          className="mv-location-hint pointer-events-none absolute inset-x-0 -bottom-1 hidden items-center justify-center gap-3 lg:flex"
+        >
+          <span className="h-px w-10 bg-[#B5893F]/50" />
+          <span className="text-[0.58rem] font-bold uppercase tracking-[0.24em] text-[#6B1E2E]/55">
+            Desliza · Cierre y contacto
+          </span>
+          <span className="h-px w-10 bg-[#B5893F]/50" />
+        </div>
+        </div>
+
+        {/* Closing · contact panel revealed by a sequenced lateral sweep
+            as the section scrolls (reverses on the way back). On tall
+            viewports CSS forces the sweep complete and everything fits
+            one screen with no scroll. */}
+        <div className="mv-location-closing hidden lg:flex lg:items-center">
+          <div className="mv-location-closing-panel relative w-full overflow-hidden rounded-[28px] bg-[#3F101B] text-[#F4EEDF] shadow-[0_34px_80px_rgba(63,16,27,0.28)]">
+            <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
+            <div className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-[#B5893F]/14 blur-[110px]" />
+            <div className="relative grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12">
+              <div>
+                <div
+                  className="mv-loc-seq"
+                  style={{ "--i": 0 } as CSSProperties}
+                >
+                  <p className="mv-eyebrow text-[#D9B777]">
+                    Contacto · Tu siguiente capítulo empieza aquí
+                  </p>
+                  <p className="mv-title mv-location-closing-title mt-3 text-[#F4EEDF]">
+                    Crear tus propias historias{" "}
+                    <span className="text-[#D9B777]">
+                      empieza con un paso.
+                    </span>
+                  </p>
+                </div>
+                <p
+                  className="mv-loc-seq mv-body mt-4 max-w-[540px] text-[0.95rem] text-[#F4EEDF]/64"
+                  style={{ "--i": 1 } as CSSProperties}
+                >
+                  Escríbenos para recibir la ficha completa, el plano en alta
+                  resolución y coordinar una visita al terreno. Agenda una
+                  visita, recorre Miravel en 360° o pide precios y
+                  superficies.
+                </p>
+                <p
+                  className="mv-loc-seq mt-5 max-w-[620px] text-[0.7rem] leading-relaxed text-[#F4EEDF]/38"
+                  style={{ "--i": 3 } as CSSProperties}
+                >
+                  Miravel es un proyecto conceptual de demostración. La
+                  ubicación es ficticia, inspirada en el entorno del
+                  Popocatépetl; precios y disponibilidad son estimaciones de
+                  showroom y no constituyen una oferta vinculante. Concepto
+                  imaginado · Tecnología diseñada por{" "}
+                  <span className="font-bold tracking-[0.14em] text-[#D9B777]/80">
+                    ULTEA
+                  </span>
+                  .
+                </p>
+              </div>
+
+              <div
+                className="mv-loc-seq flex flex-col gap-2.5"
+                style={{ "--i": 2 } as CSSProperties}
+              >
+                <a
+                  href={whatsappLink()}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#F4EEDF] px-6 py-3.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#3F101B] transition-colors hover:bg-[#D9B777]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Solicitar información
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                </a>
+                <a
+                  href={whatsappLink(
+                    "Hola, quiero agendar una visita guiada a Miravel. ¿Me pueden compartir disponibilidad?",
+                  )}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#F4EEDF]/24 px-6 py-3.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/85 transition-colors hover:border-[#D9B777] hover:text-[#D9B777]"
+                >
+                  Agendar una visita
+                </a>
+                <div className="mt-1 flex items-center justify-between gap-3 text-[0.8rem] text-[#F4EEDF]/55">
+                  <a
+                    href={`mailto:${MIRAVEL_PROJECT.email}`}
+                    className="underline decoration-[#D9B777]/45 underline-offset-4 transition-colors hover:text-[#D9B777]"
+                  >
+                    {MIRAVEL_PROJECT.email}
+                  </a>
+                  <span className="mv-num">
+                    {MIRAVEL_PROJECT.whatsappDisplay}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <MiravelFooter onNavigate={onNavigate} />
+      {/* Mobile / tablet keep the full footer; desktop closes above. */}
+      <div className="lg:hidden">
+        <MiravelFooter onNavigate={onNavigate} />
+      </div>
     </section>
     </>
   );

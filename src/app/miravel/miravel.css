@@ -727,3 +727,104 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Ubicación · editorial page-change sweep (desktop).
+ * Stage 1 (header + map + facts) fits one screen; scrolling inside the
+ * section drives --mv-loc-p (0→1, set from React) and the closing contact
+ * panel is revealed with a lateral clip sweep while its blocks enter in
+ * sequence. Scrolling back up reverses it. Tall viewports (F11) force the
+ * sweep complete and shrink stage 1 so everything is visible at once
+ * with no scroll at all.
+ */
+.mv-location {
+  --mv-loc-p: 0;
+}
+
+@media (min-width: 1024px) {
+  .mv-location-inner {
+    padding-top: 92px;
+    padding-bottom: 0;
+  }
+
+  .mv-location-stage {
+    height: calc(100dvh - 112px);
+    padding-bottom: 1.25rem;
+  }
+
+  .mv-location-map {
+    transform: translateX(calc(var(--mv-loc-p) * -28px));
+    opacity: calc(1 - var(--mv-loc-p) * 0.16);
+    will-change: transform, opacity;
+  }
+
+  .mv-location-facts {
+    transform: translateX(calc(var(--mv-loc-p) * 28px));
+    opacity: calc(1 - var(--mv-loc-p) * 0.16);
+    will-change: transform, opacity;
+  }
+
+  .mv-location-hint {
+    opacity: calc(1 - var(--mv-loc-p) * 3);
+  }
+
+  .mv-location-closing {
+    height: 68dvh;
+    padding-bottom: 2rem;
+  }
+
+  .mv-location-closing-panel {
+    padding: 2.75rem 3rem;
+    clip-path: inset(0 calc((1 - var(--mv-loc-p)) * 100%) 0 0 round 28px);
+    transform: translateX(calc((1 - var(--mv-loc-p)) * 64px));
+    will-change: clip-path, transform;
+  }
+
+  .mv-location-closing-title {
+    font-size: 2.6rem;
+    line-height: 1.08;
+  }
+
+  /* Sequenced lateral entry: each block gets a local progress offset by
+     its --i index, so they sweep in one after another. */
+  .mv-loc-seq {
+    --lp: clamp(0, calc(var(--mv-loc-p) * 1.8 - var(--i, 0) * 0.24), 1);
+    opacity: var(--lp);
+    transform: translateX(calc((1 - var(--lp)) * 56px));
+    will-change: transform, opacity;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 1040px) {
+  .mv-location {
+    overflow: hidden;
+    --mv-loc-p: 1 !important;
+  }
+
+  .mv-location-stage {
+    height: calc(66dvh - 112px);
+  }
+
+  .mv-location-hint {
+    display: none;
+  }
+
+  .mv-location-closing {
+    height: 34dvh;
+    padding-bottom: 1.25rem;
+  }
+
+  .mv-location-closing-panel {
+    padding: 1.9rem 2.75rem;
+  }
+
+  .mv-location-closing-title {
+    font-size: 2.05rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-location {
+    --mv-loc-p: 1 !important;
+  }
+}
