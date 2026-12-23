@@ -63,16 +63,20 @@ interface Panorama360VRProps {
 }
 
 const BASE_FOV = 78;
-/** FOV at the end of the gentle point-to-point warp toward a clicked ring. */
-const TRAVEL_ZOOM_FOV = 58;
-/** Deepest FOV while holding the warp if the destination loads slowly. */
-const TRAVEL_HOLD_FOV = 54;
-/** FOV the destination panorama opens with before easing back to base. */
-const TRAVEL_ARRIVAL_FOV = 66;
-/** Warp push-in duration before landing (or holding) on the destination. */
-const TRAVEL_WARP_MS = 620;
-/** FOV reopen duration on arrival. */
-const TRAVEL_ARRIVAL_MS = 700;
+/**
+ * Magic-teleport warp: FOV OPENS past base so the periphery stretches
+ * radially (light-speed pull toward the clicked ring) instead of a dark
+ * tunnel vignette, which read as video-game damage.
+ */
+const TRAVEL_WARP_FOV = 98;
+/** Widest FOV while holding the luminous stretch on a slow load. */
+const TRAVEL_HOLD_FOV = 104;
+/** FOV the destination opens with before settling back to base. */
+const TRAVEL_ARRIVAL_FOV = 88;
+/** Warp stretch duration before landing (or holding). */
+const TRAVEL_WARP_MS = 750;
+/** Arrival settle duration (golden flash dissipates, FOV eases home). */
+const TRAVEL_ARRIVAL_MS = 650;
 /** Show a minimal indicator only if the warp hold lasts this long. */
 const TRAVEL_SLOW_INDICATOR_MS = 1400;
 
@@ -103,6 +107,169 @@ type VRApi = {
 function getSceneIndex(scenes: Scene360[], sceneId: string) {
   const index = scenes.findIndex((scene) => scene.id === sceneId);
   return index >= 0 ? index : 0;
+}
+
+
+/**
+ * Luminous magic-teleport overlay (2D canvas, DPR capped for mobile).
+ * Warp phase: light streaks race radially outward past the camera
+ * (light-speed pull) while golden motes spiral into the ring at screen
+ * center and a warm glow grows — bright, never a dark damage tunnel.
+ * Flash phase: cream-gold bloom that dissipates on arrival.
+ */
+function MagicWarpOverlay({
+  phase,
+  slow,
+  accent,
+}: {
+  phase: "warp" | "flash";
+  slow: boolean;
+  accent: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const parent = canvas.parentElement;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    let width = parent?.clientWidth ?? window.innerWidth;
+    let height = parent?.clientHeight ?? window.innerHeight;
+    const resize = () => {
+      width = parent?.clientWidth ?? window.innerWidth;
+      height = parent?.clientHeight ?? window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const gold = accent === "#5CE1E6" ? "#D9B777" : accent;
+    const start = performance.now();
+    // Streaks: angle + radial position, accelerating outward.
+    const streaks = Array.from({ length: 90 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: Math.random(),
+      speed: 0.55 + Math.random() * 0.9,
+      width: 0.6 + Math.random() * 1.6,
+    }));
+    // Motes: spiral inward toward the ring.
+    const motes = Array.from({ length: 46 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: 0.25 + Math.random() * 0.75,
+      speed: 0.35 + Math.random() * 0.6,
+      size: 0.8 + Math.random() * 2.1,
+    }));
+    let raf = 0;
+    let last = start;
+    const draw = (now: number) => {
+      const dt = Math.min(50, now - last) / 1000;
+      last = now;
+      const elapsed = (now - start) / 1000;
+      const cx = width / 2;
+      const cy = height / 2;
+      const maxR = Math.hypot(cx, cy);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "screen";
+
+      if (phase === "flash") {
+        const t = Math.min(1, elapsed / (TRAVEL_ARRIVAL_MS / 1000));
+        const alpha = (1 - t) * 0.55;
+        const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+        glow.addColorStop(0, `rgba(244,238,223,${alpha})`);
+        glow.addColorStop(0.35, `rgba(217,183,119,${alpha * 0.55})`);
+        glow.addColorStop(1, "rgba(217,183,119,0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+        if (t < 1) raf = requestAnimationFrame(draw);
+        return;
+      }
+
+      // Intensity ramps in fast, then holds luminous while loading.
+      const intensity = Math.min(1, elapsed / 0.45);
+      const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR * 0.85);
+      glow.addColorStop(0, `rgba(244,238,223,${0.34 * intensity})`);
+      glow.addColorStop(0.28, `rgba(217,183,119,${0.20 * intensity})`);
+      glow.addColorStop(1, "rgba(217,183,119,0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      // Light streaks racing past, stretched radially.
+      ctx.lineCap = "round";
+      for (const streak of streaks) {
+        streak.radius += dt * streak.speed * (0.35 + streak.radius * 1.9);
+        if (streak.radius > 1.08) {
+          streak.radius = 0.03 + Math.random() * 0.1;
+          streak.angle = Math.random() * Math.PI * 2;
+        }
+        const r0 = streak.radius * maxR;
+        const r1 = r0 + (14 + streak.radius * streak.radius * 190) * intensity;
+        const cos = Math.cos(streak.angle);
+        const sin = Math.sin(streak.angle);
+        ctx.strokeStyle = gold;
+        ctx.globalAlpha = Math.min(0.75, streak.radius * 1.1) * intensity;
+        ctx.lineWidth = streak.width;
+        ctx.beginPath();
+        ctx.moveTo(cx + cos * r0, cy + sin * r0);
+        ctx.lineTo(cx + cos * r1, cy + sin * r1);
+        ctx.stroke();
+      }
+
+      // Golden motes spiraling into the ring.
+      for (const mote of motes) {
+        mote.radius -= dt * mote.speed * 0.55;
+        mote.angle += dt * (1.6 + (1 - mote.radius) * 3.2);
+        if (mote.radius < 0.04) {
+          mote.radius = 0.55 + Math.random() * 0.5;
+          mote.angle = Math.random() * Math.PI * 2;
+        }
+        const r = mote.radius * maxR * 0.62;
+        const x = cx + Math.cos(mote.angle) * r;
+        const y = cy + Math.sin(mote.angle) * r * 0.82;
+        ctx.globalAlpha = (1 - mote.radius) * 0.9 * intensity;
+        ctx.fillStyle = "#F4EEDF";
+        ctx.shadowColor = gold;
+        ctx.shadowBlur = 9;
+        ctx.beginPath();
+        ctx.arc(x, y, mote.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+    };
+  }, [phase, accent]);
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-40 overflow-hidden"
+      style={{ mixBlendMode: "screen" }}
+    >
+      <canvas ref={canvasRef} className="absolute inset-0" />
+      {slow && phase === "warp" ? (
+        <div className="absolute inset-x-0 bottom-28 flex items-center justify-center gap-2">
+          <span
+            className="h-1.5 w-1.5 animate-soft-pulse rounded-full bg-[#D9B777]"
+            style={{ boxShadow: "0 0 12px #D9B777" }}
+          />
+          <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-[#F4EEDF]/80">
+            Un momento
+          </span>
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export default function Panorama360VR({
@@ -161,12 +328,13 @@ export default function Panorama360VR({
     visible: boolean;
   } | null>(null);
   /**
-   * Point-to-point warp hold: wine vignette over the outgoing panorama
-   * (never a destination cover). `slow` adds a minimal indicator when the
-   * destination takes long to load.
+   * Point-to-point magic warp. `phase: "warp"` = luminous radial stretch
+   * toward the clicked ring (never a destination cover, never a dark
+   * vignette); `phase: "flash"` = brief golden arrival flash dissipating.
+   * `slow` adds a minimal indicator when the destination loads slowly.
    */
   const [travelWarp, setTravelWarp] = useState<{
-    visible: boolean;
+    phase: "warp" | "flash";
     slow: boolean;
   } | null>(null);
   const [supportsVR, setSupportsVR] = useState(false);
@@ -307,14 +475,15 @@ export default function Panorama360VR({
    * Scene change. Rail/keyboard navigation keeps the normal cover
    * crossfade and the destination's initialYaw.
    *
-   * A clicked ring (`viaHotspot`) becomes a simple point-to-point warp:
-   * the outgoing panorama centers the ring (shortest arc) and pushes in
-   * gently (FOV closes) under a wine vignette, holding that warp while
-   * the destination panorama loads — no destination cover, which read as
-   * a confusing detour. It then lands directly on the new panorama,
-   * facing the direction of travel (derived from the destination's
-   * calibrated reciprocal ring back to the origin), and the FOV reopens
-   * softly. Reduced-motion and VR skip the warp entirely.
+   * A clicked ring (`viaHotspot`) becomes a magic-teleport warp: the
+   * outgoing panorama centers the ring (shortest arc) while FOV opens
+   * past base, stretching the periphery radially like light speed, with
+   * golden streaks/motes converging on the ring — no dark tunnel
+   * vignette (read as damage) and no destination cover (read as a
+   * detour). The luminous stretch holds while the destination loads,
+   * then a brief golden flash lands directly on the new panorama,
+   * facing the direction of travel (calibrated reciprocal ring), and
+   * FOV settles home. Reduced-motion and VR skip the warp entirely.
    */
   function transitionToScene(sceneId: string, viaHotspot?: Hotspot) {
     if (sceneId === activeSceneId || transitioningRef.current) return;
@@ -351,8 +520,8 @@ export default function Panorama360VR({
       }
       onSceneChange(sceneId);
       if (travel) {
-        // Land directly: vignette lifts and FOV reopens gently.
-        setTravelWarp((warp) => (warp ? { ...warp, visible: false } : warp));
+        // Land directly: golden flash dissipates, FOV settles home.
+        setTravelWarp({ phase: "flash", slow: false });
         const start = performance.now();
         const reopen = (now: number) => {
           const t = Math.min(1, (now - start) / TRAVEL_ARRIVAL_MS);
@@ -364,7 +533,7 @@ export default function Panorama360VR({
           }
         };
         transitionRaf.current = requestAnimationFrame(reopen);
-        later(520, () => {
+        later(TRAVEL_ARRIVAL_MS, () => {
           setTravelWarp(null);
           transitioningRef.current = false;
         });
@@ -383,9 +552,9 @@ export default function Panorama360VR({
       return;
     }
 
-    // Warp out: center the clicked ring (shortest arc) while closing FOV
-    // under a soft wine vignette. No destination cover at any point.
-    setTravelWarp({ visible: true, slow: false });
+    // Warp out: center the clicked ring (shortest arc) while FOV opens
+    // into a luminous radial stretch. No cover, no dark vignette.
+    setTravelWarp({ phase: "warp", slow: false });
     const [hx, hy, hz] = viaHotspot.position;
     const ringYaw = Math.atan2(hx, -hz);
     const ringPitch = THREE.MathUtils.clamp(
@@ -409,7 +578,7 @@ export default function Panorama360VR({
 
     // Hold the warp until the destination panorama is actually loaded.
     // Textures are normally preloaded, so this resolves from cache; on a
-    // slow network the vignette holds instead of a cover or progress bar.
+    // slow network the luminous stretch holds instead of a cover.
     const preload = new window.Image();
     const markReady = () => {
       destinationReady = true;
@@ -442,21 +611,21 @@ export default function Panorama360VR({
       };
       if (t < 1) {
         fovTarget.current =
-          BASE_FOV + (TRAVEL_ZOOM_FOV - BASE_FOV) * eased;
+          BASE_FOV + (TRAVEL_WARP_FOV - BASE_FOV) * eased;
         transitionRaf.current = requestAnimationFrame(pushIn);
         return;
       }
       warpDone = true;
       land();
       if (!landed) {
-        // Holding: keep drifting very slowly deeper into the warp.
+        // Holding: keep stretching very slowly, light held open.
         const holdStart = performance.now();
         const hold = (holdNow: number) => {
           if (landed) return;
           const holdT = Math.min(1, (holdNow - holdStart) / 2400);
           fovTarget.current =
-            TRAVEL_ZOOM_FOV +
-            (TRAVEL_HOLD_FOV - TRAVEL_ZOOM_FOV) * easeInOutCubic(holdT);
+            TRAVEL_WARP_FOV +
+            (TRAVEL_HOLD_FOV - TRAVEL_WARP_FOV) * easeInOutCubic(holdT);
           if (holdT < 1) {
             transitionRaf.current = requestAnimationFrame(hold);
           }
@@ -518,7 +687,21 @@ export default function Panorama360VR({
       style={{ touchAction: "none", ...accentStyle }}
       aria-label={`Tour virtual 360 grados de ${projectName}`}
     >
-      <div className="absolute inset-0">
+      <div
+        className="absolute inset-0 will-change-transform"
+        style={{
+          transform:
+            travelWarp?.phase === "warp" ? "scale(1.14)" : "scale(1)",
+          filter:
+            travelWarp?.phase === "warp"
+              ? "blur(1.6px) saturate(1.18) brightness(1.06)"
+              : "blur(0px) saturate(1) brightness(1)",
+          transition:
+            travelWarp?.phase === "warp"
+              ? `transform ${TRAVEL_WARP_MS}ms cubic-bezier(0.55,0,0.85,0.36), filter ${TRAVEL_WARP_MS}ms ease-in`
+              : `transform ${TRAVEL_ARRIVAL_MS}ms cubic-bezier(0.16,1,0.3,1), filter ${TRAVEL_ARRIVAL_MS}ms ease-out`,
+        }}
+      >
         <Canvas
           camera={{ position: [0, 0, 0], fov: BASE_FOV, near: 0.05, far: 2000 }}
           dpr={[1, 1.75]}
@@ -745,36 +928,16 @@ export default function Panorama360VR({
         </div>
       </div>
 
-      {/* Point-to-point warp: wine vignette over the outgoing panorama
-          while it pushes in and holds for the destination to load.
-          Deliberately no destination cover and no progress bar; a minimal
-          indicator appears only if the hold drags on. */}
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-0 z-40 transition-opacity duration-500 ${
-          travelWarp?.visible ? "opacity-100" : "opacity-0"
-        }`}
-        style={{
-          background: isWine
-            ? "radial-gradient(ellipse at center, rgba(43,13,21,0) 42%, rgba(43,13,21,0.38) 78%, rgba(43,13,21,0.72) 100%)"
-            : "radial-gradient(ellipse at center, rgba(15,16,14,0) 42%, rgba(15,16,14,0.36) 78%, rgba(15,16,14,0.68) 100%)",
-        }}
-      >
-        {travelWarp?.slow ? (
-          <div className="absolute inset-x-0 bottom-28 flex items-center justify-center gap-2">
-            <span
-              className="h-1.5 w-1.5 animate-soft-pulse rounded-full"
-              style={{
-                background: glowAccent,
-                boxShadow: `0 0 10px ${glowAccent}`,
-              }}
-            />
-            <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-white/55">
-              Un momento
-            </span>
-          </div>
-        ) : null}
-      </div>
+      {/* Magic-teleport warp: golden light streaks + motes converging on
+          the clicked ring, then a brief cream-gold arrival flash. No
+          dark vignette, no destination cover. */}
+      {travelWarp ? (
+        <MagicWarpOverlay
+          phase={travelWarp.phase}
+          slow={travelWarp.slow}
+          accent={glowAccent}
+        />
+      ) : null}
 
       {/* Transition cover: destination still crossfades over the panorama
           instead of a black flash; rail/keyboard navigation only. */}
