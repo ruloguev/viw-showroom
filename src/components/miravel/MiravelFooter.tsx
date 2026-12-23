@@ -172,7 +172,10 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
             </p>
             <p className="mt-1 text-[0.62rem] tracking-[0.06em] text-[#F4EEDF]/42">
               Concepto imaginado · Tecnología diseñada por{" "}
-              <span className="mv-seal-mark">ULTEA</span>
+              <span className="mv-seal-mark" role="img" aria-label="ULTEA">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/ultea-wordmark.svg" alt="ULTEA" />
+              </span>
             </p>
           </div>
         </div>
