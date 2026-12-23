@@ -26,9 +26,10 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
   const rafRef = useRef<number | null>(null);
   const [sweep, setSweep] = useState(0);
 
-  // Editorial page-change sweep: scroll progress inside the section drives
-  // the lateral reveal of the closing contact panel (and reverses on the
-  // way back up). CSS consumes --mv-loc-p; tall viewports force it to 1.
+  // Simple page-change sweep: normal scroll drives --mv-loc-p (0→1) and
+  // the whole closing section slides in from the right, painting the
+  // screen wine little by little over the pinned location stage.
+  // Scrolling back up reverses it. Tall viewports show both at once.
   const handleScroll = () => {
     if (rafRef.current !== null) return;
     rafRef.current = requestAnimationFrame(() => {
@@ -37,7 +38,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
       if (!el) return;
       const next = Math.min(
         1,
-        Math.max(0, el.scrollTop / (el.clientHeight * 0.6)),
+        Math.max(0, el.scrollTop / (el.clientHeight * 0.72)),
       );
       setSweep((prev) => (Math.abs(prev - next) > 0.001 ? next : prev));
     });
@@ -61,8 +62,12 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
       />
 
       <div className="mv-view-inner mv-location-inner relative z-10">
-        {/* Stage 1 · fits one desktop screen, centered, nothing cut */}
-        <div className="mv-location-stage relative lg:flex lg:flex-col">
+        {/* Stage 1 · fits one desktop screen, centered, nothing cut.
+            Pinned behind the closing sweep; inert once fully covered. */}
+        <div
+          className="mv-location-stage relative lg:flex lg:flex-col"
+          inert={sweep >= 0.98}
+        >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <div className="min-w-0 max-w-[760px] lg:shrink-0">
             <div className="flex items-center gap-3">
@@ -447,7 +452,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
         {/* Scroll hint · desktop only, fades as the sweep begins */}
         <div
           aria-hidden="true"
-          className="mv-location-hint pointer-events-none absolute inset-x-0 -bottom-1 hidden items-center justify-center gap-3 lg:flex"
+          className="mv-location-hint pointer-events-none absolute inset-x-0 bottom-3 hidden items-center justify-center gap-3 lg:flex"
         >
           <span className="h-px w-10 bg-[#B5893F]/50" />
           <span className="text-[0.58rem] font-bold uppercase tracking-[0.24em] text-[#6B1E2E]/55">
@@ -457,20 +462,18 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
         </div>
         </div>
 
-        {/* Closing · contact panel revealed by a sequenced lateral sweep
-            as the section scrolls (reverses on the way back). On tall
-            viewports CSS forces the sweep complete and everything fits
-            one screen with no scroll. */}
-        <div className="mv-location-closing hidden lg:flex lg:items-center">
+        {/* Closing · the whole section slides in from the right with
+            normal scroll, painting the screen wine over the pinned
+            stage (reverses on the way back). On tall viewports CSS
+            stacks it below the stage so everything fits one screen
+            with no scroll. */}
+<div className="mv-location-closing hidden lg:flex lg:items-center">
           <div className="mv-location-closing-panel relative w-full overflow-hidden rounded-[28px] bg-[#3F101B] text-[#F4EEDF] shadow-[0_34px_80px_rgba(63,16,27,0.28)]">
             <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
             <div className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-[#B5893F]/14 blur-[110px]" />
-            <div className="relative grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12">
+            <div className="mv-location-closing-grid relative grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12">
               <div>
-                <div
-                  className="mv-loc-seq"
-                  style={{ "--i": 0 } as CSSProperties}
-                >
+                <div>
                   <p className="mv-eyebrow text-[#D9B777]">
                     Contacto · Tu siguiente capítulo empieza aquí
                   </p>
@@ -482,8 +485,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   </p>
                 </div>
                 <p
-                  className="mv-loc-seq mv-body mt-4 max-w-[540px] text-[0.95rem] text-[#F4EEDF]/64"
-                  style={{ "--i": 1 } as CSSProperties}
+                  className="mv-body mt-4 max-w-[540px] text-[0.95rem] text-[#F4EEDF]/64"
                 >
                   Escríbenos para recibir la ficha completa, el plano en alta
                   resolución y coordinar una visita al terreno. Agenda una
@@ -491,8 +493,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   superficies.
                 </p>
                 <p
-                  className="mv-loc-seq mt-5 max-w-[620px] text-[0.7rem] leading-relaxed text-[#F4EEDF]/38"
-                  style={{ "--i": 3 } as CSSProperties}
+                  className="mt-5 max-w-[620px] text-[0.7rem] leading-relaxed text-[#F4EEDF]/38"
                 >
                   Miravel es un proyecto conceptual de demostración. La
                   ubicación es ficticia, inspirada en el entorno del
@@ -507,8 +508,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
               </div>
 
               <div
-                className="mv-loc-seq flex flex-col gap-2.5"
-                style={{ "--i": 2 } as CSSProperties}
+                className="flex flex-col gap-2.5"
               >
                 <a
                   href={whatsappLink()}
