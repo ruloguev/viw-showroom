@@ -139,6 +139,12 @@ export function MiravelAudioProvider({
         document.querySelector('[role="dialog"]') ||
           target?.closest('[role="dialog"]'),
       );
+      // iOS Safari: start playback inside the pointerdown gesture itself.
+      // Waiting for click loses the experience (and some taps never
+      // become clicks). Dialogs and the toggle keep their own rules.
+      if (dialogOpenAtPointerDownRef.current) return;
+      if (target?.closest('button[data-miravel-audio-toggle="true"]')) return;
+      tryUnlock();
     }
 
     function tryUnlock() {

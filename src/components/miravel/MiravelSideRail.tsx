@@ -123,9 +123,9 @@ export default function MiravelSideRail({
       </nav>
 
       <nav
-        className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-around rounded-[22px] border border-[#B5893F]/32 bg-[#2B0D15]/88 px-1.5 py-2 shadow-[0_24px_60px_rgba(10,3,6,0.5)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-3 z-40 flex items-center justify-around rounded-[20px] border border-[#B5893F]/32 bg-[#2B0D15]/88 px-1.5 py-1.5 shadow-[0_24px_60px_rgba(10,3,6,0.5)] backdrop-blur-xl md:hidden"
         aria-label="Navegación del showroom de Miravel"
-        style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+        style={{ bottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
       >
         {MIRAVEL_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -135,7 +135,7 @@ export default function MiravelSideRail({
               key={item.id}
               type="button"
               onClick={() => onChange(item.id)}
-              className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[14px] px-0.5 py-1.5 transition-colors ${
+              className={`relative flex min-w-0 flex-1 touch-manipulation flex-col items-center gap-0.5 rounded-[14px] px-0.5 py-1 transition-colors ${
                 active
                   ? "bg-[#D9B777] text-[#3F101B]"
                   : "text-[#F4EEDF]/64"

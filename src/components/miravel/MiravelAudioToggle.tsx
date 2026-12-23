@@ -20,7 +20,7 @@ export default function MiravelAudioToggle({
   const text = playing
     ? "Música activa"
     : blocked
-      ? "Música · Activar"
+      ? "Activar música"
       : "Música";
 
   return (
@@ -35,7 +35,7 @@ export default function MiravelAudioToggle({
         playing
           ? "border-[#D9B777]/55 bg-[#D9B777]/15 text-[#F4EEDF]"
           : blocked
-            ? "border-[#D9B777]/45 bg-[#2B1D1A]/35 text-[#F4EEDF] hover:border-[#D9B777]/70"
+            ? "animate-pulse border-[#D9B777]/70 bg-[#D9B777]/20 text-[#F4EEDF] hover:border-[#D9B777]"
             : "border-[#F4EEDF]/20 bg-[#2B1D1A]/20 text-[#F4EEDF]/70 hover:border-[#D9B777]/45 hover:text-[#F4EEDF]"
       } ${className}`}
     >
@@ -46,7 +46,7 @@ export default function MiravelAudioToggle({
       ) : (
         <VolumeX className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
       )}
-      <span className="hidden xl:inline">{text}</span>
+      <span className={blocked ? "inline" : "hidden xl:inline"}>{text}</span>
       <span className="sr-only" aria-live="polite">
         {playing
           ? "Música sonando"
