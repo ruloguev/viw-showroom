@@ -534,7 +534,6 @@ export default function MiravelPage() {
 
   const sharedOverlays = (
     <>
-      <MiravelModeSwitch mode={mode} onChange={setMode} />
       <MiravelAdmin open={adminOpen} onClose={() => setAdminOpen(false)} />
       <MiravelDisclaimerModal
         open={disclaimerOpen}
@@ -665,6 +664,8 @@ export default function MiravelPage() {
       />
 
       {sharedOverlays}
+
+      <MiravelModeSwitch mode={mode} onChange={setMode} />
 
       <JarvisVoiceAssistant
         {...jarvisProps}

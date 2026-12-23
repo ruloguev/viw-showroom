@@ -47,7 +47,7 @@ export default function MiravelModeSwitch({
       <div
         role="group"
         aria-label="Modo de visualización"
-        className="fixed bottom-24 left-3 z-40 flex items-center gap-0.5 rounded-full border border-[#D9B777]/28 bg-[#2B0D15]/78 p-0.5 text-[#F4EEDF] shadow-[0_14px_36px_-14px_rgba(20,5,10,0.7)] backdrop-blur-md md:bottom-6 md:left-auto md:right-5 md:mb-10"
+        className="fixed bottom-24 left-3 z-40 flex items-center gap-0.5 rounded-full border border-[#D9B777]/28 bg-[#2B0D15]/78 p-0.5 text-[#F4EEDF] shadow-[0_14px_36px_-14px_rgba(20,5,10,0.7)] backdrop-blur-md md:bottom-[104px] md:left-6"
       >
         <button
           type="button"
