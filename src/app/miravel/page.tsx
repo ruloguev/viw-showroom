@@ -134,16 +134,51 @@ const PanoramaViewer = dynamic(
 
 function MiravelUlteaBadge() {
   return (
-    <p className="pointer-events-none fixed bottom-1.5 right-4 z-30 hidden select-none items-center gap-1.5 rounded-full border border-[#D9B777]/28 bg-[#2B0D15]/58 px-3 py-1 text-[0.58rem] font-medium tracking-[0.08em] text-[#F4EEDF]/74 shadow-[0_10px_30px_rgba(20,5,10,0.28)] backdrop-blur-md md:inline-flex md:right-5">
-      Concepto imaginado
-      <span aria-hidden="true" className="text-[#D9B777]/80">
-        ·
+    <div
+      className="pointer-events-none fixed bottom-2 right-4 z-30 hidden select-none items-center gap-2.5 rounded-full border border-[#D9B777]/24 bg-[#2B0D15]/58 px-3.5 py-1.5 text-[#F4EEDF] shadow-[0_10px_30px_rgba(20,5,10,0.28)] backdrop-blur-md md:flex md:right-5"
+      aria-label="viw, una tecnología diseñada por ULTEA. Concepto imaginado por ULTEA"
+    >
+      {/* viw lockup: same mark + Poppins wordmark as MadreceibaSeal */}
+      <span className="flex items-center gap-1.5">
+        <svg
+          viewBox="0 0 26 26"
+          className="h-3.5 w-3.5 shrink-0"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 8.5 8.4 20 12 10.7 15.6 20 20 8.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="22.4" cy="7.3" r="1.7" fill="#D9B777" />
+        </svg>
+        <span
+          className="text-[17px] font-semibold leading-none tracking-[-0.06em] text-[#F4EEDF]/95"
+          style={{ fontFamily: "var(--font-poppins), ui-sans-serif, sans-serif" }}
+        >
+          viw
+        </span>
       </span>
-      Tecnología diseñada por
-      <span className="font-bold tracking-[0.14em] text-[#D9B777]">
-        ULTEA
+
+      <span aria-hidden="true" className="h-5 w-px bg-[#F4EEDF]/24" />
+
+      <span className="text-[5.5px] font-medium uppercase leading-[1.7] tracking-[0.16em] text-[#F4EEDF]/58">
+        Una tecnología diseñada por
+        <br />
+        Concepto imaginado por
       </span>
-    </p>
+
+      {/* ULTEA wordmark supplied by Rulo (public/brand/ultea-wordmark.svg) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/ultea-wordmark.svg"
+        alt="ULTEA"
+        className="h-[13px] w-auto shrink-0"
+      />
+    </div>
   );
 }
 
