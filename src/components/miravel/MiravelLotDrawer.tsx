@@ -1,10 +1,18 @@
 "use client";
 
-import { ArrowUpRight, CalendarClock, MessageCircle, QrCode, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  CalendarClock,
+  MessageCircle,
+  QrCode,
+  Rotate3d,
+  X,
+} from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import {
   MIRAVEL_CATEGORY_LABELS,
+  MIRAVEL_MODEL_HOME_LOT_ID,
   MIRAVEL_PROJECT,
   MIRAVEL_ZONE_LABELS,
 } from "@/data/miravel";
@@ -25,11 +33,13 @@ type FinancingTerm = (typeof FINANCING_TERMS)[number];
 interface MiravelLotDrawerProps {
   lot: MiravelLot | null;
   onClose: () => void;
+  onOpenModelHomePanorama?: () => void;
 }
 
 export default function MiravelLotDrawer({
   lot,
   onClose,
+  onOpenModelHomePanorama,
 }: MiravelLotDrawerProps) {
   const [selectedTerm, setSelectedTerm] = useState<FinancingTerm>(24);
   const [qrLotId, setQrLotId] = useState<string | null>(null);
@@ -101,7 +111,7 @@ export default function MiravelLotDrawer({
                   />
                   {MIRAVEL_STATUS_LABELS[lot.status]}
                 </span>
-                {lot.id === "L-19" ? (
+                {lot.id === MIRAVEL_MODEL_HOME_LOT_ID ? (
                   <span className="mb-1 inline-flex items-center rounded-full border border-[#D9B777]/55 bg-[#D9B777]/18 px-2.5 py-1 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#D9B777]">
                     Casa Muestra
                   </span>
@@ -282,6 +292,18 @@ export default function MiravelLotDrawer({
         {/* Footer CTA */}
         <div className="shrink-0 border-t border-[#B5893F]/35 bg-[#FBF7EC] px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-col gap-2.5">
+            {lot.id === MIRAVEL_MODEL_HOME_LOT_ID &&
+            onOpenModelHomePanorama ? (
+              <button
+                type="button"
+                onClick={onOpenModelHomePanorama}
+                className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full border border-[#E8862E]/70 bg-[#E8862E] px-5 py-3.5 text-[0.72rem] font-bold uppercase tracking-[0.16em] text-[#2B0D15] transition-colors hover:bg-[#2B0D15] hover:text-[#E8862E]"
+              >
+                <Rotate3d className="h-4 w-4" />
+                Iniciar vista 360°
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </button>
+            ) : null}
             <a
               href={lotWhatsappLink(lot)}
               target="_blank"

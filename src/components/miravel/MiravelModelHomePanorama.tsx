@@ -53,15 +53,18 @@ export default function MiravelModelHomePanorama({
         eyebrow={`Lote ${MIRAVEL_MODEL_HOME_LOT_ID} · Nivel aparte`}
         heading="Casa muestra panorámica"
         compactUI
+        standaloneUI
         loadingTheme="wine"
         extraActions={
           <button
             type="button"
             onClick={onBackToMasterplan}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-[#D9B777]/55 bg-[#2B0D15]/88 px-3.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#F4EEDF] backdrop-blur-md transition-colors hover:bg-[#D9B777] hover:text-[#3F101B]"
+            aria-label="Volver al Masterplan"
+            className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D9B777]/55 bg-[#2B0D15]/88 px-3 text-[9px] font-bold uppercase tracking-[0.12em] text-[#F4EEDF] backdrop-blur-md transition-colors hover:bg-[#D9B777] hover:text-[#3F101B] sm:gap-2 sm:px-3.5"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al Masterplan
+            <span className="sm:hidden">Volver</span>
+            <span className="hidden sm:inline">Volver al Masterplan</span>
           </button>
         }
       />

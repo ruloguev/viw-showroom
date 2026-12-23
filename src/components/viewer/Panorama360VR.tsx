@@ -44,6 +44,13 @@ interface Panorama360VRProps {
    * a full-width thumbnail would cover the panorama.
    */
   compactUI?: boolean;
+  /**
+   * Standalone single-scene level (e.g. Miravel model home): the heading is
+   * the only title — the per-scene name block below it is hidden so the
+   * title is not duplicated — and the top-right actions move to the very
+   * top so they never overlap the heading on mobile.
+   */
+  standaloneUI?: boolean;
   /** Optional extra action(s) rendered in the top-right control cluster. */
   extraActions?: React.ReactNode;
   /** When true, the scene rail scrolls horizontally with fixed-width cards. */
@@ -281,6 +288,7 @@ export default function Panorama360VR({
   eyebrow = "Vista 03 · Tour inmersivo",
   heading = "360°",
   compactUI = false,
+  standaloneUI = false,
   extraActions,
   scrollableRail = false,
   showVRButton = true,
@@ -733,7 +741,13 @@ export default function Panorama360VR({
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[440px] bg-gradient-to-r from-[#101210]/55 via-[#101210]/15 to-transparent" />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-64 bg-gradient-to-t from-[#101210]/85 via-[#101210]/25 to-transparent" />
 
-      <div className="pointer-events-none absolute left-4 top-[91px] z-20 max-w-[68%] text-shadow-soft md:left-[104px] md:top-[112px] lg:left-[116px] lg:top-[122px]">
+      <div
+        className={`pointer-events-none absolute z-20 text-shadow-soft ${
+          standaloneUI
+            ? "left-4 top-[68px] max-w-[86%] md:left-[104px] md:top-[112px] md:max-w-[68%] lg:left-[116px] lg:top-[122px]"
+            : "left-4 top-[91px] max-w-[68%] md:left-[104px] md:top-[112px] lg:left-[116px] lg:top-[122px]"
+        }`}
+      >
         <div className="flex items-center gap-2">
           <span className="h-px w-5 bg-viw-accent/70" />
           <p className="text-[8px] font-medium uppercase tracking-[0.22em] text-white/55">
@@ -742,7 +756,13 @@ export default function Panorama360VR({
         </div>
 
         <div className="mt-3 flex items-end gap-3">
-          <span className="font-display text-[clamp(2.45rem,4.7vw,4.7rem)] font-medium leading-[0.9] tracking-[-0.065em] text-white/92 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+          <span
+            className={`font-display font-medium leading-[0.95] tracking-[-0.065em] text-white/92 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] ${
+              standaloneUI
+                ? "text-[clamp(1.85rem,9vw,4.7rem)]"
+                : "text-[clamp(2.45rem,4.7vw,4.7rem)] leading-[0.9]"
+            }`}
+          >
             {heading}
           </span>
           <div className="mb-1 hidden items-center gap-2 rounded-full border border-white/12 bg-black/15 px-2.5 py-1.5 backdrop-blur-sm sm:flex">
@@ -753,23 +773,29 @@ export default function Panorama360VR({
           </div>
         </div>
 
-        <div className="mt-4 border-l border-white/15 pl-3">
-          <p className="text-[8px] font-medium uppercase tracking-[0.16em] text-viw-accent/85">
-            {String(activeIndex + 1).padStart(2, "0")} /{" "}
-            {String(scenes.length).padStart(2, "0")} · {activeScene.shortName}
-          </p>
-          <h1 className="mt-1.5 font-display text-[19px] font-medium tracking-[-0.035em] text-white/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-[24px]">
-            {activeScene.name}
-          </h1>
-          <p className="mt-1.5 hidden max-w-[270px] text-[9px] leading-[1.65] text-white/50 lg:block">
-            {activeScene.caption}
-          </p>
-        </div>
+        {!standaloneUI ? (
+          <div className="mt-4 border-l border-white/15 pl-3">
+            <p className="text-[8px] font-medium uppercase tracking-[0.16em] text-viw-accent/85">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(scenes.length).padStart(2, "0")} · {activeScene.shortName}
+            </p>
+            <h1 className="mt-1.5 font-display text-[19px] font-medium tracking-[-0.035em] text-white/85 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-[24px]">
+              {activeScene.name}
+            </h1>
+            <p className="mt-1.5 hidden max-w-[270px] text-[9px] leading-[1.65] text-white/50 lg:block">
+              {activeScene.caption}
+            </p>
+          </div>
+        ) : null}
       </div>
 
       <div
         data-ui="true"
-        className="absolute right-3 top-[88px] z-30 flex items-center gap-1.5 md:right-5 md:top-[112px]"
+        className={`absolute z-30 flex items-center gap-1.5 ${
+          standaloneUI
+            ? "right-3 top-4 md:right-5 md:top-[112px]"
+            : "right-3 top-[88px] md:right-5 md:top-[112px]"
+        }`}
       >
         {extraActions}
         {(showVRButton && supportsVR) || vrActive ? (

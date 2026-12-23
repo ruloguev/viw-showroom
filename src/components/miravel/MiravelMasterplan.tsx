@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   Minus,
   Mountain,
@@ -74,6 +75,9 @@ export default function MiravelMasterplan({
 }: MiravelMasterplanProps) {
   const [showStations, setShowStations] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // Mobile parameter panel starts expanded so the filters are discoverable;
+  // one tap on its header collapses it to a slim summary bar.
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(true);
 
   const statusCounts = useMemo(() => {
     const counts: Record<MiravelStatus, number> = {
@@ -374,7 +378,9 @@ export default function MiravelMasterplan({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className={`absolute inset-x-0 bottom-[88px] top-[224px] touch-none select-none overflow-hidden md:inset-0 ${
+        className={`absolute inset-x-0 bottom-[88px] touch-none select-none overflow-hidden transition-[top] duration-300 md:inset-0 ${
+          mobileFiltersOpen ? "top-[224px]" : "top-[148px]"
+        } ${
           dragging ? "cursor-grabbing" : "cursor-grab"
         }`}
         style={{ touchAction: "none" }}
@@ -852,15 +858,53 @@ export default function MiravelMasterplan({
       <div className="pointer-events-none absolute inset-x-0 top-[68px] z-20 px-3 pt-3 md:hidden">
         <div className="pointer-events-auto rounded-[22px] border border-[#B5893F]/34 bg-[#2B0D15]/92 p-3.5 text-[#F4EEDF] shadow-[0_24px_60px_-28px_rgba(0,0,0,0.65)] backdrop-blur-xl">
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0">
-              <p className="mv-eyebrow text-[0.44rem] text-[#D9B777]/80">
-                Masterplan · 45 lotes
-              </p>
-              <p className="mv-title mt-1.5 text-[1.25rem] leading-[1.02] text-[#F4EEDF]">
-                Elige tu lugar{" "}
-                <span className="text-[#D9B777]">en el plano.</span>
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((open) => !open)}
+              aria-expanded={mobileFiltersOpen}
+              aria-label={
+                mobileFiltersOpen
+                  ? "Achicar panel de filtros"
+                  : "Agrandar panel de filtros"
+              }
+              className="flex min-w-0 flex-1 items-start gap-2 text-left"
+            >
+              <span className="min-w-0">
+                <span className="mv-eyebrow block text-[0.44rem] text-[#D9B777]/80">
+                  Masterplan · 45 lotes
+                </span>
+                <span className="mv-title mt-1.5 block text-[1.25rem] leading-[1.02] text-[#F4EEDF]">
+                  Elige tu lugar{" "}
+                  <span className="text-[#D9B777]">en el plano.</span>
+                </span>
+                {!mobileFiltersOpen ? (
+                  <span className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[0.56rem] font-bold uppercase tracking-[0.08em] text-[#F4EEDF]/62">
+                    <span className="rounded-full border border-[#D9B777]/45 bg-[#D9B777]/14 px-2 py-0.5 text-[#D9B777]">
+                      {statusFilter === "all"
+                        ? "Todos"
+                        : MIRAVEL_STATUS_LABELS[statusFilter]}{" "}
+                      · {visibleLots.length}
+                    </span>
+                    <span className="rounded-full border border-[#F4EEDF]/16 px-2 py-0.5">
+                      {ZONE_FILTERS.find((zone) => zone.id === zoneFilter)
+                        ?.label ?? "Todas las zonas"}
+                    </span>
+                    {showStations ? (
+                      <span className="rounded-full border border-[#F4EEDF]/16 px-2 py-0.5">
+                        Rincones
+                      </span>
+                    ) : null}
+                  </span>
+                ) : null}
+              </span>
+              <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#D9B777]/45 text-[#D9B777]">
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-300 ${
+                    mobileFiltersOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </span>
+            </button>
             <div className="shrink-0 rounded-xl border border-[#9DAF8B]/40 bg-[#9DAF8B]/12 px-2.5 py-2 text-right">
               <p className="mv-num text-[1.05rem] leading-none text-[#9DAF8B]">
                 {statusCounts.disponible}
@@ -871,6 +915,8 @@ export default function MiravelMasterplan({
             </div>
           </div>
 
+          {mobileFiltersOpen ? (
+            <>
           <div className="mv-no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto">
             {MIRAVEL_STATUS_FILTERS.map((filter) => {
               const isActive = statusFilter === filter.id;
@@ -938,6 +984,8 @@ export default function MiravelMasterplan({
               Rincones
             </button>
           </div>
+            </>
+          ) : null}
         </div>
       </div>
 
@@ -972,17 +1020,22 @@ export default function MiravelMasterplan({
         </p>
       </div>
 
-      {/* Model-home floating access */}
+      {/* Model-home floating access: compact pill on mobile (above the
+          legend, clear of the zoom column), wide button on desktop. */}
       <button
         type="button"
         onClick={onOpenModelHomePanorama}
-        className="group absolute bottom-[168px] right-3 z-20 flex items-center gap-2.5 rounded-full border border-[#E8862E]/70 bg-[#2B0D15]/94 py-2 pl-2 pr-4 text-left text-[#F4EEDF] shadow-[0_18px_45px_-14px_rgba(180,83,9,0.65)] backdrop-blur-xl transition-colors hover:bg-[#E8862E] hover:text-[#2B0D15] md:bottom-7 md:left-1/2 md:right-auto md:-translate-x-1/2"
+        aria-label="Casa muestra, ver panorámica 360°"
+        className="group absolute bottom-[202px] left-3 z-20 flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E8862E]/70 bg-[#2B0D15]/94 py-1.5 pl-1.5 pr-3 text-left text-[#F4EEDF] shadow-[0_18px_45px_-14px_rgba(180,83,9,0.65)] backdrop-blur-xl transition-colors hover:bg-[#E8862E] hover:text-[#2B0D15] md:bottom-7 md:left-1/2 md:right-auto md:-translate-x-1/2 md:gap-2.5 md:py-2 md:pl-2 md:pr-4"
       >
-        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8862E] text-[#2B0D15] group-hover:bg-[#2B0D15] group-hover:text-[#E8862E]">
+        <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E8862E] text-[#2B0D15] group-hover:bg-[#2B0D15] group-hover:text-[#E8862E] md:h-8 md:w-8">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8862E] opacity-35" />
-          <span className="relative text-[0.72rem]">▶</span>
+          <span className="relative text-[0.6rem] md:text-[0.72rem]">▶</span>
         </span>
-        <span>
+        <span className="text-[0.68rem] font-bold uppercase tracking-[0.08em] md:hidden">
+          Casa muestra 360°
+        </span>
+        <span className="hidden md:block">
           <span className="block text-[0.5rem] font-bold uppercase tracking-[0.16em] text-[#D9B777] group-hover:text-[#2B0D15]/70">
             {MIRAVEL_MODEL_HOME_LOT_ID} · Lote muestra
           </span>
