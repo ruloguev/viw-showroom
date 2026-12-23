@@ -817,6 +817,35 @@
   }
 }
 
+/*
+ * ULTEA wordmark seal in the viw badge (globito inferior, md+ only):
+ * one discreet pop as it settles in — leve escala + brillo dorado,
+ * no loop. Reduced-motion is covered by the global rule above.
+ */
+.mv-badge-wordmark {
+  transform-origin: center;
+  animation: mv-badge-wordmark-seal 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.65s
+    both;
+}
+
+@keyframes mv-badge-wordmark-seal {
+  0% {
+    opacity: 0;
+    transform: scale(0.92);
+    filter: drop-shadow(0 0 0 rgba(217, 183, 119, 0));
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: drop-shadow(0 0 9px rgba(217, 183, 119, 0.75));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(217, 183, 119, 0.22));
+  }
+}
+
 @media (min-width: 1024px) {
   /* Scroll track: one pinned screen + 75dvh of travel. */
   .mv-location-inner {
