@@ -9,6 +9,9 @@ import MiravelAmenities from "@/components/miravel/MiravelAmenities";
 import MiravelDisclaimerModal, {
   MIRAVEL_DISCLAIMER_STORAGE_KEY,
 } from "@/components/miravel/MiravelDisclaimerModal";
+import MiravelExperienceLoader, {
+  useMiravelExperienceLoad,
+} from "@/components/miravel/MiravelExperienceLoader";
 import MiravelHero from "@/components/miravel/MiravelHero";
 import MiravelLocation from "@/components/miravel/MiravelLocation";
 import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
@@ -197,12 +200,10 @@ export default function MiravelPage() {
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
-  const [requirePreload, setRequirePreload] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState(
     MIRAVEL_SCENES[0]?.id ?? "arcos-del-asombro",
   );
   const didReadDeepLink = useRef(false);
-  const didPreloadRef = useRef(false);
 
   const selectedLot = useMemo(
     () => lots.find((lot) => lot.id === selectedLotId) ?? null,
@@ -220,6 +221,8 @@ export default function MiravelPage() {
       .filter((price): price is number => typeof price === "number");
     return prices.length ? Math.min(...prices) : 0;
   }, [availableLots]);
+
+  const experienceLoad = useMiravelExperienceLoad(showLobby);
 
   const syncUrl = useCallback(
     (nextView: MiravelView, lotId?: string | null) => {
@@ -282,11 +285,9 @@ export default function MiravelPage() {
         MIRAVEL_DISCLAIMER_STORAGE_KEY,
       );
       if (!seen) {
-        setRequirePreload(true);
         setDisclaimerOpen(true);
       }
     } catch {
-      setRequirePreload(true);
       setDisclaimerOpen(true);
     }
   }, []);
@@ -296,8 +297,6 @@ export default function MiravelPage() {
     // Music unlocks on first genuine interaction (see MiravelAudioContext);
     // closing this modal must not start it.
     setDisclaimerOpen(false);
-    setRequirePreload(false);
-    didPreloadRef.current = true;
     try {
       window.localStorage.setItem(MIRAVEL_DISCLAIMER_STORAGE_KEY, "1");
     } catch {
@@ -306,9 +305,8 @@ export default function MiravelPage() {
   }, []);
 
   const handleOpenDisclaimer = useCallback(() => {
-    setRequirePreload(!didPreloadRef.current && showLobby);
     setDisclaimerOpen(true);
-  }, [showLobby]);
+  }, []);
 
   const handleNavigateView = useCallback(
     (nextView: MiravelView) => {
@@ -536,11 +534,7 @@ export default function MiravelPage() {
       <MiravelAdmin open={adminOpen} onClose={() => setAdminOpen(false)} />
       <MiravelDisclaimerModal
         open={disclaimerOpen}
-        requirePreload={requirePreload}
         onClose={handleCloseDisclaimer}
-        onPreloadComplete={() => {
-          didPreloadRef.current = true;
-        }}
       />
     </>
   );
@@ -555,6 +549,13 @@ export default function MiravelPage() {
           onOpenDisclaimer={handleOpenDisclaimer}
         />
         <MiravelUlteaBadge />
+        {!disclaimerOpen ? (
+          <MiravelExperienceLoader
+            progress={experienceLoad.progress}
+            ready={experienceLoad.ready}
+            visible={experienceLoad.visible}
+          />
+        ) : null}
         {sharedOverlays}
       </div>
     );
