@@ -729,38 +729,37 @@
 }
 
 /*
- * Ubicación · editorial page-change sweep (desktop).
- * Stage 1 (header + map + facts) fits one screen; scrolling inside the
- * section drives --mv-loc-p (0→1, set from React) and the closing contact
- * panel is revealed with a lateral clip sweep while its blocks enter in
- * sequence. Scrolling back up reverses it. Tall viewports (F11) force the
- * sweep complete and shrink stage 1 so everything is visible at once
- * with no scroll at all.
+ * Ubicación · simple page-change sweep (desktop).
+ * Normal scroll, unexpected direction: the location stage stays pinned
+ * and the WHOLE closing section slides in from the right, painting the
+ * screen wine little by little (--mv-loc-p 0→1, set from React), then
+ * reverses on the way back up. No clip, no sequenced blocks — the
+ * section itself is the sweep. Tall viewports (F11) stack stage +
+ * closing in one screen with no scroll at all. Mobile scrolls normally
+ * (closing panel hidden, inline contact card + footer instead).
  */
 .mv-location {
   --mv-loc-p: 0;
 }
 
 @media (min-width: 1024px) {
+  /* Scroll track: one pinned screen + 75dvh of travel for the sweep. */
   .mv-location-inner {
-    padding-top: 92px;
-    padding-bottom: 0;
+    max-width: none;
+    height: 175dvh;
+    padding: 0;
   }
 
   .mv-location-stage {
-    height: calc(100dvh - 112px);
-    padding-bottom: 1.25rem;
-  }
-
-  .mv-location-map {
-    transform: translateX(calc(var(--mv-loc-p) * -28px));
-    opacity: calc(1 - var(--mv-loc-p) * 0.16);
-    will-change: transform, opacity;
-  }
-
-  .mv-location-facts {
-    transform: translateX(calc(var(--mv-loc-p) * 28px));
-    opacity: calc(1 - var(--mv-loc-p) * 0.16);
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    max-width: 1520px;
+    margin-inline: auto;
+    padding: 92px 1.5rem 1.25rem 116px;
+    /* Recedes gently behind the incoming wine section. */
+    transform: translateX(calc(var(--mv-loc-p) * -48px));
+    opacity: calc(1 - var(--mv-loc-p) * 0.18);
     will-change: transform, opacity;
   }
 
@@ -768,41 +767,54 @@
     opacity: calc(1 - var(--mv-loc-p) * 3);
   }
 
+  /* Pinned over the stage, parked fully off-screen right; scroll
+     translates it across until it paints the whole screen wine. */
   .mv-location-closing {
-    height: 68dvh;
-    padding-bottom: 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 100dvh;
+    margin-top: -100dvh;
+    transform: translateX(calc((1 - var(--mv-loc-p)) * 100%));
+    will-change: transform;
   }
 
   .mv-location-closing-panel {
-    padding: 2.75rem 3rem;
-    clip-path: inset(0 calc((1 - var(--mv-loc-p)) * 100%) 0 0 round 28px);
-    transform: translateX(calc((1 - var(--mv-loc-p)) * 64px));
-    will-change: clip-path, transform;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    /* Clears topbar above and the side rail on the left. */
+    padding: 7rem 3rem 3rem 9rem;
+  }
+
+  .mv-location-closing-grid {
+    width: min(1240px, 100%);
+    margin-inline: auto;
   }
 
   .mv-location-closing-title {
-    font-size: 2.6rem;
+    font-size: 3rem;
     line-height: 1.08;
-  }
-
-  /* Sequenced lateral entry: each block gets a local progress offset by
-     its --i index, so they sweep in one after another. */
-  .mv-loc-seq {
-    --lp: clamp(0, calc(var(--mv-loc-p) * 1.8 - var(--i, 0) * 0.24), 1);
-    opacity: var(--lp);
-    transform: translateX(calc((1 - var(--lp)) * 56px));
-    will-change: transform, opacity;
   }
 }
 
+/* Tall viewport (F11): stage + closing stacked, all visible, no scroll. */
 @media (min-width: 1024px) and (min-height: 1040px) {
   .mv-location {
     overflow: hidden;
-    --mv-loc-p: 1 !important;
+  }
+
+  .mv-location-inner {
+    height: auto;
   }
 
   .mv-location-stage {
-    height: calc(66dvh - 112px);
+    position: relative;
+    height: 66dvh;
+    transform: none;
+    opacity: 1;
   }
 
   .mv-location-hint {
@@ -810,11 +822,17 @@
   }
 
   .mv-location-closing {
+    position: relative;
     height: 34dvh;
-    padding-bottom: 1.25rem;
+    margin-top: 0;
+    padding: 0 1.5rem 1.25rem 116px;
+    max-width: 1520px;
+    margin-inline: auto;
+    transform: none;
   }
 
   .mv-location-closing-panel {
+    border-radius: 28px;
     padding: 1.9rem 2.75rem;
   }
 
@@ -823,8 +841,34 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mv-location {
-    --mv-loc-p: 1 !important;
+/* Reduced motion: no sweep — closing simply follows the stage. */
+@media (min-width: 1024px) and (max-height: 1039px) and (prefers-reduced-motion: reduce) {
+  .mv-location-inner {
+    height: auto;
+  }
+
+  .mv-location-stage {
+    position: relative;
+    transform: none;
+    opacity: 1;
+  }
+
+  .mv-location-hint {
+    display: none;
+  }
+
+  .mv-location-closing {
+    position: relative;
+    height: 68dvh;
+    margin-top: 0;
+    padding: 0 1.5rem 2rem 116px;
+    max-width: 1520px;
+    margin-inline: auto;
+    transform: none;
+  }
+
+  .mv-location-closing-panel {
+    border-radius: 28px;
+    padding: 2.75rem 3rem;
   }
 }
