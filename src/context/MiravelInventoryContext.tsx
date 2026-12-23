@@ -9,9 +9,14 @@ import {
   useState,
 } from "react";
 import { MIRAVEL_LOTS } from "@/data/miravel-lotes";
-import type { MiravelLot, MiravelStatus } from "@/types/miravel.types";
+import type {
+  MiravelLot,
+  MiravelLotRequest,
+  MiravelStatus,
+} from "@/types/miravel.types";
 
 const STORAGE_KEY = "viw_miravel_inventory";
+const REQUESTS_KEY = "viw_miravel_requests";
 const STORAGE_VERSION = 1;
 
 type LotOverride = {
@@ -23,8 +28,16 @@ type InventoryOverrides = Record<string, LotOverride>;
 
 interface MiravelInventoryContextValue {
   lots: MiravelLot[];
+  requests: MiravelLotRequest[];
   setLotStatus: (lotId: string, status: MiravelStatus) => void;
   setLotPrice: (lotId: string, listPrice: number) => void;
+  /** Advisor: request apartado/vendido; does not change lot status. */
+  requestLotStatus: (
+    lotId: string,
+    requestedStatus: MiravelLotRequest["requestedStatus"],
+  ) => void;
+  /** Admin: approve applies the requested status; decline changes nothing. */
+  resolveRequest: (requestId: string, approve: boolean) => void;
   resetInventory: () => void;
   isReady: boolean;
 }
@@ -72,17 +85,48 @@ function persistOverrides(overrides: InventoryOverrides) {
   }
 }
 
+function readStoredRequests(): MiravelLotRequest[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.sessionStorage.getItem(REQUESTS_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as MiravelLotRequest[];
+    if (!Array.isArray(parsed)) return [];
+    const valid = new Set(MIRAVEL_LOTS.map((lot) => lot.id));
+    return parsed.filter(
+      (r) =>
+        r &&
+        valid.has(r.lotId) &&
+        (r.requestedStatus === "apartado" || r.requestedStatus === "vendido") &&
+        (r.state === "pendiente" || r.state === "aprobada" || r.state === "declinada"),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function persistRequests(requests: MiravelLotRequest[]) {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(REQUESTS_KEY, JSON.stringify(requests));
+  } catch {
+    // Blocked storage: demo still works in memory.
+  }
+}
+
 export function MiravelInventoryProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
   const [overrides, setOverrides] = useState<InventoryOverrides>({});
+  const [requests, setRequests] = useState<MiravelLotRequest[]>([]);
   const [isReady, setIsReady] = useState(false);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     setOverrides(readStoredOverrides());
+    setRequests(readStoredRequests());
     setIsReady(true);
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
@@ -91,6 +135,11 @@ export function MiravelInventoryProvider({
     if (!isReady) return;
     persistOverrides(overrides);
   }, [isReady, overrides]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    persistRequests(requests);
+  }, [isReady, requests]);
 
   const setLotStatus = useCallback((lotId: string, status: MiravelStatus) => {
     setOverrides((current) => ({
@@ -106,15 +155,73 @@ export function MiravelInventoryProvider({
     }));
   }, []);
 
+  const requestLotStatus = useCallback(
+    (
+      lotId: string,
+      requestedStatus: MiravelLotRequest["requestedStatus"],
+    ) => {
+      setRequests((current) => {
+        // One pending request per lot+status; repeat taps are a no-op.
+        if (
+          current.some(
+            (r) =>
+              r.lotId === lotId &&
+              r.requestedStatus === requestedStatus &&
+              r.state === "pendiente",
+          )
+        ) {
+          return current;
+        }
+        return [
+          {
+            id: `${lotId}-${requestedStatus}-${Date.now()}`,
+            lotId,
+            requestedStatus,
+            state: "pendiente" as const,
+            createdAt: new Date().toISOString(),
+          },
+          ...current,
+        ];
+      });
+    },
+    [],
+  );
+
+  const resolveRequest = useCallback(
+    (requestId: string, approve: boolean) => {
+      setRequests((current) => {
+        const target = current.find((r) => r.id === requestId);
+        if (!target || target.state !== "pendiente") return current;
+        if (approve) {
+          setOverrides((lots) => ({
+            ...lots,
+            [target.lotId]: {
+              ...lots[target.lotId],
+              status: target.requestedStatus,
+            },
+          }));
+        }
+        return current.map((r) =>
+          r.id === requestId
+            ? { ...r, state: approve ? ("aprobada" as const) : ("declinada" as const) }
+            : r,
+        );
+      });
+    },
+    [],
+  );
+
   const resetInventory = useCallback(() => {
     if (typeof window !== "undefined") {
       try {
         window.sessionStorage.removeItem(STORAGE_KEY);
+        window.sessionStorage.removeItem(REQUESTS_KEY);
       } catch {
         // Ignore blocked storage.
       }
     }
     setOverrides({});
+    setRequests([]);
   }, []);
 
   const lots = useMemo(
@@ -140,12 +247,24 @@ export function MiravelInventoryProvider({
   const value = useMemo(
     () => ({
       lots,
+      requests,
       setLotStatus,
       setLotPrice,
+      requestLotStatus,
+      resolveRequest,
       resetInventory,
       isReady,
     }),
-    [lots, setLotStatus, setLotPrice, resetInventory, isReady],
+    [
+      lots,
+      requests,
+      setLotStatus,
+      setLotPrice,
+      requestLotStatus,
+      resolveRequest,
+      resetInventory,
+      isReady,
+    ],
   );
 
   return (

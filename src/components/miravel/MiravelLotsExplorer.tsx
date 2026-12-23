@@ -64,7 +64,7 @@ interface MiravelLotsExplorerProps {
   onClearJarvisFilter: () => void;
   onOpenLot: (lot: MiravelLot) => void;
   onOpenMasterplan: () => void;
-  onOpenAdmin: () => void;
+  onOpenAdmin?: () => void;
   mode?: import("@/types/miravel.types").MiravelMode;
 }
 
@@ -316,6 +316,7 @@ export default function MiravelLotsExplorer({
                 Ver en masterplan
               </button>
 
+              {onOpenAdmin ? (
               <button
                 type="button"
                 onClick={onOpenAdmin}
@@ -324,6 +325,7 @@ export default function MiravelLotsExplorer({
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 Inventario
               </button>
+              ) : null}
             </div>
           </div>
 
@@ -429,7 +431,7 @@ export default function MiravelLotsExplorer({
               {formatArea(filteredArea)}
             </span>{" "}
             de superficie
-            {mode === "advisor" ? (
+            {mode !== "client" ? (
               <>
                 {" "}· valor de lista{" "}
                 <span className="mv-num font-bold text-[#D9B777]">

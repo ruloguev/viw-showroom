@@ -534,7 +534,7 @@ export default function MiravelPage() {
 
   const sharedOverlays = (
     <>
-      <MiravelAdmin open={adminOpen} onClose={() => setAdminOpen(false)} />
+      <MiravelAdmin open={adminOpen && mode === "admin"} onClose={() => setAdminOpen(false)} />
       <MiravelDisclaimerModal
         open={disclaimerOpen}
         onClose={handleCloseDisclaimer}
@@ -583,7 +583,7 @@ export default function MiravelPage() {
         priceFrom={priceFrom}
         onNavigate={handleNavigateView}
         onOpenLobby={handleOpenLobby}
-        onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAdmin={mode === "admin" ? () => setAdminOpen(true) : undefined}
         onOpenDisclaimer={handleOpenDisclaimer}
         mobileAssistant={
           <JarvisVoiceAssistant {...jarvisProps} variant="inline" />
@@ -594,7 +594,7 @@ export default function MiravelPage() {
         activeView={view}
         onChange={handleNavigateView}
         onOpenLobby={handleOpenLobby}
-        onOpenAdmin={() => setAdminOpen(true)}
+        onOpenAdmin={mode === "admin" ? () => setAdminOpen(true) : undefined}
       />
 
       <main className="relative h-dvh w-full overflow-hidden">
@@ -609,7 +609,7 @@ export default function MiravelPage() {
               selectedLotId={selectedLotId}
               onSelectLot={handleOpenLot}
               onExploreLots={handleExploreLots}
-              onOpenAdmin={() => setAdminOpen(true)}
+              onOpenAdmin={mode === "admin" ? () => setAdminOpen(true) : undefined}
               onOpenModelHomePanorama={handleOpenModelHomePanorama}
               mode={mode}
             />
@@ -630,7 +630,7 @@ export default function MiravelPage() {
               onClearJarvisFilter={() => setJarvisFilter(null)}
               onOpenLot={handleOpenLot}
               onOpenMasterplan={() => handleNavigateView("masterplan")}
-              onOpenAdmin={() => setAdminOpen(true)}
+              onOpenAdmin={mode === "admin" ? () => setAdminOpen(true) : undefined}
               mode={mode}
             />
           ) : null}
@@ -665,7 +665,7 @@ export default function MiravelPage() {
 
       {sharedOverlays}
 
-      <MiravelModeSwitch mode={mode} onChange={setMode} />
+      <MiravelModeSwitch mode={mode} onChange={(next) => { setMode(next); if (next !== "admin") setAdminOpen(false); }} />
 
       <JarvisVoiceAssistant
         {...jarvisProps}

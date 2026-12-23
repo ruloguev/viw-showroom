@@ -3,9 +3,12 @@
 import {
   ArrowUpRight,
   CalendarClock,
+  Check,
   MessageCircle,
+  PencilLine,
   QrCode,
   Rotate3d,
+  RotateCcw,
   X,
 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
@@ -25,7 +28,12 @@ import {
   MIRAVEL_STATUS_MAP,
   whatsappLink,
 } from "@/lib/miravel";
-import type { MiravelLot, MiravelMode } from "@/types/miravel.types";
+import { useMiravelInventory } from "@/context/MiravelInventoryContext";
+import type {
+  MiravelLot,
+  MiravelMode,
+  MiravelStatus,
+} from "@/types/miravel.types";
 
 const FINANCING_TERMS = [12, 24, 36] as const;
 type FinancingTerm = (typeof FINANCING_TERMS)[number];
@@ -169,7 +177,7 @@ export default function MiravelLotDrawer({
                 <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
                   Precio total MXN
                 </p>
-                {mode === "advisor" ? (
+                {mode !== "client" ? (
                   <span className="mv-num rounded-full border border-[#D9B777]/40 px-2.5 py-0.5 text-[0.6rem] font-bold text-[#D9B777]">
                     ×{lot.multiplier.toFixed(2)}
                   </span>
@@ -249,7 +257,17 @@ export default function MiravelLotDrawer({
           </div>
 
           {mode === "advisor" ? (
-            <AdvisorFinancing lot={lot} selectedTerm={selectedTerm} />
+            <>
+              <AdvisorRequestPanel lot={lot} />
+              <AdvisorFinancing lot={lot} selectedTerm={selectedTerm} />
+            </>
+          ) : null}
+          {mode === "admin" ? (
+            <>
+              <AdminRequestsPanel lot={lot} />
+              <AdvisorLotEditor lot={lot} />
+              <AdvisorFinancing lot={lot} selectedTerm={selectedTerm} />
+            </>
           ) : null}
 
           <div className="mv-rule my-5" />
@@ -263,7 +281,7 @@ export default function MiravelLotDrawer({
               label="Zona"
               value={MIRAVEL_ZONE_LABELS[lot.zone]}
             />
-            {mode === "advisor" ? (
+            {mode !== "client" ? (
               <>
                 <DetailRow
                   label="Precio base"
@@ -383,6 +401,275 @@ export default function MiravelLotDrawer({
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+const ADVISOR_STATUS_OPTIONS: MiravelStatus[] = [
+  "disponible",
+  "apartado",
+  "vendido",
+];
+
+/**
+ * Advisor-only lot editing (status + price), persisted for the demo
+ * session via MiravelInventoryContext (sessionStorage overrides).
+ * Production inventory needs a backend (Supabase) with real auth;
+ * the advisor password here is only a presentation gate.
+ */
+function AdvisorLotEditor({ lot }: { lot: MiravelLot }) {
+  const { setLotStatus, setLotPrice, resetInventory } = useMiravelInventory();
+  const [status, setStatus] = useState<MiravelStatus>(lot.status);
+  const [totalDraft, setTotalDraft] = useState(String(lot.listPrice));
+  const [perM2Draft, setPerM2Draft] = useState(String(lot.pricePerM2));
+  const [saved, setSaved] = useState(false);
+  const [resetArmed, setResetArmed] = useState(false);
+
+  // Sync drafts when the lot (or its saved values) change underneath us,
+  // e.g. after saving or resetting the demo data (adjust-state-on-render).
+  const signature = `${lot.id}|${lot.status}|${lot.listPrice}|${lot.pricePerM2}`;
+  const [syncedSignature, setSyncedSignature] = useState(signature);
+  if (signature !== syncedSignature) {
+    setSyncedSignature(signature);
+    setStatus(lot.status);
+    setTotalDraft(String(lot.listPrice));
+    setPerM2Draft(String(lot.pricePerM2));
+  }
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(false), 2600);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
+
+  const total = Number(totalDraft.replace(/[^\d.]/g, ""));
+  const valid = Number.isFinite(total) && total > 0;
+  const dirty =
+    status !== lot.status || (valid && Math.round(total) !== lot.listPrice);
+
+  function handleTotalChange(value: string) {
+    setTotalDraft(value);
+    const parsed = Number(value.replace(/[^\d.]/g, ""));
+    if (Number.isFinite(parsed) && parsed > 0) {
+      setPerM2Draft(String(Math.round(parsed / lot.areaM2)));
+    }
+  }
+
+  function handlePerM2Change(value: string) {
+    setPerM2Draft(value);
+    const parsed = Number(value.replace(/[^\d.]/g, ""));
+    if (Number.isFinite(parsed) && parsed > 0) {
+      setTotalDraft(String(Math.round(parsed * lot.areaM2)));
+    }
+  }
+
+  function save() {
+    if (!valid) return;
+    setLotStatus(lot.id, status);
+    setLotPrice(lot.id, Math.round(total));
+    setSaved(true);
+  }
+
+  function resetDemo() {
+    if (!resetArmed) {
+      setResetArmed(true);
+      return;
+    }
+    resetInventory();
+    setResetArmed(false);
+    setSaved(false);
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[#3F101B]/30 bg-[#FBF7EC] p-4">
+      <div className="flex items-center gap-2">
+        <PencilLine className="h-3.5 w-3.5 text-[#6B1E2E]" />
+        <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]">
+          Administrativo · Editar lote
+        </p>
+      </div>
+
+      <div className="mt-3 grid grid-cols-3 gap-2" role="group" aria-label="Estado del lote">
+        {ADVISOR_STATUS_OPTIONS.map((option) => {
+          const active = status === option;
+          return (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setStatus(option)}
+              aria-pressed={active}
+              className={`rounded-xl border px-2 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.1em] transition-colors ${
+                active
+                  ? "border-[#3F101B] bg-[#3F101B] text-[#F4EEDF]"
+                  : "border-[#B5893F]/32 bg-white/60 text-[#2B1D1A]/75 hover:border-[#6B1E2E]"
+              }`}
+            >
+              {MIRAVEL_STATUS_LABELS[option]}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#6B1E2E]/70">
+            Precio total MXN
+          </span>
+          <input
+            inputMode="numeric"
+            value={totalDraft}
+            onChange={(event) => handleTotalChange(event.target.value)}
+            aria-label={`Precio total del lote ${lot.id}`}
+            className="mv-num mt-1 h-10 w-full rounded-xl border border-[#B5893F]/35 bg-white/70 px-3 text-[0.85rem] text-[#2B1D1A] outline-none focus:border-[#6B1E2E]"
+          />
+        </label>
+        <label className="block">
+          <span className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#6B1E2E]/70">
+            Precio por m²
+          </span>
+          <input
+            inputMode="numeric"
+            value={perM2Draft}
+            onChange={(event) => handlePerM2Change(event.target.value)}
+            aria-label={`Precio por metro cuadrado del lote ${lot.id}`}
+            className="mv-num mt-1 h-10 w-full rounded-xl border border-[#B5893F]/35 bg-white/70 px-3 text-[0.85rem] text-[#2B1D1A] outline-none focus:border-[#6B1E2E]"
+          />
+        </label>
+      </div>
+
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={save}
+          disabled={!valid || !dirty}
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#3F101B] px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF] transition-opacity hover:bg-[#6B1E2E] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {saved ? <Check className="h-3.5 w-3.5" /> : null}
+          {saved ? "Guardado" : "Guardar cambios"}
+        </button>
+        <button
+          type="button"
+          onClick={resetDemo}
+          className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] transition-colors ${
+            resetArmed
+              ? "border-[#6B1E2E] bg-[#6B1E2E] text-[#F4EEDF]"
+              : "border-[#B5893F]/45 text-[#6B1E2E] hover:border-[#6B1E2E]"
+          }`}
+        >
+          <RotateCcw className="h-3.5 w-3.5" />
+          {resetArmed ? "Confirmar restablecer" : "Restablecer datos demo"}
+        </button>
+      </div>
+
+      <p className="mt-2.5 text-[0.68rem] leading-relaxed text-[#2B1D1A]/55">
+        Los cambios se reflejan en masterplan, lotes, filtros y conteos, y
+        viven solo en esta sesión del navegador (demo). Inventario real
+        requiere backend con autenticación.
+      </p>
+    </div>
+  );
+}
+
+/** Advisor: request apartado/vendido; admin approval applies the change. */
+function AdvisorRequestPanel({ lot }: { lot: MiravelLot }) {
+  const { requests, requestLotStatus } = useMiravelInventory();
+  const pending = requests.filter(
+    (r) => r.lotId === lot.id && r.state === "pendiente",
+  );
+  const [sent, setSent] = useState<string | null>(null);
+
+  function request(requested: "apartado" | "vendido") {
+    requestLotStatus(lot.id, requested);
+    setSent(requested);
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[#3F101B]/30 bg-[#FBF7EC] p-4">
+      <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]">
+        Asesor · Solicitar cambio de estado
+      </p>
+      <p className="mt-2 text-[0.74rem] leading-relaxed text-[#2B1D1A]/68">
+        Estado actual: <strong>{MIRAVEL_STATUS_LABELS[lot.status]}</strong>. Tu
+        solicitud no cambia el lote hasta que administrativo la apruebe.
+      </p>
+      {pending.length > 0 ? (
+        <ul className="mt-2 space-y-1 text-[0.74rem] text-[#6B1E2E]">
+          {pending.map((r) => (
+            <li key={r.id}>
+              Solicitud pendiente: pasar a{" "}
+              <strong>{MIRAVEL_STATUS_LABELS[r.requestedStatus]}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => request("apartado")}
+          disabled={lot.status === "apartado" || pending.some((r) => r.requestedStatus === "apartado")}
+          className="rounded-full bg-[#3F101B] px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF] hover:bg-[#6B1E2E] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Solicitar apartado
+        </button>
+        <button
+          type="button"
+          onClick={() => request("vendido")}
+          disabled={lot.status === "vendido" || pending.some((r) => r.requestedStatus === "vendido")}
+          className="rounded-full border border-[#3F101B]/35 px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#3F101B] hover:bg-[#3F101B] hover:text-[#F4EEDF] disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          Solicitar venta
+        </button>
+      </div>
+      {sent ? (
+        <p className="mt-2 inline-flex items-center gap-1.5 text-[0.72rem] font-semibold text-[#6B1E2E]">
+          <Check className="h-3.5 w-3.5" /> Solicitud enviada a administrativo.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Admin: pending advisor requests for this lot; approve applies status. */
+function AdminRequestsPanel({ lot }: { lot: MiravelLot }) {
+  const { requests, resolveRequest } = useMiravelInventory();
+  const pending = requests.filter(
+    (r) => r.lotId === lot.id && r.state === "pendiente",
+  );
+  if (pending.length === 0) return null;
+  return (
+    <div className="mt-4 rounded-2xl border border-[#E8862E]/55 bg-[#E8862E]/10 p-4">
+      <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#6B1E2E]">
+        Administrativo · Solicitudes pendientes
+      </p>
+      <ul className="mt-3 space-y-2">
+        {pending.map((r) => (
+          <li
+            key={r.id}
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#FBF7EC] px-3 py-2.5"
+          >
+            <span className="text-[0.78rem] text-[#2B1D1A]">
+              Pasar {lot.id} a{" "}
+              <strong>{MIRAVEL_STATUS_LABELS[r.requestedStatus]}</strong>
+            </span>
+            <span className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => resolveRequest(r.id, true)}
+                className="rounded-full bg-[#3F101B] px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#F4EEDF] hover:bg-[#6B1E2E]"
+              >
+                Aprobar
+              </button>
+              <button
+                type="button"
+                onClick={() => resolveRequest(r.id, false)}
+                className="rounded-full border border-[#6B1E2E]/40 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#6B1E2E] hover:bg-[#6B1E2E] hover:text-[#F4EEDF]"
+              >
+                Declinar
+              </button>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

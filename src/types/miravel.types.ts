@@ -1,6 +1,15 @@
 export type MiravelStatus = "disponible" | "apartado" | "vendido";
 
-export type MiravelMode = "client" | "advisor";
+export type MiravelMode = "client" | "advisor" | "admin";
+
+/** Advisor request for admin approval (demo, same-browser persistence). */
+export interface MiravelLotRequest {
+  id: string;
+  lotId: string;
+  requestedStatus: Extract<MiravelStatus, "apartado" | "vendido">;
+  state: "pendiente" | "aprobada" | "declinada";
+  createdAt: string;
+}
 
 export type MiravelView =
   | "masterplan"

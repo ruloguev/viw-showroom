@@ -1,6 +1,12 @@
 "use client";
 
-import { BriefcaseBusiness, LockKeyhole, UserRound, X } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  LockKeyhole,
+  ShieldCheck,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import type { MiravelMode } from "@/types/miravel.types";
 
@@ -21,22 +27,29 @@ export default function MiravelModeSwitch({
   mode,
   onChange,
 }: MiravelModeSwitchProps) {
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState<MiravelMode | null>(null);
+  const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
 
-  function requestAdvisor() {
-    if (mode === "advisor") return;
+  function requestMode(next: MiravelMode) {
+    if (mode === next) return;
+    // Same demo password unlocks advisor and admin for this session.
+    if (unlocked) {
+      onChange(next);
+      return;
+    }
     setPassword("");
     setError(false);
-    setAsking(true);
+    setAsking(next);
   }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (password.trim() === MIRAVEL_ADVISOR_PASSWORD) {
-      onChange("advisor");
-      setAsking(false);
+    if (password.trim() === MIRAVEL_ADVISOR_PASSWORD && asking) {
+      setUnlocked(true);
+      onChange(asking);
+      setAsking(null);
     } else {
       setError(true);
     }
@@ -65,7 +78,7 @@ export default function MiravelModeSwitch({
         </button>
         <button
           type="button"
-          onClick={requestAdvisor}
+          onClick={() => requestMode("advisor")}
           aria-pressed={mode === "advisor"}
           title="Vista asesor: métricas internas y corridas (con contraseña)"
           className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[7.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
@@ -76,7 +89,22 @@ export default function MiravelModeSwitch({
         >
           <BriefcaseBusiness className="h-3 w-3 stroke-[1.6]" />
           <span className="hidden sm:inline">Asesor</span>
-          {mode !== "advisor" ? <LockKeyhole className="h-2.5 w-2.5" /> : null}
+          {!unlocked ? <LockKeyhole className="h-2.5 w-2.5" /> : null}
+        </button>
+        <button
+          type="button"
+          onClick={() => requestMode("admin")}
+          aria-pressed={mode === "admin"}
+          title="Vista administrativa: aprueba solicitudes y edita inventario (con contraseña)"
+          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[7.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
+            mode === "admin"
+              ? "bg-[#E8862E] text-[#2B0D15]"
+              : "text-[#F4EEDF]/50 hover:text-[#F4EEDF]/90"
+          }`}
+        >
+          <ShieldCheck className="h-3 w-3 stroke-[1.6]" />
+          <span className="hidden sm:inline">Administrativo</span>
+          {!unlocked ? <LockKeyhole className="h-2.5 w-2.5" /> : null}
         </button>
       </div>
 
@@ -85,7 +113,7 @@ export default function MiravelModeSwitch({
           <button
             type="button"
             aria-label="Cancelar"
-            onClick={() => setAsking(false)}
+            onClick={() => setAsking(null)}
             className="absolute inset-0 bg-[#1B070D]/72 backdrop-blur-[4px]"
           />
           <form
@@ -94,18 +122,19 @@ export default function MiravelModeSwitch({
           >
             <button
               type="button"
-              onClick={() => setAsking(false)}
+              onClick={() => setAsking(null)}
               aria-label="Cerrar"
               className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EEDF]/20 text-[#F4EEDF]/70 hover:text-[#F4EEDF]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
             <p className="text-[0.58rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
-              Vista asesor
+              {asking === "admin" ? "Vista administrativa" : "Vista asesor"}
             </p>
             <p className="mt-2 text-[0.82rem] leading-relaxed text-[#F4EEDF]/75">
-              Métricas internas y corridas financieras. Ingresa la contraseña
-              de asesor.
+              {asking === "admin"
+                ? "Aprobación de solicitudes y edición de inventario. Ingresa la contraseña."
+                : "Métricas internas, corridas y solicitudes de apartado. Ingresa la contraseña."}
             </p>
             <input
               type="password"
@@ -127,7 +156,7 @@ export default function MiravelModeSwitch({
               type="submit"
               className="mt-4 w-full rounded-full bg-[#D9B777] px-4 py-2.5 text-[0.66rem] font-bold uppercase tracking-[0.14em] text-[#2B0D15] transition-colors hover:bg-[#F4EEDF]"
             >
-              Entrar como asesor
+              {asking === "admin" ? "Entrar como administrativo" : "Entrar como asesor"}
             </button>
           </form>
         </div>

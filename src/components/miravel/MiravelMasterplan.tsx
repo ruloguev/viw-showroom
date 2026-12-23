@@ -54,7 +54,7 @@ interface MiravelMasterplanProps {
   selectedLotId: string | null;
   onSelectLot: (lot: MiravelLot) => void;
   onExploreLots: () => void;
-  onOpenAdmin: () => void;
+  onOpenAdmin?: () => void;
   onOpenModelHomePanorama: () => void;
   mode?: import("@/types/miravel.types").MiravelMode;
 }
@@ -759,7 +759,7 @@ export default function MiravelMasterplan({
                 superficie
               </p>
             </div>
-            {mode === "advisor" ? (
+            {mode !== "client" ? (
             <div className="col-span-2 border-t border-[#B5893F]/22 pt-2.5">
               <p className="mv-num mv-soft-shadow text-[1.3rem] leading-none text-[#D9B777]">
                 {formatCompactMxn(visibleRevenue)}
