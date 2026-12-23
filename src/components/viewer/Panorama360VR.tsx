@@ -63,10 +63,18 @@ interface Panorama360VRProps {
 }
 
 const BASE_FOV = 78;
-/** FOV at the end of the point-to-point push-in toward a clicked ring. */
-const TRAVEL_ZOOM_FOV = 54;
+/** FOV at the end of the gentle point-to-point warp toward a clicked ring. */
+const TRAVEL_ZOOM_FOV = 58;
+/** Deepest FOV while holding the warp if the destination loads slowly. */
+const TRAVEL_HOLD_FOV = 54;
 /** FOV the destination panorama opens with before easing back to base. */
-const TRAVEL_ARRIVAL_FOV = 64;
+const TRAVEL_ARRIVAL_FOV = 66;
+/** Warp push-in duration before landing (or holding) on the destination. */
+const TRAVEL_WARP_MS = 620;
+/** FOV reopen duration on arrival. */
+const TRAVEL_ARRIVAL_MS = 700;
+/** Show a minimal indicator only if the warp hold lasts this long. */
+const TRAVEL_SLOW_INDICATOR_MS = 1400;
 
 function shortestAngleDelta(from: number, to: number) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -151,6 +159,15 @@ export default function Panorama360VR({
   const [transitionCover, setTransitionCover] = useState<{
     scene: Scene360;
     visible: boolean;
+  } | null>(null);
+  /**
+   * Point-to-point warp hold: wine vignette over the outgoing panorama
+   * (never a destination cover). `slow` adds a minimal indicator when the
+   * destination takes long to load.
+   */
+  const [travelWarp, setTravelWarp] = useState<{
+    visible: boolean;
+    slow: boolean;
   } | null>(null);
   const [supportsVR, setSupportsVR] = useState(false);
   const [enteringVR, setEnteringVR] = useState(false);
@@ -287,14 +304,17 @@ export default function Panorama360VR({
   }
 
   /**
-   * Scene change with cover crossfade. When it comes from a clicked ring
-   * (`viaHotspot`), it becomes a point-to-point trip: the view first
-   * centers the ring and pushes in (FOV closes), the destination cover
-   * fades in briefly, and the new panorama opens facing the direction of
-   * travel — derived from the destination's calibrated reciprocal ring
-   * back to the origin (facing travel = opposite of looking back at the
-   * origin) — then the FOV eases back open. Rail/keyboard navigation
-   * keeps the normal cover crossfade and the destination's initialYaw.
+   * Scene change. Rail/keyboard navigation keeps the normal cover
+   * crossfade and the destination's initialYaw.
+   *
+   * A clicked ring (`viaHotspot`) becomes a simple point-to-point warp:
+   * the outgoing panorama centers the ring (shortest arc) and pushes in
+   * gently (FOV closes) under a wine vignette, holding that warp while
+   * the destination panorama loads — no destination cover, which read as
+   * a confusing detour. It then lands directly on the new panorama,
+   * facing the direction of travel (derived from the destination's
+   * calibrated reciprocal ring back to the origin), and the FOV reopens
+   * softly. Reduced-motion and VR skip the warp entirely.
    */
   function transitionToScene(sceneId: string, viaHotspot?: Hotspot) {
     if (sceneId === activeSceneId || transitioningRef.current) return;
@@ -330,12 +350,12 @@ export default function Panorama360VR({
         fovTarget.current = TRAVEL_ARRIVAL_FOV;
       }
       onSceneChange(sceneId);
-      setTransitionCover({ scene: destination, visible: false });
       if (travel) {
-        // Reopen the FOV gently as the cover lifts: deceleration feel.
+        // Land directly: vignette lifts and FOV reopens gently.
+        setTravelWarp((warp) => (warp ? { ...warp, visible: false } : warp));
         const start = performance.now();
         const reopen = (now: number) => {
-          const t = Math.min(1, (now - start) / 750);
+          const t = Math.min(1, (now - start) / TRAVEL_ARRIVAL_MS);
           fovTarget.current =
             TRAVEL_ARRIVAL_FOV +
             (BASE_FOV - TRAVEL_ARRIVAL_FOV) * easeInOutCubic(t);
@@ -344,11 +364,17 @@ export default function Panorama360VR({
           }
         };
         transitionRaf.current = requestAnimationFrame(reopen);
+        later(520, () => {
+          setTravelWarp(null);
+          transitioningRef.current = false;
+        });
+      } else {
+        setTransitionCover({ scene: destination, visible: false });
+        later(420, () => {
+          setTransitionCover(null);
+          transitioningRef.current = false;
+        });
       }
-      later(420, () => {
-        setTransitionCover(null);
-        transitioningRef.current = false;
-      });
     };
 
     if (!travel || !viaHotspot) {
@@ -357,7 +383,9 @@ export default function Panorama360VR({
       return;
     }
 
-    // Push-in: center the clicked ring (shortest arc) while closing FOV.
+    // Warp out: center the clicked ring (shortest arc) while closing FOV
+    // under a soft wine vignette. No destination cover at any point.
+    setTravelWarp({ visible: true, slow: false });
     const [hx, hy, hz] = viaHotspot.position;
     const ringYaw = Math.atan2(hx, -hz);
     const ringPitch = THREE.MathUtils.clamp(
@@ -368,28 +396,75 @@ export default function Panorama360VR({
     const fromYaw = rotationTarget.current.yaw;
     const yawDelta = shortestAngleDelta(fromYaw, ringYaw);
     const fromPitch = rotationTarget.current.pitch;
-    const zoomMs = 680;
     const start = performance.now();
+    let warpDone = false;
+    let destinationReady = false;
+    let landed = false;
+
+    const land = () => {
+      if (landed || !warpDone || !destinationReady) return;
+      landed = true;
+      swapScene();
+    };
+
+    // Hold the warp until the destination panorama is actually loaded.
+    // Textures are normally preloaded, so this resolves from cache; on a
+    // slow network the vignette holds instead of a cover or progress bar.
+    const preload = new window.Image();
+    const markReady = () => {
+      destinationReady = true;
+      land();
+    };
+    preload.onload = () => {
+      if (typeof preload.decode === "function") {
+        preload.decode().then(markReady).catch(markReady);
+      } else {
+        markReady();
+      }
+    };
+    preload.onerror = markReady;
+    preload.src = destination.image;
+
+    // Minimal indicator only if the hold drags on.
+    later(TRAVEL_SLOW_INDICATOR_MS, () => {
+      if (!landed) {
+        setTravelWarp((warp) => (warp ? { ...warp, slow: true } : warp));
+      }
+    });
+
     const pushIn = (now: number) => {
-      const t = Math.min(1, (now - start) / zoomMs);
+      const elapsed = now - start;
+      const t = Math.min(1, elapsed / TRAVEL_WARP_MS);
       const eased = easeInOutCubic(t);
       rotationTarget.current = {
         yaw: fromYaw + yawDelta * eased,
         pitch: fromPitch + (ringPitch - fromPitch) * eased,
       };
-      fovTarget.current =
-        BASE_FOV + (TRAVEL_ZOOM_FOV - BASE_FOV) * eased;
       if (t < 1) {
+        fovTarget.current =
+          BASE_FOV + (TRAVEL_ZOOM_FOV - BASE_FOV) * eased;
         transitionRaf.current = requestAnimationFrame(pushIn);
+        return;
+      }
+      warpDone = true;
+      land();
+      if (!landed) {
+        // Holding: keep drifting very slowly deeper into the warp.
+        const holdStart = performance.now();
+        const hold = (holdNow: number) => {
+          if (landed) return;
+          const holdT = Math.min(1, (holdNow - holdStart) / 2400);
+          fovTarget.current =
+            TRAVEL_ZOOM_FOV +
+            (TRAVEL_HOLD_FOV - TRAVEL_ZOOM_FOV) * easeInOutCubic(holdT);
+          if (holdT < 1) {
+            transitionRaf.current = requestAnimationFrame(hold);
+          }
+        };
+        transitionRaf.current = requestAnimationFrame(hold);
       }
     };
     transitionRaf.current = requestAnimationFrame(pushIn);
-
-    // Brief cover fade at the end of the push-in, then swap underneath it.
-    later(zoomMs - 140, () =>
-      setTransitionCover({ scene: destination, visible: true }),
-    );
-    later(zoomMs + 160, swapScene);
   }
 
   function resetView() {
@@ -670,8 +745,39 @@ export default function Panorama360VR({
         </div>
       </div>
 
+      {/* Point-to-point warp: wine vignette over the outgoing panorama
+          while it pushes in and holds for the destination to load.
+          Deliberately no destination cover and no progress bar; a minimal
+          indicator appears only if the hold drags on. */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-40 transition-opacity duration-500 ${
+          travelWarp?.visible ? "opacity-100" : "opacity-0"
+        }`}
+        style={{
+          background: isWine
+            ? "radial-gradient(ellipse at center, rgba(43,13,21,0) 42%, rgba(43,13,21,0.38) 78%, rgba(43,13,21,0.72) 100%)"
+            : "radial-gradient(ellipse at center, rgba(15,16,14,0) 42%, rgba(15,16,14,0.36) 78%, rgba(15,16,14,0.68) 100%)",
+        }}
+      >
+        {travelWarp?.slow ? (
+          <div className="absolute inset-x-0 bottom-28 flex items-center justify-center gap-2">
+            <span
+              className="h-1.5 w-1.5 animate-soft-pulse rounded-full"
+              style={{
+                background: glowAccent,
+                boxShadow: `0 0 10px ${glowAccent}`,
+              }}
+            />
+            <span className="text-[8px] font-medium uppercase tracking-[0.2em] text-white/55">
+              Un momento
+            </span>
+          </div>
+        ) : null}
+      </div>
+
       {/* Transition cover: destination still crossfades over the panorama
-          instead of a black flash; coordinates with the travel zoom. */}
+          instead of a black flash; rail/keyboard navigation only. */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute inset-0 z-40 transition-opacity duration-300 ${
