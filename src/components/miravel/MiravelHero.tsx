@@ -6,6 +6,7 @@ import MiravelAudioToggle from "@/components/miravel/MiravelAudioToggle";
 import MiravelLogo, {
   MIRAVEL_PLACE_LINE,
 } from "@/components/miravel/MiravelLogo";
+import { useMiravelAudio } from "@/context/MiravelAudioContext";
 import { useMiravelInventory } from "@/context/MiravelInventoryContext";
 import { MIRAVEL_STATS, MIRAVEL_VIDEOS } from "@/data/miravel";
 import { formatMxn, formatNumber } from "@/lib/miravel";
@@ -24,6 +25,7 @@ export default function MiravelHero({
   onOpenDisclaimer,
 }: MiravelHeroProps) {
   const { lots } = useMiravelInventory();
+  const { blocked: musicBlocked } = useMiravelAudio();
   const availableCount = lots.filter((lot) => lot.status === "disponible").length;
   const availablePrices = lots
     .filter((lot) => lot.status === "disponible")
@@ -179,6 +181,11 @@ export default function MiravelHero({
               <Play className="h-3.5 w-3.5 fill-current" />
               Recorrido virtual
             </button>
+            {musicBlocked ? (
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#D9B777] [text-shadow:0_1px_10px_rgba(20,5,10,0.7)]">
+                Toca para entrar con música
+              </span>
+            ) : null}
           </div>
 
           {priceFrom !== null ? (

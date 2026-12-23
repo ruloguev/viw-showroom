@@ -23,7 +23,7 @@ function AmenityCard({
     <button
       type="button"
       onClick={onOpen}
-      className={`mv-img-skeleton group relative overflow-hidden rounded-[22px] border border-[#B5893F]/28 text-left ${
+      className={`mv-img-skeleton group relative touch-manipulation overflow-hidden rounded-[22px] border border-[#B5893F]/28 text-left ${
         featured
           ? "col-span-2 row-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[420px]"
           : "aspect-[4/3]"
@@ -35,15 +35,18 @@ function AmenityCard({
         fill
         sizes={
           featured
-            ? "(max-width: 1024px) 100vw, 50vw"
-            : "(max-width: 640px) 50vw, 25vw"
+            ? "(max-width: 640px) 92vw, (max-width: 1024px) 100vw, 50vw"
+            : "(max-width: 640px) 46vw, 25vw"
         }
+        quality={62}
+        loading={index < 2 ? "eager" : "lazy"}
+        decoding="async"
         ref={(node) => {
           // Cached images can finish before onLoad is attached.
           if (node?.complete && node.naturalWidth > 0) setLoaded(true);
         }}
         onLoad={() => setLoaded(true)}
-        className={`object-cover transition-[opacity,transform] duration-[1200ms] ease-out group-hover:scale-[1.06] ${
+        className={`object-cover transition-opacity duration-500 ease-out ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
       />
@@ -175,7 +178,7 @@ export default function MiravelAmenities() {
       {/* Lightbox */}
       {active && openIndex !== null ? (
         <div
-          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/92 p-4 backdrop-blur-md sm:p-8"
+          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/95 p-4 sm:p-8 sm:backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={`Galería de amenidades: ${active.name}`}
@@ -183,7 +186,7 @@ export default function MiravelAmenities() {
           <button
             type="button"
             onClick={close}
-            className="absolute inset-0 cursor-default"
+            className="absolute inset-0 touch-manipulation cursor-default"
             aria-label="Cerrar galería"
           />
           <div className="mv-animate-modal relative flex max-h-full w-full max-w-[1120px] flex-col overflow-hidden rounded-[24px] border border-[#B5893F]/35 bg-[#1B070D] shadow-[0_50px_120px_rgba(0,0,0,0.6)]">
@@ -193,7 +196,9 @@ export default function MiravelAmenities() {
                 src={active.image}
                 alt={`${active.name}, Miravel`}
                 fill
-                sizes="(max-width: 1120px) 100vw, 1120px"
+                sizes="(max-width: 640px) 92vw, (max-width: 1120px) 100vw, 1120px"
+                quality={70}
+                decoding="async"
                 ref={(node) => {
                   if (node?.complete && node.naturalWidth > 0) {
                     setLoadedLightboxId(active.id);
@@ -203,7 +208,7 @@ export default function MiravelAmenities() {
                 className={`object-cover transition-opacity duration-500 ${
                   loadedLightboxId === active.id ? "opacity-100" : "opacity-0"
                 }`}
-                priority
+                loading="eager"
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B070D]/92 via-transparent to-[#1B070D]/35" />
 
@@ -211,7 +216,7 @@ export default function MiravelAmenities() {
                 type="button"
                 onClick={close}
                 aria-label="Cerrar galería"
-                className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B]"
+                className="absolute right-4 top-4 z-10 flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B]"
               >
                 <X className="h-4.5 w-4.5" />
               </button>
@@ -220,7 +225,7 @@ export default function MiravelAmenities() {
                 type="button"
                 onClick={() => step(-1)}
                 aria-label="Amenidad anterior"
-                className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B] sm:left-5"
+                className="absolute left-3 top-1/2 z-10 flex h-11 w-11 touch-manipulation -translate-y-1/2 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B] sm:left-5"
               >
                 <ChevronLeft className="h-4.5 w-4.5" />
               </button>
@@ -228,7 +233,7 @@ export default function MiravelAmenities() {
                 type="button"
                 onClick={() => step(1)}
                 aria-label="Siguiente amenidad"
-                className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B] sm:right-5"
+                className="absolute right-3 top-1/2 z-10 flex h-11 w-11 touch-manipulation -translate-y-1/2 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/55 text-[#F4EEDF] backdrop-blur-md transition-colors hover:border-[#D9B777] hover:bg-[#D9B777] hover:text-[#3F101B] sm:right-5"
               >
                 <ChevronRight className="h-4.5 w-4.5" />
               </button>

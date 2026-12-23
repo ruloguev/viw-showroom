@@ -26,7 +26,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
     <>
     <section
       id="ubicacion"
-      className="mv-view bg-[#F4EEDF] text-[#2B1D1A]"
+      className="mv-view overflow-x-clip bg-[#F4EEDF] text-[#2B1D1A]"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-50"
@@ -36,12 +36,12 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
         }}
       />
 
-      <div className="mv-view-inner">
+      <div className="mv-view-inner relative z-10">
         <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-[760px]">
+          <div className="min-w-0 max-w-[760px]">
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-[#B5893F]" />
-              <p className="mv-eyebrow text-[#6B1E2E]">
+              <p className="mv-eyebrow min-w-0 break-words text-[#6B1E2E]">
                 Ubicación · Experiencia residencial temática
               </p>
             </div>

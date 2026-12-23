@@ -816,7 +816,7 @@ export default function Panorama360VR({
 
       <div
         data-ui="true"
-        className="absolute inset-x-3 bottom-[84px] z-30 mx-auto max-w-[640px] md:bottom-5"
+        className="absolute inset-x-3 bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-[640px] md:bottom-5"
       >
         {compactUI ? (
           <div className="flex justify-center">
@@ -866,7 +866,7 @@ export default function Panorama360VR({
                 aria-label={`Ir a ${scene.name}`}
                 className={`group relative overflow-hidden rounded-[12px] border p-1 text-left transition-all duration-300 ${
                   scrollableRail
-                    ? "w-[86px] shrink-0"
+                    ? "w-[72px] shrink-0 md:w-[86px]"
                     : "min-w-0 flex-1"
                 } ${
                   isActive
