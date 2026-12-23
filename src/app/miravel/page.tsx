@@ -654,6 +654,7 @@ export default function MiravelPage() {
       <MiravelLotDrawer
         lot={selectedLot}
         onClose={handleCloseLot}
+        onOpenModelHomePanorama={handleOpenModelHomePanorama}
       />
 
       {sharedOverlays}
