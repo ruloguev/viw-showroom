@@ -729,37 +729,66 @@
 }
 
 /*
- * Ubicación · simple page-change sweep (desktop).
- * Normal scroll, unexpected direction: the location stage stays pinned
- * and the WHOLE closing section slides in from the right, painting the
- * screen wine little by little (--mv-loc-p 0→1, set from React), then
- * reverses on the way back up. No clip, no sequenced blocks — the
- * section itself is the sweep. Tall viewports (F11) stack stage +
- * closing in one screen with no scroll at all. Mobile scrolls normally
- * (closing panel hidden, inline contact card + footer instead).
+ * Ubicación · Morph-style transition (desktop, Canva-like).
+ * Scroll drives --mv-loc-p 0→1: the wine canvas fills in BEHIND the
+ * stage (right→left), stage elements hold a beat, then slide out
+ * staggered; closing elements slide in fine, sequenced. The CTA pair
+ * cross-morphs (stage CTAs drift down-right as closing CTAs arrive
+ * from up-left). Reverse scroll reverses everything. Transform and
+ * opacity only. Tall viewports (F11) stack both, no scroll; mobile
+ * scrolls normally with inline contact + footer.
  */
 .mv-location {
   --mv-loc-p: 0;
 }
 
 @media (min-width: 1024px) {
-  /* Scroll track: one pinned screen + 75dvh of travel for the sweep. */
+  /* Scroll track: one pinned screen + 75dvh of travel. */
   .mv-location-inner {
     max-width: none;
     height: 175dvh;
     padding: 0;
   }
 
+  /* Wine canvas behind everything: fills right→left as you scroll. */
+  .mv-location-wine {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    height: 100dvh;
+    margin-bottom: -100dvh;
+    overflow: hidden;
+    background: #3f101b;
+    transform-origin: right center;
+    transform: scaleX(clamp(0, calc(var(--mv-loc-p) * 1.55), 1));
+    will-change: transform;
+  }
+
   .mv-location-stage {
     position: sticky;
     top: 0;
+    z-index: 10;
     height: 100dvh;
     max-width: 1520px;
     margin-inline: auto;
     padding: 92px 1.5rem 1.25rem 116px;
-    /* Recedes gently behind the incoming wine section. */
-    transform: translateX(calc(var(--mv-loc-p) * -48px));
-    opacity: calc(1 - var(--mv-loc-p) * 0.18);
+  }
+
+  /* Outgoing stage elements: hold, then fine slide out. Local
+     progress --t derived from --out-start / --out-rate per element. */
+  .mv-loc-out {
+    --t: clamp(
+      0,
+      calc((var(--mv-loc-p) - var(--out-start, 0.32)) * var(--out-rate, 3)),
+      1
+    );
+    transform: translate3d(
+        calc(var(--t) * var(--out-x, -96px)),
+        calc(var(--t) * var(--out-y, 0px)),
+        0
+      )
+      scale(calc(1 - var(--t) * 0.018));
+    opacity: calc(1 - var(--t));
     will-change: transform, opacity;
   }
 
@@ -767,16 +796,15 @@
     opacity: calc(1 - var(--mv-loc-p) * 3);
   }
 
-  /* Pinned over the stage, parked fully off-screen right; scroll
-     translates it across until it paints the whole screen wine. */
+  /* Closing layer above the stage; panel itself is transparent in
+     morph mode — the wine canvas behind is the background. */
   .mv-location-closing {
     position: sticky;
     top: 0;
     z-index: 20;
     height: 100dvh;
     margin-top: -100dvh;
-    transform: translateX(calc((1 - var(--mv-loc-p)) * 100%));
-    will-change: transform;
+    pointer-events: none;
   }
 
   .mv-location-closing-panel {
@@ -785,13 +813,37 @@
     height: 100%;
     border-radius: 0;
     box-shadow: none;
+    background: transparent;
+    pointer-events: none;
     /* Clears topbar above and the side rail on the left. */
     padding: 7rem 3rem 3rem 9rem;
+  }
+
+  .mv-location-closing-texture {
+    display: none;
   }
 
   .mv-location-closing-grid {
     width: min(1240px, 100%);
     margin-inline: auto;
+    pointer-events: auto;
+  }
+
+  /* Incoming closing elements: fine sequenced slide in. */
+  .mv-loc-in {
+    --t: clamp(
+      0,
+      calc((var(--mv-loc-p) - var(--in-start, 0.5)) * var(--in-rate, 3.2)),
+      1
+    );
+    transform: translate3d(
+        calc((1 - var(--t)) * var(--in-x, 80px)),
+        calc((1 - var(--t)) * var(--in-y, 0px)),
+        0
+      )
+      scale(calc(0.985 + var(--t) * 0.015));
+    opacity: var(--t);
+    will-change: transform, opacity;
   }
 
   .mv-location-closing-title {
@@ -808,6 +860,16 @@
 
   .mv-location-inner {
     height: auto;
+  }
+
+  .mv-location-wine {
+    display: none;
+  }
+
+  .mv-loc-out,
+  .mv-loc-in {
+    transform: none;
+    opacity: 1;
   }
 
   .mv-location-stage {
@@ -831,9 +893,19 @@
     transform: none;
   }
 
+  .mv-location-closing {
+    pointer-events: auto;
+  }
+
   .mv-location-closing-panel {
     border-radius: 28px;
     padding: 1.9rem 2.75rem;
+    background: #3f101b;
+    pointer-events: auto;
+  }
+
+  .mv-location-closing-texture {
+    display: block;
   }
 
   .mv-location-closing-title {
@@ -845,6 +917,16 @@
 @media (min-width: 1024px) and (max-height: 1039px) and (prefers-reduced-motion: reduce) {
   .mv-location-inner {
     height: auto;
+  }
+
+  .mv-location-wine {
+    display: none;
+  }
+
+  .mv-loc-out,
+  .mv-loc-in {
+    transform: none;
+    opacity: 1;
   }
 
   .mv-location-stage {
@@ -867,8 +949,18 @@
     transform: none;
   }
 
+  .mv-location-closing {
+    pointer-events: auto;
+  }
+
   .mv-location-closing-panel {
     border-radius: 28px;
     padding: 2.75rem 3rem;
+    background: #3f101b;
+    pointer-events: auto;
+  }
+
+  .mv-location-closing-texture {
+    display: block;
   }
 }
