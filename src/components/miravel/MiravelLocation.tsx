@@ -23,9 +23,16 @@ interface MiravelLocationProps {
 export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
   const firstScene = MIRAVEL_SCENES[0];
   const sectionRef = useRef<HTMLElement>(null);
+  const mobileClosingRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const [sweep, setSweep] = useState(0);
   const [morph, setMorph] = useState(false);
+  // ULTEA seal: plays once per arrival at the closing (hysteresis so
+  // it does not flicker at the threshold; scrolling back unseals it
+  // softly and a new arrival replays it).
+  const [sealed, setSealed] = useState(false);
+  const [mobileSealed, setMobileSealed] = useState(false);
+  const [mobileLegalSealed, setMobileLegalSealed] = useState(false);
 
   // Morph only where the scroll track exists (desktop, not tall/F11).
   useEffect(() => {
@@ -36,6 +43,56 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Seal on morph completion (updated in the scroll handler below);
+  // tall viewports (F11, no scroll) seal as soon as the section is
+  // entered.
+  useEffect(() => {
+    const mq = window.matchMedia(
+      "(min-width: 1024px) and (min-height: 1040px) and (prefers-reduced-motion: no-preference)",
+    );
+    const update = () => {
+      if (mq.matches) setSealed(true);
+    };
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Mobile: simple fade/rise when the closing footer arrives.
+  useEffect(() => {
+    const root = sectionRef.current;
+    const target = mobileClosingRef.current;
+    if (!root || !target) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setMobileSealed(true);
+          io.disconnect();
+        }
+      },
+      { root, threshold: 0.12 },
+    );
+    io.observe(target);
+    // The ULTEA seal waits until the legal note itself arrives.
+    const legal = target.querySelector(".mv-seal-fade-late");
+    const legalIo = legal
+      ? new IntersectionObserver(
+          (entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              setMobileLegalSealed(true);
+              legalIo?.disconnect();
+            }
+          },
+          { root, threshold: 0.4 },
+        )
+      : null;
+    if (legal && legalIo) legalIo.observe(legal);
+    return () => {
+      io.disconnect();
+      legalIo?.disconnect();
+    };
   }, []);
 
   // Morph-style transition: normal scroll drives --mv-loc-p (0→1).
@@ -53,6 +110,10 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
         Math.max(0, el.scrollTop / (el.clientHeight * 0.72)),
       );
       setSweep((prev) => (Math.abs(prev - next) > 0.001 ? next : prev));
+      if (morph) {
+        if (next >= 0.94) setSealed(true);
+        else if (next < 0.82) setSealed(false);
+      }
     });
   };
 
@@ -63,7 +124,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
       ref={sectionRef}
       onScroll={handleScroll}
       style={{ "--mv-loc-p": sweep } as CSSProperties}
-      className="mv-view mv-location overflow-x-clip bg-[#F4EEDF] text-[#2B1D1A]"
+      className={`mv-view mv-location overflow-x-clip bg-[#F4EEDF] text-[#2B1D1A]${sealed ? " is-sealed" : ""}`}
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-50"
@@ -489,14 +550,26 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             <div className="mv-location-closing-texture mv-topo pointer-events-none absolute inset-0 opacity-60" />
             <div className="mv-location-closing-grid relative grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12">
               <div>
-                <div className="mv-loc-in" style={{ "--in-start": 0.46, "--in-rate": 3.2, "--in-x": "88px" } as CSSProperties}>
-                  <p className="mv-eyebrow text-[#D9B777]">
+                <div>
+                  <p
+                    className="mv-loc-in mv-eyebrow text-[#D9B777]"
+                    style={{ "--in-start": 0.46, "--in-rate": 3.2, "--in-x": "88px" } as CSSProperties}
+                  >
                     Contacto · Tu siguiente capítulo empieza aquí
                   </p>
-                  <p className="mv-title mv-location-closing-title mt-3 text-[#F4EEDF]">
-                    Crear tus propias historias{" "}
-                    <span className="text-[#D9B777]">
-                      empieza con un paso.
+                  {/* Editorial seal reveal: masked lines rise and the
+                      tracking settles as the morph completes (F11:
+                      plays on section entry). */}
+                  <p className="mv-title mv-location-closing-title mv-seal-title mt-3 text-[#F4EEDF]">
+                    <span className="mv-seal-line">
+                      <span className="mv-seal-line-inner">
+                        Crear tus propias historias
+                      </span>
+                    </span>
+                    <span className="mv-seal-line">
+                      <span className="mv-seal-line-inner text-[#D9B777]">
+                        empieza con un paso.
+                      </span>
                     </span>
                   </p>
                 </div>
@@ -516,10 +589,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   Popocatépetl; precios y disponibilidad son estimaciones de
                   showroom y no constituyen una oferta vinculante. Concepto
                   imaginado · Tecnología diseñada por{" "}
-                  <span className="font-bold tracking-[0.14em] text-[#D9B777]/80">
-                    ULTEA
-                  </span>
-                  .
+                  <span className="mv-seal-mark">ULTEA</span>.
                 </p>
               </div>
 
@@ -565,7 +635,10 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
       </div>
 
       {/* Mobile / tablet keep the full footer; desktop closes above. */}
-      <div className="lg:hidden">
+      <div
+        ref={mobileClosingRef}
+        className={`mv-location-mobile-closing lg:hidden${mobileSealed ? " is-sealed" : ""}${mobileLegalSealed ? " is-legal-sealed" : ""}`}
+      >
         <MiravelFooter onNavigate={onNavigate} />
       </div>
     </section>
