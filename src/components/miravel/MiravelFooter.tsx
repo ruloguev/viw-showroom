@@ -31,7 +31,7 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
 
       <div className="relative mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:pl-[100px] lg:pl-[116px] lg:pr-10">
         {/* Closing CTA */}
-        <div className="grid grid-cols-1 gap-8 border-b border-[#B5893F]/35 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div className="mv-seal-fade grid grid-cols-1 gap-8 border-b border-[#B5893F]/35 py-16 sm:py-20 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="max-w-[820px]">
             <p className="mv-eyebrow text-[#D9B777]">
               Tu siguiente capítulo empieza aquí
@@ -158,7 +158,7 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
         </div>
 
         {/* Legal note */}
-        <div className="flex flex-col gap-3 border-t border-[#B5893F]/28 py-6 text-[0.7rem] leading-relaxed text-[#F4EEDF]/38 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mv-seal-fade mv-seal-fade-late flex flex-col gap-3 border-t border-[#B5893F]/28 py-6 text-[0.7rem] leading-relaxed text-[#F4EEDF]/38 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-[860px]">
             Miravel es un proyecto conceptual de demostración. La ubicación es
             ficticia, inspirada en el entorno del Popocatépetl. Superficies,
@@ -172,9 +172,7 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
             </p>
             <p className="mt-1 text-[0.62rem] tracking-[0.06em] text-[#F4EEDF]/42">
               Concepto imaginado · Tecnología diseñada por{" "}
-              <span className="font-bold tracking-[0.14em] text-[#D9B777]/80">
-                ULTEA
-              </span>
+              <span className="mv-seal-mark">ULTEA</span>
             </p>
           </div>
         </div>
