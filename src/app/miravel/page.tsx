@@ -180,7 +180,7 @@ function MiravelUlteaBadge() {
       <img
         src="/brand/ultea-wordmark.svg"
         alt="ULTEA"
-        className="h-[13px] w-auto shrink-0"
+        className="mv-badge-wordmark h-[13px] w-auto shrink-0"
       />
     </div>
   );
