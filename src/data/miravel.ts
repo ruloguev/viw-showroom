@@ -67,6 +67,12 @@ export const MIRAVEL_STATUS_COUNTS: Record<MiravelStatus, number> = {
  * Diez de ellas son rincones narrativos; las otras cinco son paradas
  * complementarias (portal, residencial, casa muestra, piscina y terraza).
  */
+/**
+ * Lot that hosts the model home. Explicit in the scene data: the
+ * Casa Muestra stop subtitle reads "Lote 19 · Arquitectura posible".
+ */
+export const MIRAVEL_MODEL_HOME_LOT_ID = "L-19";
+
 export const MIRAVEL_SCENES: MiravelScene[] = [
   {
     id: "arcos-del-asombro",

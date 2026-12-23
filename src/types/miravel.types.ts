@@ -6,7 +6,8 @@ export type MiravelView =
   | "recorrido"
   | "estaciones"
   | "amenidades"
-  | "ubicacion";
+  | "ubicacion"
+  | "casa-muestra-panoramica";
 
 export type MiravelCategory = "estandar" | "plus" | "premium";
 

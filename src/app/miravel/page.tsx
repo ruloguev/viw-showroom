@@ -14,6 +14,7 @@ import MiravelLocation from "@/components/miravel/MiravelLocation";
 import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
 import MiravelLotsExplorer from "@/components/miravel/MiravelLotsExplorer";
 import MiravelMasterplan from "@/components/miravel/MiravelMasterplan";
+import MiravelModelHomePanorama from "@/components/miravel/MiravelModelHomePanorama";
 import MiravelSideRail from "@/components/miravel/MiravelSideRail";
 import MiravelStations from "@/components/miravel/MiravelStations";
 import MiravelTopBar from "@/components/miravel/MiravelTopBar";
@@ -41,6 +42,7 @@ const VIEW_PARAMS: Record<MiravelView, string> = {
   estaciones: "estaciones",
   amenidades: "amenidades",
   ubicacion: "ubicacion",
+  "casa-muestra-panoramica": "casa-muestra-panoramica",
 };
 
 const VIEW_FROM_PARAM: Record<string, MiravelView> = {
@@ -59,6 +61,8 @@ const VIEW_FROM_PARAM: Record<string, MiravelView> = {
   amenities: "amenidades",
   ubicacion: "ubicacion",
   location: "ubicacion",
+  "casa-muestra-panoramica": "casa-muestra-panoramica",
+  "casa-muestra": "casa-muestra-panoramica",
 };
 
 function normalizeScene(value: string): string | null {
@@ -327,6 +331,14 @@ export default function MiravelPage() {
     syncUrl("lotes", null);
   }, [syncUrl]);
 
+  const handleOpenModelHomePanorama = useCallback(() => {
+    setShowLobby(false);
+    setView("casa-muestra-panoramica");
+    setSelectedLotId(null);
+    setAdminOpen(false);
+    syncUrl("casa-muestra-panoramica", null);
+  }, [syncUrl]);
+
   const handleOpenScene = useCallback(
     (sceneId: string) => {
       setActiveSceneId(sceneId);
@@ -513,6 +525,17 @@ export default function MiravelPage() {
     );
   }
 
+  if (view === "casa-muestra-panoramica") {
+    return (
+      <div className="relative h-dvh w-full overflow-hidden bg-[#2B0D15] text-[#F4EEDF]">
+        <MiravelModelHomePanorama
+          onBackToMasterplan={() => handleNavigateView("masterplan")}
+        />
+        {sharedOverlays}
+      </div>
+    );
+  }
+
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-[#3F101B] text-[#F4EEDF]">
       <MiravelTopBar
@@ -548,6 +571,7 @@ export default function MiravelPage() {
               onSelectLot={handleOpenLot}
               onExploreLots={handleExploreLots}
               onOpenAdmin={() => setAdminOpen(true)}
+              onOpenModelHomePanorama={handleOpenModelHomePanorama}
             />
           ) : null}
 

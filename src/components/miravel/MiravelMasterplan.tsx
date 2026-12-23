@@ -12,7 +12,10 @@ import {
   Trees,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { MIRAVEL_CATEGORY_LABELS } from "@/data/miravel";
+import {
+  MIRAVEL_CATEGORY_LABELS,
+  MIRAVEL_MODEL_HOME_LOT_ID,
+} from "@/data/miravel";
 import {
   formatArea,
   formatCompactMxn,
@@ -51,6 +54,7 @@ interface MiravelMasterplanProps {
   onSelectLot: (lot: MiravelLot) => void;
   onExploreLots: () => void;
   onOpenAdmin: () => void;
+  onOpenModelHomePanorama: () => void;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -66,6 +70,7 @@ export default function MiravelMasterplan({
   selectedLotId,
   onSelectLot,
   onExploreLots,
+  onOpenModelHomePanorama,
 }: MiravelMasterplanProps) {
   const [showStations, setShowStations] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -411,21 +416,22 @@ export default function MiravelMasterplan({
                   const visible = visibleIds.has(lot.id);
                   const selected = selectedLotId === lot.id;
                   const hovered = hoveredLotId === lot.id;
+                  const isModelHome = lot.id === MIRAVEL_MODEL_HOME_LOT_ID;
                   return (
                     <path
                       key={lot.id}
                       d={lot.path}
                       className="mv-lot-path"
-                      fill={selected || hovered ? style.hoverFill : style.fill}
+                      fill={isModelHome ? "#E8862E" : selected || hovered ? style.hoverFill : style.fill}
                       fillOpacity={visible ? (selected || hovered ? 1 : 0.82) : 0.08}
-                      stroke={selected ? "#3F101B" : "#F4EEDF"}
-                      strokeWidth={selected ? 5 : hovered ? 3 : 1.6}
+                      stroke={isModelHome ? "#B45309" : selected ? "#3F101B" : "#F4EEDF"}
+                      strokeWidth={isModelHome ? 4 : selected ? 5 : hovered ? 3 : 1.6}
                       strokeOpacity={visible ? 1 : 0.3}
                       vectorEffect="non-scaling-stroke"
                       pointerEvents={visible ? "auto" : "none"}
                       role="button"
                       tabIndex={visible ? 0 : -1}
-                      aria-label={`Lote ${lot.id}: ${formatArea(lot.areaM2)}, ${lot.street}`}
+                      aria-label={`Lote ${lot.id}${isModelHome ? ", casa muestra" : ""}: ${formatArea(lot.areaM2)}, ${lot.street}`}
                       onClick={() => handleLotClick(lot)}
                       onPointerEnter={() => setHoveredLotId(lot.id)}
                       onPointerLeave={() =>
@@ -481,7 +487,16 @@ export default function MiravelMasterplan({
                       >
                         {lot.number}
                       </text>
-                      {lot.id === "L-19" ? (
+                      {lot.id === MIRAVEL_MODEL_HOME_LOT_ID ? (
+                        <>
+                          <circle r={7} fill="#E8862E" opacity={0.35}>
+                            <animate attributeName="r" values="7;16;7" dur="2.2s" repeatCount="indefinite" />
+                            <animate attributeName="opacity" values="0.35;0;0.35" dur="2.2s" repeatCount="indefinite" />
+                          </circle>
+                          <circle r={4.5} fill="#E8862E" stroke="#F4EEDF" strokeWidth={1.6} />
+                        </>
+                      ) : null}
+                      {lot.id === MIRAVEL_MODEL_HOME_LOT_ID ? (
                         <g transform="translate(0 22)">
                           <rect
                             x={-48}
@@ -761,7 +776,7 @@ export default function MiravelMasterplan({
             </div>
             <p className="mv-title mt-1.5 text-[1.4rem] leading-none text-[#F4EEDF]">
               {activeLot.id}
-              {activeLot.id === "L-19" ? (
+              {activeLot.id === MIRAVEL_MODEL_HOME_LOT_ID ? (
                 <span className="ml-2 inline-block rounded-full border border-[#D9B777]/50 bg-[#D9B777]/18 px-2 py-0.5 align-middle font-sans text-[0.46rem] font-bold uppercase tracking-[0.1em] text-[#D9B777]">
                   Casa Muestra
                 </span>
@@ -802,6 +817,16 @@ export default function MiravelMasterplan({
                 </li>
               ),
             )}
+            <li className="flex items-center gap-2">
+              <span className="relative flex h-3.5 w-3.5 shrink-0 items-center justify-center">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8862E] opacity-45" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#E8862E] ring-1 ring-[#B45309]" />
+              </span>
+              Lote muestra
+              <span className="mv-num ml-auto font-bold text-[#6B1E2E]">
+                {MIRAVEL_MODEL_HOME_LOT_ID}
+              </span>
+            </li>
             <li className="flex items-center gap-2">
               <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#3F101B] text-[0.44rem] font-bold text-[#F4EEDF] ring-1 ring-[#D9B777]">
                 1
@@ -936,12 +961,36 @@ export default function MiravelMasterplan({
               </li>
             ),
           )}
+          <li className="flex items-center gap-1">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#E8862E] ring-1 ring-[#B45309]" />
+            Lote muestra {MIRAVEL_MODEL_HOME_LOT_ID}
+          </li>
         </ul>
         <p className="mt-1 flex items-center gap-1 text-[0.56rem] leading-snug text-[#2B1D1A]/75">
           <Trees className="h-3 w-3 shrink-0 text-[#6B1E2E]" aria-hidden="true" />
           Hacia el volcán / bosques de la falda · sin norte geográfico
         </p>
       </div>
+
+      {/* Model-home floating access */}
+      <button
+        type="button"
+        onClick={onOpenModelHomePanorama}
+        className="group absolute bottom-[168px] right-3 z-20 flex items-center gap-2.5 rounded-full border border-[#E8862E]/70 bg-[#2B0D15]/94 py-2 pl-2 pr-4 text-left text-[#F4EEDF] shadow-[0_18px_45px_-14px_rgba(180,83,9,0.65)] backdrop-blur-xl transition-colors hover:bg-[#E8862E] hover:text-[#2B0D15] md:bottom-7 md:left-1/2 md:right-auto md:-translate-x-1/2"
+      >
+        <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#E8862E] text-[#2B0D15] group-hover:bg-[#2B0D15] group-hover:text-[#E8862E]">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8862E] opacity-35" />
+          <span className="relative text-[0.72rem]">▶</span>
+        </span>
+        <span>
+          <span className="block text-[0.5rem] font-bold uppercase tracking-[0.16em] text-[#D9B777] group-hover:text-[#2B0D15]/70">
+            {MIRAVEL_MODEL_HOME_LOT_ID} · Lote muestra
+          </span>
+          <span className="mv-title block text-[0.92rem] leading-tight">
+            Casa muestra · Ver panorámica
+          </span>
+        </span>
+      </button>
 
       {/* Zoom controls */}
       <div

@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowUpRight, CalendarClock, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, CalendarClock, MessageCircle, QrCode, X } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useState } from "react";
 import {
   MIRAVEL_CATEGORY_LABELS,
@@ -31,6 +32,7 @@ export default function MiravelLotDrawer({
   onClose,
 }: MiravelLotDrawerProps) {
   const [selectedTerm, setSelectedTerm] = useState<FinancingTerm>(24);
+  const [qrLotId, setQrLotId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!lot) return;
@@ -109,6 +111,16 @@ export default function MiravelLotDrawer({
                 {lot.street}
               </p>
             </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setQrLotId(lot.id)}
+                aria-label={`Mostrar código QR del lote ${lot.id}`}
+                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#D9B777]/55 bg-[#D9B777]/14 px-3 text-[0.62rem] font-bold uppercase tracking-[0.14em] text-[#D9B777] transition-colors hover:bg-[#D9B777] hover:text-[#3F101B]"
+              >
+                <QrCode className="h-4 w-4" />
+                QR
+              </button>
             <button
               type="button"
               onClick={onClose}
@@ -117,6 +129,7 @@ export default function MiravelLotDrawer({
             >
               <X className="h-4.5 w-4.5" />
             </button>
+            </div>
           </div>
         </div>
 
@@ -291,6 +304,51 @@ export default function MiravelLotDrawer({
           </div>
         </div>
       </aside>
+
+      {qrLotId === lot.id ? (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#1B070D]/78 p-4 backdrop-blur-[5px]">
+          <button
+            type="button"
+            aria-label="Cerrar código QR"
+            onClick={() => setQrLotId(null)}
+            className="absolute inset-0"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Código QR del lote ${lot.id}`}
+            className="relative w-full max-w-[340px] rounded-[26px] border border-[#D9B777]/50 bg-[#2B0D15] p-6 text-center text-[#F4EEDF] shadow-[0_35px_90px_rgba(0,0,0,0.55)]"
+          >
+            <button
+              type="button"
+              onClick={() => setQrLotId(null)}
+              aria-label="Cerrar código QR"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EEDF]/22 transition-colors hover:border-[#D9B777] hover:text-[#D9B777]"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <p className="text-[0.58rem] font-bold uppercase tracking-[0.22em] text-[#D9B777]">
+              Escanea la ficha
+            </p>
+            <h3 className="mv-title mt-2 text-[2rem] leading-none">{lot.id}</h3>
+            <p className="mt-1.5 text-[0.78rem] text-[#F4EEDF]/62">{lot.street}</p>
+            <div className="mx-auto mt-5 w-fit rounded-[18px] bg-[#F4EEDF] p-3 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
+              <QRCodeSVG
+                value={`https://viw.ultea.space/miravel?lote=${lot.id}`}
+                size={190}
+                bgColor="#F4EEDF"
+                fgColor="#2B0D15"
+                level="M"
+                marginSize={1}
+                title={`Ficha del lote ${lot.id} de Miravel`}
+              />
+            </div>
+            <p className="mt-4 break-all text-[0.66rem] leading-relaxed text-[#F4EEDF]/55">
+              viw.ultea.space/miravel?lote={lot.id}
+            </p>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
