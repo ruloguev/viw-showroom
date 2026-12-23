@@ -44,6 +44,36 @@ export type MiravelHotspotCalibrationOverrides = Partial<
   Record<string, MiravelHotspotCalibration>
 >;
 
+/**
+ * Per-destination placement overrides, keyed by origin scene id then
+ * destination scene id. Use sparingly, only where the point map disagrees
+ * with what the panorama actually shows (Rulo's visual calibration):
+ * `bearingOffsetDeg` rotates just that ring (negative = left on screen)
+ * and `horizontalRadius` overrides the map-distance depth, without touching
+ * the scene-wide northOffset/pitch calibration or sibling destinations.
+ *
+ * Lago de la Compasión (05): Residencial and Casa Muestra sit almost in
+ * front, across the pergola on the left of the initial view, but the map
+ * bearings stacked them over the pier with one ring stranded to the right.
+ * Both are pulled left and nearer: Residencial on its near R circle, and
+ * Casa Muestra just outside the sample house entrance, a bit farther, so
+ * arriving there frames that view. R and C stay distinguishable.
+ */
+export interface MiravelHotspotDestinationOverride {
+  bearingOffsetDeg?: number;
+  horizontalRadius?: number;
+}
+
+export const MIRAVEL_HOTSPOT_DESTINATION_OVERRIDES: Record<
+  string,
+  Record<string, MiravelHotspotDestinationOverride>
+> = {
+  "lago-de-la-compasion": {
+    residencial: { bearingOffsetDeg: -16, horizontalRadius: 10.8 },
+    "casa-muestra": { bearingOffsetDeg: -6, horizontalRadius: 13.2 },
+  },
+};
+
 const DEG_TO_RAD = Math.PI / 180;
 
 function distanceBetween(a: MiravelScene, b: MiravelScene): number {
@@ -148,12 +178,17 @@ export function miravelHotspotPosition(
 ): [number, number, number] {
   const dx = destination.point[0] - origin.point[0];
   const dy = destination.point[1] - origin.point[1];
+  const override =
+    MIRAVEL_HOTSPOT_DESTINATION_OVERRIDES[origin.id]?.[destination.id];
   const relativeYaw =
     Math.atan2(dy, dx) -
     origin.angleDeg * DEG_TO_RAD +
-    calibration.northOffsetDeg * DEG_TO_RAD;
+    calibration.northOffsetDeg * DEG_TO_RAD +
+    (override?.bearingOffsetDeg ?? 0) * DEG_TO_RAD;
   const pitch = calibration.hotspotPitchDeg * DEG_TO_RAD;
-  const horizontalRadius = miravelHotspotHorizontalRadius(Math.hypot(dx, dy));
+  const horizontalRadius =
+    override?.horizontalRadius ??
+    miravelHotspotHorizontalRadius(Math.hypot(dx, dy));
   const groundY =
     Math.tan(pitch) * MIRAVEL_HOTSPOT_REFERENCE_HORIZONTAL_RADIUS;
 

@@ -164,6 +164,47 @@ check(
     stop01Near.position[1] < 0,
 );
 
+// Overrides por destino: Lago (05) → Residencial / Casa Muestra a la
+// izquierda y más cercanos (pérgola), sin mover los destinos del muelle.
+const lago = hotspotsByScene["lago-de-la-compasion"];
+const lagoByTarget = Object.fromEntries(
+  lago.map((hotspot) => [hotspot.targetSceneId, hotspot]),
+);
+const yawDegOf = ([x, , z]) => (Math.atan2(x, -z) * 180) / Math.PI;
+const residencial = lagoByTarget["residencial"];
+const casaMuestra = lagoByTarget["casa-muestra"];
+const mirador = lagoByTarget["mirador-del-muelle"];
+console.log(
+  `05 overrides: residencial yaw=${yawDegOf(residencial.position).toFixed(1)}° r=${horizontalRadiusOf(residencial.position).toFixed(2)}, ` +
+    `casa-muestra yaw=${yawDegOf(casaMuestra.position).toFixed(1)}° r=${horizontalRadiusOf(casaMuestra.position).toFixed(2)}, ` +
+    `mirador yaw=${yawDegOf(mirador.position).toFixed(1)}° r=${horizontalRadiusOf(mirador.position).toFixed(2)}`,
+);
+check(
+  "parada 05: Residencial a la izquierda del muelle y más cercano que su radio de mapa",
+  yawDegOf(residencial.position) < yawDegOf(mirador.position) - 10 &&
+    Math.abs(horizontalRadiusOf(residencial.position) - 10.8) < 1e-9,
+);
+check(
+  "parada 05: Casa Muestra a la izquierda, en la entrada, más lejos que Residencial",
+  yawDegOf(casaMuestra.position) < yawDegOf(mirador.position) &&
+    Math.abs(horizontalRadiusOf(casaMuestra.position) - 13.2) < 1e-9 &&
+    horizontalRadiusOf(casaMuestra.position) >
+      horizontalRadiusOf(residencial.position),
+);
+const lagoCenterDistance = Math.hypot(
+  casaMuestra.position[0] - residencial.position[0],
+  casaMuestra.position[2] - residencial.position[2],
+);
+check(
+  `parada 05: R y C separados, no encimados (centros ${lagoCenterDistance.toFixed(2)} > 1.60)`,
+  lagoCenterDistance > 1.6,
+);
+check(
+  "parada 05: destino del muelle sin override (yaw/r de mapa intactos)",
+  Math.abs(yawDegOf(mirador.position) - -10.4) < 0.2 &&
+    Math.abs(horizontalRadiusOf(mirador.position) - 11.84) < 0.05,
+);
+
 if (failures > 0) {
   console.error(`\n${failures} comprobación(es) fallaron.`);
   process.exit(1);
