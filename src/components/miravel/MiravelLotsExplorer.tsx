@@ -229,7 +229,7 @@ export default function MiravelLotsExplorer({
               Encuentra tu lote{" "}
               <span className="text-[#D9B777]">en Miravel.</span>
             </h2>
-            <p className="mv-body mt-3 max-w-[640px] text-[0.92rem] text-[#F4EEDF]/66">
+            <p className="mv-body mv-soft-shadow mt-3 max-w-[640px] text-[0.92rem] text-[#F4EEDF]/78">
               Filtra por estatus, zona o ribera del lago, busca por número de
               lote o calle y abre la ficha completa de cada lote.
             </p>
@@ -237,26 +237,26 @@ export default function MiravelLotsExplorer({
 
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-2xl border border-[#9DAF8B]/40 bg-[#9DAF8B]/10 px-4 py-3">
-              <p className="mv-num text-[1.5rem] leading-none text-[#9DAF8B]">
+              <p className="mv-num mv-soft-shadow text-[1.5rem] leading-none text-[#9DAF8B]">
                 {statusCounts.disponible}
               </p>
-              <p className="mt-1.5 text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/50">
+              <p className="mt-1.5 mv-soft-shadow text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/70">
                 disponibles
               </p>
             </div>
             <div className="rounded-2xl border border-[#B5893F]/32 bg-[#1B070D]/40 px-4 py-3">
-              <p className="mv-num text-[1.5rem] leading-none text-[#F4EEDF]">
+              <p className="mv-num mv-soft-shadow text-[1.5rem] leading-none text-[#F4EEDF]">
                 {formatCompactMxn(priceFrom)}
               </p>
-              <p className="mt-1.5 text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/50">
+              <p className="mt-1.5 mv-soft-shadow text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/70">
                 desde
               </p>
             </div>
             <div className="rounded-2xl border border-[#B5893F]/32 bg-[#1B070D]/40 px-4 py-3">
-              <p className="mv-num text-[1.5rem] leading-none text-[#F4EEDF]">
+              <p className="mv-num mv-soft-shadow text-[1.5rem] leading-none text-[#F4EEDF]">
                 {lots.length}
               </p>
-              <p className="mt-1.5 text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/50">
+              <p className="mt-1.5 mv-soft-shadow text-[0.56rem] font-bold uppercase tracking-[0.14em] text-[#F4EEDF]/70">
                 lotes totales
               </p>
             </div>
@@ -418,7 +418,7 @@ export default function MiravelLotsExplorer({
 
         {/* Results summary */}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[0.78rem] text-[#F4EEDF]/58">
+          <p className="mv-soft-shadow text-[0.78rem] text-[#F4EEDF]/72">
             <span className="mv-num font-bold text-[#F4EEDF]">
               {filteredLots.length}
             </span>{" "}

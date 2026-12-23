@@ -12,6 +12,7 @@ interface MiravelStationsProps {
 
 export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [loadedCover, setLoadedCover] = useState<string | null>(null);
   const active = MIRAVEL_STATIONS[activeIndex] ?? MIRAVEL_STATIONS[0];
   const sceneCover =
     MIRAVEL_SCENES.find((scene) => scene.id === active.sceneId)?.cover ??
@@ -108,26 +109,36 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
             key={active.id}
             className="mv-animate-fade grid grid-cols-1 overflow-hidden rounded-[26px] border border-[#B5893F]/35 bg-[#FBF7EC] shadow-[0_30px_70px_rgba(63,16,27,0.12)] md:grid-cols-[1.05fr_1fr]"
           >
-            <div className="relative min-h-[240px] md:min-h-[460px]">
+            <div className="mv-img-skeleton relative aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:min-h-[460px]">
               <Image
+                key={sceneCover}
                 src={sceneCover}
                 alt={`${active.name}, Miravel`}
                 fill
                 sizes="(max-width: 768px) 100vw, 45vw"
-                className="object-cover"
+                ref={(node) => {
+                  // Cached images can finish before onLoad is attached.
+                  if (node?.complete && node.naturalWidth > 0) {
+                    setLoadedCover(sceneCover);
+                  }
+                }}
+                onLoad={() => setLoadedCover(sceneCover)}
+                className={`object-cover transition-opacity duration-500 ${
+                  loadedCover === sceneCover ? "opacity-100" : "opacity-0"
+                }`}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#2B0D15]/72 via-transparent to-transparent" />
               <div className="absolute left-5 top-5 flex items-center gap-2 rounded-full border border-[#F4EEDF]/25 bg-[#2B0D15]/50 px-3 py-1.5 backdrop-blur-md">
                 <Compass className="h-3.5 w-3.5 text-[#D9B777]" />
-                <span className="mv-num text-[0.62rem] font-bold tracking-[0.18em] text-[#F4EEDF]">
+                <span className="mv-num mv-soft-shadow text-[0.62rem] font-bold tracking-[0.18em] text-[#F4EEDF]">
                   RINCÓN {String(active.number).padStart(2, "0")} / 10
                 </span>
               </div>
               <div className="absolute inset-x-5 bottom-5">
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]">
+                <p className="mv-soft-shadow text-[0.62rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]">
                   Virtud · {active.virtue}
                 </p>
-                <p className="mv-title mt-1.5 text-[clamp(1.5rem,2.8vw,2.15rem)] text-[#F4EEDF]">
+                <p className="mv-title mv-soft-shadow mt-1.5 text-[clamp(1.5rem,2.8vw,2.15rem)] text-[#F4EEDF]">
                   {active.name}
                 </p>
               </div>

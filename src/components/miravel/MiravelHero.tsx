@@ -3,14 +3,12 @@
 import { ArrowDown, ArrowRight, MapPin, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import MiravelAudioToggle from "@/components/miravel/MiravelAudioToggle";
-import MiravelLogo from "@/components/miravel/MiravelLogo";
+import MiravelLogo, {
+  MIRAVEL_PLACE_LINE,
+} from "@/components/miravel/MiravelLogo";
 import { useMiravelInventory } from "@/context/MiravelInventoryContext";
-import {
-  MIRAVEL_PROJECT,
-  MIRAVEL_STATS,
-  MIRAVEL_VIDEOS,
-} from "@/data/miravel";
-import { formatNumber } from "@/lib/miravel";
+import { MIRAVEL_STATS, MIRAVEL_VIDEOS } from "@/data/miravel";
+import { formatMxn, formatNumber } from "@/lib/miravel";
 
 interface MiravelHeroProps {
   onStartTour: () => void;
@@ -27,6 +25,13 @@ export default function MiravelHero({
 }: MiravelHeroProps) {
   const { lots } = useMiravelInventory();
   const availableCount = lots.filter((lot) => lot.status === "disponible").length;
+  const availablePrices = lots
+    .filter((lot) => lot.status === "disponible")
+    .map((lot) => lot.listPrice)
+    .filter((price): price is number => typeof price === "number");
+  const priceFrom = availablePrices.length
+    ? Math.min(...availablePrices)
+    : null;
   const sectionRef = useRef<HTMLElement>(null);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const [active, setActive] = useState(0);
@@ -130,7 +135,7 @@ export default function MiravelHero({
       {/* Main viewport-fitted content */}
       <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-between px-4 pb-10 pt-[84px] sm:px-6 sm:pt-[92px] lg:px-10 lg:pb-8 lg:pt-[86px] xl:pt-[94px]">
         <div className="max-w-[780px] pt-2 lg:pt-4 xl:pt-8">
-          <div className="mv-animate-rise flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <div className="mv-animate-rise flex flex-wrap items-center gap-x-4 gap-y-1.5 [text-shadow:0_1px_10px_rgba(20,5,10,0.65)]">
             <span className="hidden h-px w-8 bg-[#D9B777] sm:block" />
             <p className="mv-eyebrow text-[0.62rem] text-[#D9B777] sm:text-[0.66rem]">
               MASTERPLAN · RECORRIDO VIRTUAL
@@ -138,7 +143,7 @@ export default function MiravelHero({
             <span className="hidden h-1 w-1 rounded-full bg-[#D9B777]/60 sm:block" />
             <p className="flex items-center gap-1.5 text-[0.7rem] font-medium tracking-[0.06em] text-[#F4EEDF]/66">
               <MapPin className="h-3.5 w-3.5 text-[#D9B777]" strokeWidth={1.8} />
-              {MIRAVEL_PROJECT.location}
+              {MIRAVEL_PLACE_LINE}
             </p>
           </div>
 
@@ -148,36 +153,49 @@ export default function MiravelHero({
             <span className="text-[#D9B777]">tus propias historias.</span>
           </h1>
 
-          <p className="mv-animate-rise mv-delay-2 mt-3 max-w-[560px] text-[0.95rem] leading-[1.6] text-[#F4EEDF]/80 sm:text-[1.02rem] lg:mt-3.5 lg:text-[clamp(0.9rem,1.72vh,1.02rem)]">
-            Cuarenta y cinco lotes frente al volcán donde el bosque, el lago y
-            la arquitectura se ordenan alrededor de diez virtudes. Miravel es un
-            residencial campestre para bajar el ritmo y escribir capítulos que
-            duren toda la vida.
+          <p className="mv-animate-rise mv-delay-2 mt-3 max-w-[560px] text-[0.95rem] leading-[1.6] text-[#F4EEDF]/88 [text-shadow:0_1px_14px_rgba(20,5,10,0.6)] sm:text-[1.02rem] lg:mt-3.5 lg:text-[clamp(0.9rem,1.72vh,1.02rem)]">
+            Cuarenta y cinco lotes en los bosques de la falda del volcán,
+            donde el lago y la arquitectura se ordenan alrededor de diez
+            virtudes. Miravel es una experiencia residencial temática para
+            bajar el ritmo y escribir capítulos que duren toda la vida.
           </p>
 
-          <div className="mv-animate-rise mv-delay-3 mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3 lg:mt-5">
+          <div className="mv-animate-rise mv-delay-3 mt-5 flex flex-wrap items-center gap-2.5 sm:gap-3 lg:mt-4">
             <button
               type="button"
-              onClick={onStartTour}
+              onClick={onEnter}
               className="group inline-flex items-center gap-2.5 rounded-full bg-[#F4EEDF] px-5 py-3 text-[0.7rem] font-bold uppercase tracking-[0.15em] text-[#3F101B] transition-colors hover:bg-[#D9B777] sm:px-6 sm:py-3.5"
             >
-              <Play className="h-3.5 w-3.5 fill-current" />
-              Iniciar recorrido
+              Iniciar experiencia
               <span className="flex h-5.5 w-5.5 items-center justify-center rounded-full bg-[#3F101B] text-[#F4EEDF] transition-transform group-hover:translate-x-0.5">
                 <ArrowRight className="h-3 w-3" />
               </span>
             </button>
             <button
               type="button"
-              onClick={onEnter}
+              onClick={onStartTour}
               className="inline-flex items-center gap-2 rounded-full border border-[#F4EEDF]/32 bg-[#2B1D1A]/24 px-5 py-3 text-[0.7rem] font-bold uppercase tracking-[0.15em] text-[#F4EEDF]/88 backdrop-blur-sm transition-colors hover:border-[#D9B777]/70 hover:text-[#F4EEDF] sm:px-6 sm:py-3.5"
             >
-              Ver plano maestro
-              <ArrowRight className="h-3.5 w-3.5" />
+              <Play className="h-3.5 w-3.5 fill-current" />
+              Recorrido virtual
             </button>
           </div>
 
-          <dl className="mv-animate-rise mv-delay-4 mt-6 grid max-w-[680px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[#F4EEDF]/18 pt-4 sm:grid-cols-4 sm:gap-x-8 lg:mt-7 lg:pt-4">
+          {priceFrom !== null ? (
+            <p className="mv-animate-rise mv-delay-3 mt-3.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 [text-shadow:0_1px_12px_rgba(20,5,10,0.65)]">
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#F4EEDF]/66">
+                Lotes desde
+              </span>
+              <span className="mv-num text-[1.35rem] font-bold leading-none text-[#D9B777] sm:text-[1.5rem]">
+                {formatMxn(priceFrom)}
+              </span>
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#F4EEDF]/66">
+                MXN
+              </span>
+            </p>
+          ) : null}
+
+          <dl className="mv-animate-rise mv-delay-4 mt-5 grid max-w-[680px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[#F4EEDF]/18 pt-4 [text-shadow:0_1px_12px_rgba(20,5,10,0.65)] sm:grid-cols-4 sm:gap-x-8 lg:mt-5 lg:pt-4">
             <HeroStat value={String(lots.length)} label="lotes" />
             <HeroStat
               value={formatNumber(MIRAVEL_STATS.totalAreaM2, {
@@ -242,11 +260,6 @@ export default function MiravelHero({
         </div>
       </div>
 
-      {/* Subtle Ultea signature seal in bottom-right corner */}
-      <p className="pointer-events-none absolute bottom-2.5 right-4 z-20 text-right text-[0.58rem] font-medium tracking-[0.1em] text-[#F4EEDF]/42 sm:right-6 lg:bottom-2.5 lg:right-10">
-        Concepto imaginado y tecnología diseñada por{" "}
-        <span className="font-semibold text-[#D9B777]/68">Ultea</span>
-      </p>
     </section>
   );
 }
@@ -274,9 +287,9 @@ function HeroStat({
           {value}
         </span>
         {suffix ? (
-          <span className="ml-1 text-xs text-[#F4EEDF]/55">{suffix}</span>
+          <span className="ml-1 text-xs text-[#F4EEDF]/72">{suffix}</span>
         ) : null}
-        <span className="mt-1 block whitespace-nowrap text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/48">
+        <span className="mt-1 block whitespace-nowrap text-[0.58rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/66">
           {label}
         </span>
       </dd>

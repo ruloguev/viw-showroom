@@ -6,7 +6,8 @@ export type MiravelView =
   | "recorrido"
   | "estaciones"
   | "amenidades"
-  | "ubicacion";
+  | "ubicacion"
+  | "casa-muestra-panoramica";
 
 export type MiravelCategory = "estandar" | "plus" | "premium";
 
@@ -72,6 +73,14 @@ export interface MiravelScene {
   point: readonly [number, number];
   /** Initial view direction from the route PDF, in degrees (0° = right, 90° = down). */
   angleDeg: number;
+  /**
+   * Per-scene correction (degrees) added to every hotspot bearing so the
+   * markers line up with the real orientation of the D5 panorama export.
+   * Calibrate with the dev-only panel in MiravelTour and paste values here.
+   */
+  northOffsetDeg: number;
+  /** Hotspot elevation in degrees (negative = below eye level). */
+  hotspotPitchDeg: number;
 }
 
 export interface MiravelStation {

@@ -14,6 +14,7 @@ import MiravelLocation from "@/components/miravel/MiravelLocation";
 import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
 import MiravelLotsExplorer from "@/components/miravel/MiravelLotsExplorer";
 import MiravelMasterplan from "@/components/miravel/MiravelMasterplan";
+import MiravelModelHomePanorama from "@/components/miravel/MiravelModelHomePanorama";
 import MiravelSideRail from "@/components/miravel/MiravelSideRail";
 import MiravelStations from "@/components/miravel/MiravelStations";
 import MiravelTopBar from "@/components/miravel/MiravelTopBar";
@@ -41,6 +42,7 @@ const VIEW_PARAMS: Record<MiravelView, string> = {
   estaciones: "estaciones",
   amenidades: "amenidades",
   ubicacion: "ubicacion",
+  "casa-muestra-panoramica": "casa-muestra-panoramica",
 };
 
 const VIEW_FROM_PARAM: Record<string, MiravelView> = {
@@ -59,6 +61,8 @@ const VIEW_FROM_PARAM: Record<string, MiravelView> = {
   amenities: "amenidades",
   ubicacion: "ubicacion",
   location: "ubicacion",
+  "casa-muestra-panoramica": "casa-muestra-panoramica",
+  "casa-muestra": "casa-muestra-panoramica",
 };
 
 function normalizeScene(value: string): string | null {
@@ -128,9 +132,58 @@ const PanoramaViewer = dynamic(
   },
 );
 
+function MiravelUlteaBadge() {
+  return (
+    <div
+      className="pointer-events-none fixed bottom-2 right-4 z-30 hidden select-none items-center gap-2.5 rounded-full border border-[#D9B777]/24 bg-[#2B0D15]/58 px-3.5 py-1.5 text-[#F4EEDF] shadow-[0_10px_30px_rgba(20,5,10,0.28)] backdrop-blur-md md:flex md:right-5"
+      aria-label="viw, una tecnología diseñada por ULTEA. Concepto imaginado por ULTEA"
+    >
+      {/* viw lockup: same mark + Poppins wordmark as MadreceibaSeal */}
+      <span className="flex items-center gap-1.5">
+        <svg
+          viewBox="0 0 26 26"
+          className="h-3.5 w-3.5 shrink-0"
+          aria-hidden="true"
+        >
+          <path
+            d="M4 8.5 8.4 20 12 10.7 15.6 20 20 8.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="22.4" cy="7.3" r="1.7" fill="#D9B777" />
+        </svg>
+        <span
+          className="text-[17px] font-semibold leading-none tracking-[-0.06em] text-[#F4EEDF]/95"
+          style={{ fontFamily: "var(--font-poppins), ui-sans-serif, sans-serif" }}
+        >
+          viw
+        </span>
+      </span>
+
+      <span aria-hidden="true" className="h-5 w-px bg-[#F4EEDF]/24" />
+
+      <span className="text-[5.5px] font-medium uppercase leading-[1.7] tracking-[0.16em] text-[#F4EEDF]/58">
+        Una tecnología diseñada por
+        <br />
+        Concepto imaginado por
+      </span>
+
+      {/* ULTEA wordmark supplied by Rulo (public/brand/ultea-wordmark.svg) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/brand/ultea-wordmark.svg"
+        alt="ULTEA"
+        className="h-[13px] w-auto shrink-0"
+      />
+    </div>
+  );
+}
+
 export default function MiravelPage() {
   const { lots } = useMiravelInventory();
-  const { startFromGesture } = useMiravelAudio();
 
   const [showLobby, setShowLobby] = useState(true);
   const [view, setView] = useState<MiravelView>("masterplan");
@@ -240,8 +293,8 @@ export default function MiravelPage() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCloseDisclaimer = useCallback(() => {
-    // User gesture directly unlocks background audio in Chrome / Safari.
-    startFromGesture();
+    // Music unlocks on first genuine interaction (see MiravelAudioContext);
+    // closing this modal must not start it.
     setDisclaimerOpen(false);
     setRequirePreload(false);
     didPreloadRef.current = true;
@@ -250,7 +303,7 @@ export default function MiravelPage() {
     } catch {
       // localStorage can be unavailable.
     }
-  }, [startFromGesture]);
+  }, []);
 
   const handleOpenDisclaimer = useCallback(() => {
     setRequirePreload(!didPreloadRef.current && showLobby);
@@ -311,6 +364,14 @@ export default function MiravelPage() {
     setSelectedLotId(null);
     setAdminOpen(false);
     syncUrl("lotes", null);
+  }, [syncUrl]);
+
+  const handleOpenModelHomePanorama = useCallback(() => {
+    setShowLobby(false);
+    setView("casa-muestra-panoramica");
+    setSelectedLotId(null);
+    setAdminOpen(false);
+    syncUrl("casa-muestra-panoramica", null);
   }, [syncUrl]);
 
   const handleOpenScene = useCallback(
@@ -493,6 +554,18 @@ export default function MiravelPage() {
           onExploreLots={handleExploreLots}
           onOpenDisclaimer={handleOpenDisclaimer}
         />
+        <MiravelUlteaBadge />
+        {sharedOverlays}
+      </div>
+    );
+  }
+
+  if (view === "casa-muestra-panoramica") {
+    return (
+      <div className="relative h-dvh w-full overflow-hidden bg-[#2B0D15] text-[#F4EEDF]">
+        <MiravelModelHomePanorama
+          onBackToMasterplan={() => handleNavigateView("masterplan")}
+        />
         {sharedOverlays}
       </div>
     );
@@ -533,6 +606,7 @@ export default function MiravelPage() {
               onSelectLot={handleOpenLot}
               onExploreLots={handleExploreLots}
               onOpenAdmin={() => setAdminOpen(true)}
+              onOpenModelHomePanorama={handleOpenModelHomePanorama}
             />
           ) : null}
 
@@ -573,6 +647,8 @@ export default function MiravelPage() {
           ) : null}
         </div>
       </main>
+
+      {view !== "ubicacion" ? <MiravelUlteaBadge /> : null}
 
       <MiravelLotDrawer
         lot={selectedLot}

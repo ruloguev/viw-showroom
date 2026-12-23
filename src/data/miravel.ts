@@ -19,8 +19,8 @@ export const MIRAVEL_PROJECT = {
   wordmark: "Miravel",
   tagline:
     "Un lugar para crear tus propias historias entre bosque, lago y arquitectura con alma.",
-  location: "Residencial campestre · Frente al volcán",
-  shortLocation: "Frente al volcán",
+  location: "Experiencia residencial temática · En los bosques de la falda del volcán",
+  shortLocation: "En los bosques de la falda del volcán",
   coordinates: {
     lat: 19.0224,
     lng: -98.6278,
@@ -67,6 +67,12 @@ export const MIRAVEL_STATUS_COUNTS: Record<MiravelStatus, number> = {
  * Diez de ellas son rincones narrativos; las otras cinco son paradas
  * complementarias (portal, residencial, casa muestra, piscina y terraza).
  */
+/**
+ * Lot that hosts the model home. Explicit in the scene data: the
+ * Casa Muestra stop subtitle reads "Lote 19 · Arquitectura posible".
+ */
+export const MIRAVEL_MODEL_HOME_LOT_ID = "L-19";
+
 export const MIRAVEL_SCENES: MiravelScene[] = [
   {
     id: "arcos-del-asombro",
@@ -80,6 +86,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: 0,
     point: [34.4, 604.4],
     angleDeg: 0.3,
+    northOffsetDeg: 1.5,
+    hotspotPitchDeg: -2.5,
   },
   {
     id: "pilar-de-la-templanza",
@@ -93,6 +101,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: 1,
     point: [253.6, 608.7],
     angleDeg: 23.5,
+    northOffsetDeg: 20.6,
+    hotspotPitchDeg: -3,
   },
   {
     id: "portal-del-muelle",
@@ -106,6 +116,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [796.3, 660.4],
     angleDeg: 0.3,
+    northOffsetDeg: 1.6,
+    hotspotPitchDeg: -3.9,
   },
   {
     id: "mirador-del-muelle",
@@ -119,6 +131,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1020.9, 660.4],
     angleDeg: 0.3,
+    northOffsetDeg: 3.5,
+    hotspotPitchDeg: -4.1,
   },
   {
     id: "lago-de-la-compasion",
@@ -132,6 +146,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: 2,
     point: [915.2, 725.8],
     angleDeg: -25.1,
+    northOffsetDeg: -3.8,
+    hotspotPitchDeg: -3.7,
   },
   {
     id: "residencial",
@@ -145,6 +161,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1227.5, 531.7],
     angleDeg: -53.1,
+    northOffsetDeg: 28,
+    hotspotPitchDeg: -4.5,
   },
   {
     id: "casa-muestra",
@@ -158,6 +176,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1211.0, 400.8],
     angleDeg: 0.3,
+    northOffsetDeg: -3,
+    hotspotPitchDeg: -7.5,
   },
   {
     id: "casa-de-las-virtudes",
@@ -171,6 +191,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: 3,
     point: [1381.2, 567.7],
     angleDeg: 26.7,
+    northOffsetDeg: 14.1,
+    hotspotPitchDeg: -3.9,
   },
   {
     id: "arbol-de-la-cordura",
@@ -184,6 +206,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1511.1, 507.9],
     angleDeg: 90.3,
+    northOffsetDeg: 3.5,
+    hotspotPitchDeg: -5,
   },
   {
     id: "escalera-de-la-sabiduria",
@@ -197,6 +221,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1484.9, 611.5],
     angleDeg: 90.3,
+    northOffsetDeg: -3,
+    hotspotPitchDeg: -6,
   },
   {
     id: "auditorio-de-los-suspiros",
@@ -210,6 +236,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1511.1, 663.2],
     angleDeg: 0.3,
+    northOffsetDeg: 5.5,
+    hotspotPitchDeg: -6,
   },
   {
     id: "piscina",
@@ -223,6 +251,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1453.7, 802.2],
     angleDeg: -26.7,
+    northOffsetDeg: -15.3,
+    hotspotPitchDeg: -5.4,
   },
   {
     id: "terraza",
@@ -236,6 +266,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1499.4, 707.6],
     angleDeg: -152.6,
+    northOffsetDeg: 5.4,
+    hotspotPitchDeg: -15.2,
   },
   {
     id: "bosque-de-miravel",
@@ -249,6 +281,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1650.0, 671.1],
     angleDeg: 90.3,
+    northOffsetDeg: 14,
+    hotspotPitchDeg: -5,
   },
   {
     id: "pozo-de-las-tormentas",
@@ -262,6 +296,8 @@ export const MIRAVEL_SCENES: MiravelScene[] = [
     videoIndex: null,
     point: [1537.3, 404.0],
     angleDeg: -89.7,
+    northOffsetDeg: 0,
+    hotspotPitchDeg: -6.5,
   },
 ];
 

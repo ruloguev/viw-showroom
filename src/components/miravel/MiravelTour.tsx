@@ -17,7 +17,15 @@ import {
   MIRAVEL_VIDEOS,
 } from "@/data/miravel";
 import { MIRAVEL_PLAN } from "@/data/miravel-lotes";
+import {
+  buildMiravelHotspots,
+  calibrationForScene,
+  type MiravelHotspotCalibration,
+  type MiravelHotspotCalibrationOverrides,
+} from "@/lib/miravel-hotspots";
 import type { Scene360 } from "@/types/viw.types";
+
+const IS_DEV = process.env.NODE_ENV === "development";
 
 interface MiravelTourProps {
   activeSceneId: string;
@@ -28,22 +36,33 @@ interface MiravelTourProps {
  * The 15 equirectangular panoramas mapped to the shared 360° sphere viewer.
  * `angleDeg` comes from the route points PDF (0° = right, 90° = down) and is
  * applied as the initial yaw so each stop opens looking along its route axis.
+ * Spatial hotspots are derived from the point-map coordinates; see
+ * src/lib/miravel-hotspots.ts for the connection criterion and geometry.
+ * `calibrationOverrides` only exists in development (calibration panel).
  */
-const MIRAVEL_SCENES_360: Scene360[] = MIRAVEL_SCENES.map((scene) => {
-  const station = MIRAVEL_STATIONS.find((item) => item.sceneId === scene.id);
-  return {
-    id: scene.id,
-    name: scene.name,
-    shortName: scene.shortName,
-    caption: station
-      ? `${scene.subtitle} · Rincón ${station.number} · ${station.virtue}`
-      : `${scene.subtitle} · Parada complementaria`,
-    image: scene.panorama,
-    cover: scene.cover,
-    initialYaw: (scene.angleDeg * Math.PI) / 180,
-    hotspots: [],
-  };
-});
+function buildMiravelScenes360(
+  calibrationOverrides?: MiravelHotspotCalibrationOverrides,
+): Scene360[] {
+  const hotspotsByScene = buildMiravelHotspots(
+    MIRAVEL_SCENES,
+    calibrationOverrides,
+  );
+  return MIRAVEL_SCENES.map((scene) => {
+    const station = MIRAVEL_STATIONS.find((item) => item.sceneId === scene.id);
+    return {
+      id: scene.id,
+      name: scene.name,
+      shortName: scene.shortName,
+      caption: station
+        ? `${scene.subtitle} · Rincón ${station.number} · ${station.virtue}`
+        : `${scene.subtitle} · Parada complementaria`,
+      image: scene.panorama,
+      cover: scene.cover,
+      initialYaw: (scene.angleDeg * Math.PI) / 180,
+      hotspots: hotspotsByScene[scene.id] ?? [],
+    };
+  });
+}
 
 export default function MiravelTour({
   activeSceneId,
@@ -59,6 +78,63 @@ export default function MiravelTour({
   const [mapOpen, setMapOpen] = useState(true);
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
   const [hoveredSceneId, setHoveredSceneId] = useState<string | null>(null);
+  const [calibrationOverrides, setCalibrationOverrides] =
+    useState<MiravelHotspotCalibrationOverrides>({});
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+
+  const scenes360 = useMemo(
+    () => buildMiravelScenes360(IS_DEV ? calibrationOverrides : undefined),
+    [calibrationOverrides],
+  );
+  const activeCalibration = calibrationForScene(
+    activeScene,
+    IS_DEV ? calibrationOverrides : undefined,
+  );
+
+  function updateCalibration(patch: Partial<MiravelHotspotCalibration>) {
+    setCopyStatus(null);
+    setCalibrationOverrides((current) => ({
+      ...current,
+      [activeScene.id]: { ...activeCalibration, ...patch },
+    }));
+  }
+
+  function resetCalibration() {
+    setCopyStatus(null);
+    setCalibrationOverrides((current) => {
+      const next = { ...current };
+      delete next[activeScene.id];
+      return next;
+    });
+  }
+
+  async function copyCalibration() {
+    const snippet = [
+      `// ${activeScene.id} (${activeScene.shortName})`,
+      `northOffsetDeg: ${round1(activeCalibration.northOffsetDeg)},`,
+      `hotspotPitchDeg: ${round1(activeCalibration.hotspotPitchDeg)},`,
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(snippet);
+      setCopyStatus("Copiado ✓ Pégalo en src/data/miravel.ts");
+    } catch {
+      // Clipboard API can be unavailable (permissions / insecure context):
+      // fall back to a temporary textarea + execCommand.
+      const textarea = document.createElement("textarea");
+      textarea.value = snippet;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      textarea.remove();
+      setCopyStatus(
+        copied
+          ? "Copiado ✓ Pégalo en src/data/miravel.ts"
+          : `Copia manual: ${snippet.replace(/\n/g, " ")}`,
+      );
+    }
+  }
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
 
   const linkedFilmIndex = useMemo(
@@ -123,7 +199,7 @@ export default function MiravelTour({
         className="relative h-full w-full overflow-hidden bg-[#171815] text-[#F4EEDF]"
       >
         <Panorama360VR
-          scenes={MIRAVEL_SCENES_360}
+          scenes={scenes360}
           activeSceneId={activeSceneId}
           onSceneChange={onSceneChange}
           projectName="Miravel"
@@ -131,6 +207,7 @@ export default function MiravelTour({
           eyebrow="Recorrido virtual · 15 paradas"
           heading="360°"
           scrollableRail
+          loadingTheme="wine"
           extraActions={
             <button
               type="button"
@@ -145,6 +222,105 @@ export default function MiravelTour({
             </button>
           }
         />
+
+        {IS_DEV ? (
+          <div
+            data-ui="true"
+            className="absolute bottom-[196px] left-3 z-40 w-[min(248px,calc(100vw-24px))] rounded-[16px] border border-[#D9B777]/55 bg-[#2B0D15]/94 p-3 text-[#F4EEDF] shadow-2xl backdrop-blur-xl md:bottom-[150px] md:left-[92px]"
+          >
+            <p className="text-[0.55rem] font-bold uppercase tracking-[0.18em] text-[#D9B777]">
+              Calibración hotspots · dev
+            </p>
+            <p className="mt-1 truncate text-[0.68rem] font-medium">
+              {String(activeScene.order).padStart(2, "0")} ·{" "}
+              {activeScene.shortName}
+            </p>
+
+            <label className="mt-3 block text-[0.6rem] uppercase tracking-[0.12em] text-[#F4EEDF]/70">
+              northOffset · {round1(activeCalibration.northOffsetDeg)}°
+              <input
+                type="range"
+                min={-180}
+                max={180}
+                step={0.5}
+                value={activeCalibration.northOffsetDeg}
+                onChange={(event) =>
+                  updateCalibration({
+                    northOffsetDeg: Number(event.target.value),
+                  })
+                }
+                className="mt-1 w-full accent-[#D9B777]"
+              />
+            </label>
+            <input
+              type="number"
+              min={-180}
+              max={180}
+              step={0.1}
+              value={round1(activeCalibration.northOffsetDeg)}
+              onChange={(event) =>
+                updateCalibration({
+                  northOffsetDeg: Number(event.target.value),
+                })
+              }
+              aria-label="northOffset en grados"
+              className="mt-1 w-full rounded-md border border-[#F4EEDF]/20 bg-[#1B070D]/70 px-2 py-1 text-[0.72rem] text-[#F4EEDF]"
+            />
+
+            <label className="mt-3 block text-[0.6rem] uppercase tracking-[0.12em] text-[#F4EEDF]/70">
+              pitch · {round1(activeCalibration.hotspotPitchDeg)}°
+              <input
+                type="range"
+                min={-35}
+                max={20}
+                step={0.5}
+                value={activeCalibration.hotspotPitchDeg}
+                onChange={(event) =>
+                  updateCalibration({
+                    hotspotPitchDeg: Number(event.target.value),
+                  })
+                }
+                className="mt-1 w-full accent-[#D9B777]"
+              />
+            </label>
+            <input
+              type="number"
+              min={-35}
+              max={20}
+              step={0.1}
+              value={round1(activeCalibration.hotspotPitchDeg)}
+              onChange={(event) =>
+                updateCalibration({
+                  hotspotPitchDeg: Number(event.target.value),
+                })
+              }
+              aria-label="pitch en grados"
+              className="mt-1 w-full rounded-md border border-[#F4EEDF]/20 bg-[#1B070D]/70 px-2 py-1 text-[0.72rem] text-[#F4EEDF]"
+            />
+
+            <div className="mt-3 flex gap-1.5">
+              <button
+                type="button"
+                onClick={copyCalibration}
+                className="flex-1 rounded-full bg-[#D9B777] px-2 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#3F101B] transition-colors hover:bg-[#D9B777]/85"
+              >
+                Copiar valores
+              </button>
+              <button
+                type="button"
+                onClick={resetCalibration}
+                className="rounded-full border border-[#F4EEDF]/25 px-2.5 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#F4EEDF]/80 transition-colors hover:border-[#D9B777] hover:text-[#D9B777]"
+              >
+                Reset
+              </button>
+            </div>
+            {copyStatus ? (
+              <p className="mt-2 text-[0.62rem] leading-snug text-[#D9B777]">
+                {copyStatus}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Interactive 360° minimap (exact percentage coordinates over masterplan) */}
         <div
@@ -549,4 +725,9 @@ export default function MiravelTour({
       </div>
     </section>
   );
+}
+
+
+function round1(value: number): number {
+  return Math.round(value * 10) / 10;
 }

@@ -92,7 +92,7 @@ const tools = [
       {
         name: "verUbicacion",
         description:
-          "Muestra la ubicación ficticia de Miravel como residencial campestre frente al volcán Popocatépetl, con distancias y mapa ilustrativo.",
+          "Muestra la ubicación ficticia de Miravel como experiencia residencial temática en los bosques de la falda del volcán, con distancias y mapa ilustrativo.",
         parameters: { type: Type.OBJECT, properties: {} },
       },
       {
@@ -117,7 +117,7 @@ const tools = [
   },
 ];
 
-const SYSTEM_INSTRUCTION = `Eres el asesor comercial de Miravel, un residencial campestre conceptual frente al volcán de 45 lotes entre bosque, lago y diez virtudes — un lugar para crear tus propias historias. Atiendes por voz a un prospecto dentro del showroom interactivo de Miravel. Responde en español mexicano, máximo dos oraciones, directo al dato comercial, sin tecnicismos.
+const SYSTEM_INSTRUCTION = `Eres el asesor comercial de Miravel, una experiencia residencial temática conceptual en los bosques de la falda del volcán de 45 lotes entre bosque, lago y diez virtudes — un lugar para crear tus propias historias. Atiendes por voz a un prospecto dentro del showroom interactivo de Miravel. Responde en español mexicano, máximo dos oraciones, directo al dato comercial, sin tecnicismos.
 
 Datos del proyecto:
 - 45 lotes residenciales; superficies aproximadas de 460 a 1,200 m².
@@ -125,7 +125,7 @@ Datos del proyecto:
 - Zonas: Interior, Ribera del lago (frente al lago) y lotes junto a amenidades.
 - Diez rincones narrativos: Los Arcos del Asombro, El Pilar de la Templanza, El Lago de la Compasión, El Muelle de los Susurros, El Bosque de Miravel, El Árbol de la Cordura, La Casa de las Virtudes, El Auditorio de los Suspiros, La Escalera de la Sabiduría y El Pozo de las Tormentas.
 - El recorrido virtual tiene 15 paradas panorámicas y 4 cortos (acceso, torre, lago y lluvia).
-- Ubicación ficticia de demostración: Residencial campestre frente al volcán Popocatépetl; a 45 min de Puebla y 90 min de la Ciudad de México.
+- Ubicación ficticia de demostración: Experiencia residencial temática en los bosques de la falda del volcán; a 45 min de Puebla y 90 min de la Ciudad de México.
 - WhatsApp: +52 55 6866 1831.
 - Todos los precios, disponibilidad y ubicación son de demostración, no constituyen oferta vinculante.
 

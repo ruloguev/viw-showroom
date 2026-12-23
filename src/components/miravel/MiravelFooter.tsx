@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { MIRAVEL_PLACE_LINE, MIRAVEL_TAGLINE } from "@/components/miravel/MiravelLogo";
 import { useMiravelInventory } from "@/context/MiravelInventoryContext";
 import { MIRAVEL_PROJECT, MIRAVEL_STATS } from "@/data/miravel";
 import { formatNumber, whatsappLink } from "@/lib/miravel";
@@ -70,8 +71,8 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
         <div className="grid grid-cols-1 gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="mv-wordmark text-[1.6rem] text-[#F4EEDF]">Miravel</p>
-            <p className="mt-2 text-[0.54rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]/80">
-              Residencial campestre · Frente al volcán
+            <p className="mt-2 max-w-[300px] text-[0.54rem] font-bold uppercase leading-[1.7] tracking-[0.18em] text-[#D9B777]/80">
+              {MIRAVEL_TAGLINE}
             </p>
             <p className="mt-4 max-w-[280px] text-[0.82rem] leading-relaxed text-[#F4EEDF]/52">
               {MIRAVEL_PROJECT.tagline}
@@ -150,7 +151,7 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
                 </a>
               </li>
               <li className="pt-1 text-[#F4EEDF]/42">
-                {MIRAVEL_PROJECT.location}
+                {MIRAVEL_PLACE_LINE}
               </li>
             </ul>
           </div>
@@ -170,8 +171,10 @@ export default function MiravelFooter({ onNavigate }: MiravelFooterProps) {
               © 2026 Miravel
             </p>
             <p className="mt-1 text-[0.62rem] tracking-[0.06em] text-[#F4EEDF]/42">
-              Concepto imaginado y tecnología diseñada por{" "}
-              <span className="font-semibold text-[#D9B777]/70">Ultea</span>
+              Concepto imaginado · Tecnología diseñada por{" "}
+              <span className="font-bold tracking-[0.14em] text-[#D9B777]/80">
+                ULTEA
+              </span>
             </p>
           </div>
         </div>

@@ -77,6 +77,13 @@ export interface Hotspot {
   targetSceneId: string;
   /** Three.js world coordinates inside the 360° sphere. */
   position: [number, number, number];
+  /** Marker styling. Defaults to the shared viw marker. */
+  variant?: "default" | "miravel";
+  /**
+   * "always" keeps the label pill visible; "hover" shows it only while the
+   * marker is hovered or keyboard-focused. Defaults to "always".
+   */
+  labelVisibility?: "always" | "hover";
 }
 
 export interface Scene360 {
