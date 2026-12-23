@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Clock3,
@@ -25,11 +25,23 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const rafRef = useRef<number | null>(null);
   const [sweep, setSweep] = useState(0);
+  const [morph, setMorph] = useState(false);
 
-  // Simple page-change sweep: normal scroll drives --mv-loc-p (0→1) and
-  // the whole closing section slides in from the right, painting the
-  // screen wine little by little over the pinned location stage.
-  // Scrolling back up reverses it. Tall viewports show both at once.
+  // Morph only where the scroll track exists (desktop, not tall/F11).
+  useEffect(() => {
+    const mq = window.matchMedia(
+      "(min-width: 1024px) and (max-height: 1039px) and (prefers-reduced-motion: no-preference)",
+    );
+    const update = () => setMorph(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  // Morph-style transition: normal scroll drives --mv-loc-p (0→1).
+  // The wine canvas fills in BEHIND the stage, stage elements hold,
+  // then slide out staggered while closing elements slide in fine.
+  // Scrolling back up reverses the whole sequence.
   const handleScroll = () => {
     if (rafRef.current !== null) return;
     rafRef.current = requestAnimationFrame(() => {
@@ -62,14 +74,19 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
       />
 
       <div className="mv-view-inner mv-location-inner relative z-10">
+        {/* Wine canvas · fills behind the stage (desktop morph only) */}
+        <div aria-hidden="true" className="mv-location-wine hidden lg:block">
+          <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
+          <div className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-[#B5893F]/14 blur-[110px]" />
+        </div>
         {/* Stage 1 · fits one desktop screen, centered, nothing cut.
             Pinned behind the closing sweep; inert once fully covered. */}
         <div
           className="mv-location-stage relative lg:flex lg:flex-col"
-          inert={sweep >= 0.98}
+          inert={morph && sweep >= 0.78}
         >
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-          <div className="min-w-0 max-w-[760px] lg:shrink-0">
+          <div className="mv-loc-out min-w-0 max-w-[760px] lg:shrink-0" style={{ "--out-start": 0.3, "--out-rate": 3.4, "--out-x": "-96px" } as CSSProperties}>
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-[#B5893F]" />
               <p className="mv-eyebrow min-w-0 break-words text-[#6B1E2E]">
@@ -90,7 +107,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 lg:shrink-0 lg:flex-col lg:items-end">
+          <div className="mv-loc-out mv-loc-shared-cta flex flex-wrap gap-2.5 lg:shrink-0 lg:flex-col lg:items-end" style={{ "--out-start": 0.38, "--out-rate": 3, "--out-x": "36px", "--out-y": "150px" } as CSSProperties}>
             <a
               href={whatsappLink(
                 "Hola, quiero agendar una visita guiada a Miravel. ¿Me pueden compartir disponibilidad?",
@@ -116,7 +133,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
 
         <div className="mt-10 grid grid-cols-1 gap-5 lg:mt-5 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           {/* Stylized map */}
-          <div className="mv-location-map relative overflow-hidden rounded-[26px] border border-[#B5893F]/40 bg-[#2B0D15] shadow-[0_34px_80px_rgba(63,16,27,0.22)] lg:flex lg:min-h-0 lg:flex-col">
+          <div className="mv-loc-out mv-location-map relative overflow-hidden rounded-[26px] border border-[#B5893F]/40 bg-[#2B0D15] shadow-[0_34px_80px_rgba(63,16,27,0.22)] lg:flex lg:min-h-0 lg:flex-col" style={{ "--out-start": 0.34, "--out-rate": 2.9, "--out-x": "-150px", "--out-y": "24px" } as CSSProperties}>
             <div className="relative aspect-[16/11] w-full sm:aspect-[16/9] lg:aspect-auto lg:min-h-0 lg:flex-1">
               <svg
                 viewBox="0 0 900 560"
@@ -363,7 +380,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
           </div>
 
           {/* Facts */}
-          <div className="mv-location-facts flex flex-col gap-4 lg:min-h-0">
+          <div className="mv-loc-out mv-location-facts flex flex-col gap-4 lg:min-h-0" style={{ "--out-start": 0.4, "--out-rate": 2.9, "--out-x": "130px", "--out-y": "18px" } as CSSProperties}>
             <div className="rounded-[24px] border border-[#B5893F]/35 bg-[#FBF7EC] p-5 sm:p-6 lg:flex-1 lg:p-5">
               <div className="flex items-center justify-between gap-3">
                 <p className="mv-eyebrow text-[#6B1E2E]">El lugar</p>
@@ -467,13 +484,12 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             stage (reverses on the way back). On tall viewports CSS
             stacks it below the stage so everything fits one screen
             with no scroll. */}
-<div className="mv-location-closing hidden lg:flex lg:items-center">
+<div className="mv-location-closing hidden lg:flex lg:items-center" inert={morph && sweep < 0.62}>
           <div className="mv-location-closing-panel relative w-full overflow-hidden rounded-[28px] bg-[#3F101B] text-[#F4EEDF] shadow-[0_34px_80px_rgba(63,16,27,0.28)]">
-            <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
-            <div className="pointer-events-none absolute -right-24 -top-24 h-[320px] w-[320px] rounded-full bg-[#B5893F]/14 blur-[110px]" />
+            <div className="mv-location-closing-texture mv-topo pointer-events-none absolute inset-0 opacity-60" />
             <div className="mv-location-closing-grid relative grid grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] items-center gap-12">
               <div>
-                <div>
+                <div className="mv-loc-in" style={{ "--in-start": 0.46, "--in-rate": 3.2, "--in-x": "88px" } as CSSProperties}>
                   <p className="mv-eyebrow text-[#D9B777]">
                     Contacto · Tu siguiente capítulo empieza aquí
                   </p>
@@ -485,7 +501,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   </p>
                 </div>
                 <p
-                  className="mv-body mt-4 max-w-[540px] text-[0.95rem] text-[#F4EEDF]/64"
+                  className="mv-loc-in mv-body mt-4 max-w-[540px] text-[0.95rem] text-[#F4EEDF]/64" style={{ "--in-start": 0.56, "--in-rate": 3.2, "--in-x": "72px", "--in-y": "18px" } as CSSProperties}
                 >
                   Escríbenos para recibir la ficha completa, el plano en alta
                   resolución y coordinar una visita al terreno. Agenda una
@@ -493,7 +509,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   superficies.
                 </p>
                 <p
-                  className="mt-5 max-w-[620px] text-[0.7rem] leading-relaxed text-[#F4EEDF]/38"
+                  className="mv-loc-in mt-5 max-w-[620px] text-[0.7rem] leading-relaxed text-[#F4EEDF]/38" style={{ "--in-start": 0.66, "--in-rate": 3.4, "--in-x": "56px", "--in-y": "14px" } as CSSProperties}
                 >
                   Miravel es un proyecto conceptual de demostración. La
                   ubicación es ficticia, inspirada en el entorno del
@@ -508,7 +524,8 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
               </div>
 
               <div
-                className="flex flex-col gap-2.5"
+                className="mv-loc-in mv-loc-shared-cta-in flex flex-col gap-2.5"
+                style={{ "--in-start": 0.5, "--in-rate": 3, "--in-x": "-36px", "--in-y": "-120px" } as CSSProperties}
               >
                 <a
                   href={whatsappLink()}
