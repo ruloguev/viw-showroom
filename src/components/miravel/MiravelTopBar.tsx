@@ -21,7 +21,8 @@ interface MiravelTopBarProps {
   priceFrom: number;
   onNavigate: (view: MiravelView) => void;
   onOpenLobby: () => void;
-  onOpenAdmin: () => void;
+  /** Advisor-only: omit in client mode to hide inventory editing. */
+  onOpenAdmin?: () => void;
   onOpenDisclaimer: () => void;
   mobileAssistant?: React.ReactNode;
 }
@@ -109,6 +110,7 @@ export default function MiravelTopBar({
               WhatsApp
             </a>
 
+            {onOpenAdmin ? (
             <button
               type="button"
               onClick={onOpenAdmin}
@@ -118,6 +120,7 @@ export default function MiravelTopBar({
             >
               <SlidersHorizontal className="h-3.5 w-3.5" />
             </button>
+            ) : null}
 
             <button
               type="button"
@@ -205,6 +208,7 @@ export default function MiravelTopBar({
               </a>
 
               <div className="mt-5 flex items-center justify-between">
+                {onOpenAdmin ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -215,6 +219,7 @@ export default function MiravelTopBar({
                 >
                   Inventario en vivo
                 </button>
+                ) : <span />}
                 <button
                   type="button"
                   onClick={() => {

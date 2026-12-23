@@ -67,7 +67,7 @@ interface MiravelSideRailProps {
   activeView: MiravelView;
   onChange: (view: MiravelView) => void;
   onOpenLobby: () => void;
-  onOpenAdmin: () => void;
+  onOpenAdmin?: () => void;
 }
 
 export default function MiravelSideRail({

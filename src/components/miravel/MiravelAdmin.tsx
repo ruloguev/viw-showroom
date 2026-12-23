@@ -19,8 +19,9 @@ interface MiravelAdminProps {
 const STATUS_OPTIONS: MiravelStatus[] = ["disponible", "apartado", "vendido"];
 
 export default function MiravelAdmin({ open, onClose }: MiravelAdminProps) {
-  const { lots, setLotStatus, setLotPrice, resetInventory } =
+  const { lots, requests, resolveRequest, setLotStatus, setLotPrice, resetInventory } =
     useMiravelInventory();
+  const pendingRequests = requests.filter((r) => r.state === "pendiente");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<MiravelStatusFilter>("all");
   const [resetArmed, setResetArmed] = useState(false);
@@ -104,12 +105,12 @@ export default function MiravelAdmin({ open, onClose }: MiravelAdminProps) {
                 </p>
               </div>
               <h2 className="mv-title mt-2 text-[1.9rem] leading-none md:text-[2.3rem]">
-                Administrar lotes
+                Administrativo · Inventario
               </h2>
               <p className="mt-2 max-w-[560px] text-[0.78rem] leading-relaxed text-[#F4EEDF]/48">
-                Cambia el estatus o el precio de lista. Los ajustes se guardan
-                solo en esta sesión del navegador y actualizan masterplan,
-                listado y fichas al instante.
+                Aprueba o declina solicitudes de asesores, o cambia estatus
+                y precio directo. Todo vive solo en esta sesión del navegador
+                (demo) y actualiza masterplan, listado y fichas al instante.
               </p>
             </div>
             <button
@@ -140,6 +141,28 @@ export default function MiravelAdmin({ open, onClose }: MiravelAdminProps) {
             </span>
           </div>
         </header>
+
+        {pendingRequests.length > 0 ? (
+          <section aria-label="Solicitudes pendientes" className="border-b border-[#E8862E]/40 bg-[#E8862E]/10 px-4 py-3 md:px-6">
+            <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#E8862E]">
+              Solicitudes de asesores · {pendingRequests.length} pendiente{pendingRequests.length === 1 ? "" : "s"}
+            </p>
+            <ul className="mt-2 space-y-2">
+              {pendingRequests.map((r) => (
+                <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#1B070D]/55 px-3 py-2.5">
+                  <span className="text-[0.8rem]">
+                    Lote <strong>{r.lotId}</strong> → pasar a{" "}
+                    <strong>{MIRAVEL_STATUS_LABELS[r.requestedStatus]}</strong>
+                  </span>
+                  <span className="flex gap-1.5">
+                    <button type="button" onClick={() => resolveRequest(r.id, true)} className="rounded-full bg-[#D9B777] px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#2B0D15] hover:bg-[#F4EEDF]">Aprobar</button>
+                    <button type="button" onClick={() => resolveRequest(r.id, false)} className="rounded-full border border-[#F4EEDF]/30 px-3 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.1em] text-[#F4EEDF]/80 hover:border-[#E8862E] hover:text-[#E8862E]">Declinar</button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         <div className="flex flex-col gap-2 border-b border-[#B5893F]/20 px-4 py-3 md:flex-row md:items-center md:px-6">
           <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-[#B5893F]/28 bg-[#1B070D]/50 px-3.5 md:max-w-[280px]">
@@ -198,7 +221,7 @@ export default function MiravelAdmin({ open, onClose }: MiravelAdminProps) {
             }`}
           >
             <RotateCcw className="h-3 w-3" />
-            {resetArmed ? "Confirmar restauración" : "Restaurar inventario"}
+            {resetArmed ? "Confirmar restablecer" : "Restablecer datos demo"}
           </button>
         </div>
 
@@ -339,8 +362,9 @@ export default function MiravelAdmin({ open, onClose }: MiravelAdminProps) {
 
         <footer className="flex shrink-0 flex-col gap-1.5 border-t border-[#B5893F]/24 bg-[#1B070D]/50 px-4 py-3 text-[0.64rem] text-[#F4EEDF]/40 md:flex-row md:items-center md:justify-between md:px-6">
           <p>
-            Los cambios viven en <code>sessionStorage</code> y se restauran al
-            cerrar la pestaña o pulsar «Restaurar inventario».
+            Cambios y solicitudes viven en <code>sessionStorage</code> de
+            este navegador y se borran al cerrar la pestaña o restablecer.
+            Producción real requiere backend (Supabase) con autenticación.
           </p>
           <p className="text-[#D9B777]/65">
             Precios de demostración en MXN · redondeados a miles
