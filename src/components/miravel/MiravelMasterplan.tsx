@@ -1053,7 +1053,7 @@ export default function MiravelMasterplan({
 
       {/* Zoom controls */}
       <div
-        className="pointer-events-auto absolute bottom-[98px] right-3 z-20 flex flex-col items-center gap-1 rounded-full border border-[#B5893F]/40 bg-[#2B0D15]/92 p-1.5 text-[#F4EEDF] shadow-[0_18px_40px_rgba(43,13,21,0.32)] backdrop-blur-md md:bottom-7 md:right-5 md:flex-row md:gap-1.5"
+        className="pointer-events-auto absolute bottom-[98px] right-3 z-20 flex flex-col items-center gap-1 rounded-full border border-[#B5893F]/40 bg-[#2B0D15]/92 p-1.5 text-[#F4EEDF] shadow-[0_18px_40px_rgba(43,13,21,0.32)] backdrop-blur-md md:bottom-12 md:right-5 md:flex-row md:gap-1.5"
         onPointerDown={(event) => event.stopPropagation()}
         onPointerMove={(event) => event.stopPropagation()}
         onPointerUp={(event) => event.stopPropagation()}
