@@ -65,6 +65,7 @@ interface MiravelLotsExplorerProps {
   onOpenLot: (lot: MiravelLot) => void;
   onOpenMasterplan: () => void;
   onOpenAdmin: () => void;
+  mode?: import("@/types/miravel.types").MiravelMode;
 }
 
 function getPathBounds(path: string) {
@@ -104,6 +105,7 @@ export default function MiravelLotsExplorer({
   onOpenLot,
   onOpenMasterplan,
   onOpenAdmin,
+  mode = "client",
 }: MiravelLotsExplorerProps) {
 
   const statusCounts = useMemo(() => {
@@ -426,10 +428,15 @@ export default function MiravelLotsExplorer({
             <span className="mv-num font-bold text-[#F4EEDF]">
               {formatArea(filteredArea)}
             </span>{" "}
-            de superficie · valor de lista{" "}
-            <span className="mv-num font-bold text-[#D9B777]">
-              {formatCompactMxn(filteredRevenue)}
-            </span>
+            de superficie
+            {mode === "advisor" ? (
+              <>
+                {" "}· valor de lista{" "}
+                <span className="mv-num font-bold text-[#D9B777]">
+                  {formatCompactMxn(filteredRevenue)}
+                </span>
+              </>
+            ) : null}
           </p>
           {hasFilters ? (
             <button

@@ -17,6 +17,7 @@ import MiravelLocation from "@/components/miravel/MiravelLocation";
 import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
 import MiravelLotsExplorer from "@/components/miravel/MiravelLotsExplorer";
 import MiravelMasterplan from "@/components/miravel/MiravelMasterplan";
+import MiravelModeSwitch from "@/components/miravel/MiravelModeSwitch";
 import MiravelModelHomePanorama from "@/components/miravel/MiravelModelHomePanorama";
 import MiravelSideRail from "@/components/miravel/MiravelSideRail";
 import MiravelStations from "@/components/miravel/MiravelStations";
@@ -32,6 +33,7 @@ import { MIRAVEL_STATUS_LABELS } from "@/lib/miravel";
 import type {
   MiravelJarvisFilter,
   MiravelLot,
+  MiravelMode,
   MiravelSort,
   MiravelStatusFilter,
   MiravelView,
@@ -199,6 +201,7 @@ export default function MiravelPage() {
   );
   const [selectedLotId, setSelectedLotId] = useState<string | null>(null);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [mode, setMode] = useState<MiravelMode>("client");
   const [disclaimerOpen, setDisclaimerOpen] = useState(false);
   const [activeSceneId, setActiveSceneId] = useState(
     MIRAVEL_SCENES[0]?.id ?? "arcos-del-asombro",
@@ -531,6 +534,7 @@ export default function MiravelPage() {
 
   const sharedOverlays = (
     <>
+      <MiravelModeSwitch mode={mode} onChange={setMode} />
       <MiravelAdmin open={adminOpen} onClose={() => setAdminOpen(false)} />
       <MiravelDisclaimerModal
         open={disclaimerOpen}
@@ -608,6 +612,7 @@ export default function MiravelPage() {
               onExploreLots={handleExploreLots}
               onOpenAdmin={() => setAdminOpen(true)}
               onOpenModelHomePanorama={handleOpenModelHomePanorama}
+              mode={mode}
             />
           ) : null}
 
@@ -627,6 +632,7 @@ export default function MiravelPage() {
               onOpenLot={handleOpenLot}
               onOpenMasterplan={() => handleNavigateView("masterplan")}
               onOpenAdmin={() => setAdminOpen(true)}
+              mode={mode}
             />
           ) : null}
 
@@ -655,6 +661,7 @@ export default function MiravelPage() {
         lot={selectedLot}
         onClose={handleCloseLot}
         onOpenModelHomePanorama={handleOpenModelHomePanorama}
+        mode={mode}
       />
 
       {sharedOverlays}
