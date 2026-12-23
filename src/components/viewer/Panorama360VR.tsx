@@ -1,6 +1,12 @@
 "use client";
 
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import {
+  Canvas,
+  useFrame,
+  useLoader,
+  useThree,
+  type ThreeEvent,
+} from "@react-three/fiber";
 import {
   ArrowRight,
   Glasses,
@@ -733,6 +739,7 @@ function PanoramaScene({
             accent={accent}
             accentRgb={accentRgb}
             forceHovered={focusedHotspotId === hotspot.id}
+            siblings={activeScene.hotspots}
           />
         ))}
       </group>
@@ -765,6 +772,7 @@ function SceneHotspot({
   accent,
   accentRgb,
   forceHovered = false,
+  siblings = [],
 }: {
   hotspot: Hotspot;
   index: number;
@@ -773,6 +781,7 @@ function SceneHotspot({
   accent?: string;
   accentRgb: string;
   forceHovered?: boolean;
+  siblings?: Hotspot[];
 }) {
   const group = useRef<THREE.Group>(null);
   const aureole = useRef<THREE.Group>(null);
@@ -795,6 +804,14 @@ function SceneHotspot({
       THREE.MathUtils.clamp(Math.pow(horizontalRadius / 12, 0.8), 0.88, 1.3)
     : 1;
 
+  // Vertical stagger by depth: farther destinations float a little
+  // higher and nearer ones a little lower, so aureoles sharing a
+  // bearing separate on screen instead of covering each other.
+  const depthLift = isMiravel
+    ? -0.18 +
+      THREE.MathUtils.clamp((horizontalRadius - 9) / 7.5, 0, 1) * 0.6
+    : 0;
+
   const markerTexture = useMemo(
     () => (isMiravel ? null : createMarkerTexture(accentRgb, hotspot.variant)),
     [accentRgb, hotspot.variant, isMiravel],
@@ -815,7 +832,9 @@ function SceneHotspot({
       // the motion stays subtle so the scene keeps the protagonism.
       aureole.current.lookAt(camera.position);
       aureole.current.position.y =
-        0.36 + Math.sin(clock.elapsedTime * 1.3 + index * 1.7) * 0.055;
+        0.36 +
+        depthLift +
+        Math.sin(clock.elapsedTime * 1.3 + index * 1.7) * 0.055;
     }
     const targetScale = isMiravel
       ? distanceScale * (hovered ? 1.14 : 1)
@@ -859,12 +878,61 @@ function SceneHotspot({
     };
   }, []);
 
+  // Fair selection among overlapping Miravel aureoles: the winner is
+  // the intersected ring whose centre is angularly closest to the
+  // cursor ray, not merely the nearest hit disc. Losers do not stop
+  // propagation, so the ring behind stays selectable on its visible
+  // part. Non-Miravel markers keep the original behaviour.
+  const isSelectionWinner = (event: ThreeEvent<MouseEvent>) => {
+    if (!isMiravel || !group.current?.parent) return true;
+    const intersectedIds = new Set(
+      event.intersections
+        .map((hit) => hit.object.userData.hotspotId as string | undefined)
+        .filter(Boolean),
+    );
+    if (intersectedIds.size <= 1) return true;
+    const parent = group.current.parent;
+    let winnerId = hotspot.id;
+    let winnerAngle = Infinity;
+    for (const sibling of siblings) {
+      if (sibling.variant !== "miravel" || !intersectedIds.has(sibling.id)) {
+        continue;
+      }
+      const siblingRadius = Math.hypot(
+        sibling.position[0],
+        sibling.position[2],
+      );
+      const siblingLift =
+        -0.18 +
+        THREE.MathUtils.clamp((siblingRadius - 9) / 7.5, 0, 1) * 0.6;
+      const centre = parent.localToWorld(
+        new THREE.Vector3(
+          sibling.position[0],
+          sibling.position[1] + 0.36 + siblingLift,
+          sibling.position[2],
+        ),
+      );
+      const angle =
+        event.ray.distanceToPoint(centre) /
+        Math.max(event.ray.origin.distanceTo(centre), 0.001);
+      if (angle < winnerAngle) {
+        winnerAngle = angle;
+        winnerId = sibling.id;
+      }
+    }
+    return winnerId === hotspot.id;
+  };
+
   return (
     <group
       ref={group}
       position={hotspot.position}
       scale={distanceScale}
-      onPointerOver={(event) => {
+      onPointerMove={(event) => {
+        if (!isSelectionWinner(event)) {
+          setPointerHovered(false);
+          return;
+        }
         event.stopPropagation();
         setPointerHovered(true);
         document.body.style.cursor = "pointer";
@@ -874,6 +942,7 @@ function SceneHotspot({
         document.body.style.cursor = "";
       }}
       onClick={(event) => {
+        if (!isSelectionWinner(event)) return;
         event.stopPropagation();
         if (dragDistance.current > 8) return;
         onNavigate(hotspot.targetSceneId);
@@ -885,6 +954,8 @@ function SceneHotspot({
           ringMaterialRef={ringMaterial}
           hovered={hovered}
           index={index}
+          hotspotId={hotspot.id}
+          depthLift={depthLift}
         />
       ) : markerTexture ? (
         <sprite scale={[1.25, 1.25, 1]} renderOrder={2}>
@@ -899,7 +970,8 @@ function SceneHotspot({
         </sprite>
       ) : null}
       <sprite
-        position={[0, isMiravel ? 0.82 : -0.82, 0]}
+        raycast={isMiravel ? () => null : undefined}
+        position={[0, isMiravel ? 0.82 + depthLift : -0.82, 0]}
         scale={[
           label.aspect * (isMiravel ? 0.62 : 0.58),
           isMiravel ? 0.62 : 0.58,
@@ -963,11 +1035,15 @@ function MiravelFloatingAureole({
   ringMaterialRef,
   hovered,
   index,
+  hotspotId,
+  depthLift,
 }: {
   aureoleRef: { current: THREE.Group | null };
   ringMaterialRef: { current: THREE.MeshBasicMaterial | null };
   hovered: boolean;
   index: number;
+  hotspotId: string;
+  depthLift: number;
 }) {
   const glowMaterial = useRef<THREE.MeshBasicMaterial>(null);
   const arc = useRef<THREE.Mesh>(null);
@@ -995,9 +1071,9 @@ function MiravelFloatingAureole({
   const ringColor = hovered ? "#F4EEDF" : "#D9B777";
 
   return (
-    <group ref={aureoleRef} position={[0, 0.36, 0]} scale={[1, 0.55, 1]}>
+    <group ref={aureoleRef} position={[0, 0.36 + depthLift, 0]} scale={[1, 0.55, 1]}>
       {/* Soft glow, brighter and cream when lit */}
-      <mesh renderOrder={1}>
+      <mesh raycast={() => null} renderOrder={1}>
         <circleGeometry args={[0.72, 48]} />
         <meshBasicMaterial
           ref={glowMaterial}
@@ -1008,7 +1084,7 @@ function MiravelFloatingAureole({
         />
       </mesh>
       {/* Very light translucent wine centre */}
-      <mesh position={[0, 0, 0.01]} renderOrder={1}>
+      <mesh raycast={() => null} position={[0, 0, 0.01]} renderOrder={1}>
         <circleGeometry args={[0.53, 48]} />
         <meshBasicMaterial
           color="#3F101B"
@@ -1017,7 +1093,7 @@ function MiravelFloatingAureole({
         />
       </mesh>
       {/* Main aureole ring: ochre gold, cream when lit */}
-      <mesh position={[0, 0, 0.02]} renderOrder={2}>
+      <mesh raycast={() => null} position={[0, 0, 0.02]} renderOrder={2}>
         <ringGeometry args={[0.475, 0.57, 64]} />
         <meshBasicMaterial
           ref={ringMaterialRef}
@@ -1027,7 +1103,7 @@ function MiravelFloatingAureole({
         />
       </mesh>
       {/* Cream outer edge */}
-      <mesh position={[0, 0, 0.025]} renderOrder={2}>
+      <mesh raycast={() => null} position={[0, 0, 0.025]} renderOrder={2}>
         <ringGeometry args={[0.57, 0.6, 64]} />
         <meshBasicMaterial
           color="#F4EEDF"
@@ -1036,7 +1112,7 @@ function MiravelFloatingAureole({
         />
       </mesh>
       {/* Inner hairline + slowly drifting arc + centre point */}
-      <mesh position={[0, 0, 0.02]} renderOrder={2}>
+      <mesh raycast={() => null} position={[0, 0, 0.02]} renderOrder={2}>
         <ringGeometry args={[0.33, 0.355, 64]} />
         <meshBasicMaterial
           color={ringColor}
@@ -1044,7 +1120,7 @@ function MiravelFloatingAureole({
           {...layer}
         />
       </mesh>
-      <mesh ref={arc} position={[0, 0, 0.028]} renderOrder={3}>
+      <mesh ref={arc} raycast={() => null} position={[0, 0, 0.028]} renderOrder={3}>
         <ringGeometry args={[0.33, 0.362, 64, 1, 0, Math.PI * 0.8]} />
         <meshBasicMaterial
           color={hovered ? "#F4EEDF" : "#E8CF9E"}
@@ -1052,7 +1128,7 @@ function MiravelFloatingAureole({
           {...layer}
         />
       </mesh>
-      <mesh position={[0, 0, 0.03]} renderOrder={3}>
+      <mesh raycast={() => null} position={[0, 0, 0.03]} renderOrder={3}>
         <circleGeometry args={[0.052, 32]} />
         <meshBasicMaterial
           color="#F4EEDF"
@@ -1060,10 +1136,18 @@ function MiravelFloatingAureole({
           {...layer}
         />
       </mesh>
-      {/* Invisible, comfortable hit area (tap target), counter-squashed
-          so the vertical tap zone stays generous */}
-      <mesh position={[0, 0, 0.04]} scale={[1, 1.55, 1]} renderOrder={3}>
-        <circleGeometry args={[1.02, 32]} />
+      {/* Invisible hit area, only slightly larger than the ring so it
+          does not steal clicks from a ring behind; still a generous
+          tap target once distance scaling is applied. It is the only
+          raycastable layer and carries the hotspot id used for fair
+          closest-centre selection. */}
+      <mesh
+        position={[0, 0, 0.04]}
+        scale={[1, 1.25, 1]}
+        renderOrder={3}
+        userData={{ hotspotId }}
+      >
+        <circleGeometry args={[0.72, 32]} />
         <meshBasicMaterial opacity={0} {...layer} />
       </mesh>
     </group>
