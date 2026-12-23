@@ -21,7 +21,7 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
   return (
     <section
       id="estaciones"
-      className="mv-view bg-[#F4EEDF] text-[#2B1D1A]"
+      className="mv-view bg-[#F4EEDF] text-[#2B1D1A] lg:overflow-hidden"
     >
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.5]"
@@ -31,20 +31,22 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
         }}
       />
 
-      <div className="mv-view-inner">
-        <div className="max-w-[820px]">
-          <div className="flex items-center gap-3">
-            <span className="h-px w-9 bg-[#B5893F]" />
-            <p className="mv-eyebrow text-[#6B1E2E]">
-              Diez rincones · Diez virtudes
-            </p>
+      <div className="mv-view-inner lg:flex lg:h-full lg:flex-col lg:pb-[148px] lg:pt-[96px]">
+        <div className="max-w-[820px] lg:flex lg:max-w-none lg:items-end lg:justify-between lg:gap-10">
+          <div className="lg:shrink-0">
+            <div className="flex items-center gap-3">
+              <span className="h-px w-9 bg-[#B5893F]" />
+              <p className="mv-eyebrow text-[#6B1E2E]">
+                Diez rincones · Diez virtudes
+              </p>
+            </div>
+            <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B] lg:mt-2 lg:text-[2.35rem] lg:leading-none">
+              10 rincones,{" "}
+              <br className="lg:hidden" />
+              <span className="text-[#B5893F]">10 virtudes.</span>
+            </h2>
           </div>
-          <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B]">
-            10 rincones,
-            <br />
-            <span className="text-[#B5893F]">10 virtudes.</span>
-          </h2>
-          <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72">
+          <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72 lg:mt-0 lg:max-w-[520px] lg:pb-1 lg:text-[0.9rem] lg:leading-relaxed">
             Cada rincón de Miravel lleva el nombre de una virtud y abre un
             escenario distinto para tu historia. Estos son los diez lugares
             principales del recorrido narrativo; el visor 360° suma cinco
@@ -52,10 +54,10 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-14 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-10">
+        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-8">
           {/* Station list */}
           <div>
-            <div className="mv-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:px-0 lg:pb-0">
+            <div className="mv-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:h-full lg:flex-col lg:justify-between lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
               {MIRAVEL_STATIONS.map((station, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -63,11 +65,13 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
                     key={station.id}
                     type="button"
                     onClick={() => setActiveIndex(index)}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onFocus={() => setActiveIndex(index)}
                     aria-pressed={isActive}
-                    className={`group flex shrink-0 items-center gap-3 rounded-full border px-3.5 py-2 text-left transition-colors lg:w-full lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-b lg:border-[#B5893F]/28 lg:px-1 lg:py-3.5 ${
+                    className={`group flex shrink-0 items-center gap-3 rounded-full border px-3.5 py-2 text-left transition-all duration-300 lg:w-full lg:rounded-2xl lg:border lg:px-3 lg:py-2 ${
                       isActive
-                        ? "border-[#3F101B] bg-[#3F101B] text-[#F4EEDF] lg:bg-transparent lg:text-[#3F101B]"
-                        : "border-[#B5893F]/35 bg-transparent text-[#2B1D1A]/62 hover:text-[#3F101B] lg:border-[#B5893F]/28"
+                        ? "border-[#3F101B] bg-[#3F101B] text-[#F4EEDF] lg:shadow-[0_16px_34px_-18px_rgba(63,16,27,0.65)]"
+                        : "border-[#B5893F]/35 bg-transparent text-[#2B1D1A]/62 hover:text-[#3F101B] lg:border-transparent lg:hover:border-[#B5893F]/40 lg:hover:bg-[#FBF7EC]"
                     }`}
                   >
                     <span
@@ -81,13 +85,13 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
                     </span>
                     <span className="min-w-0">
                       <span
-                        className={`block whitespace-nowrap text-[0.8rem] font-medium lg:whitespace-normal lg:text-[0.9rem] ${
+                        className={`block whitespace-nowrap text-[0.8rem] font-medium lg:whitespace-normal lg:text-[0.86rem] lg:leading-tight ${
                           isActive ? "lg:font-bold" : ""
                         }`}
                       >
                         {station.name}
                       </span>
-                      <span className="hidden text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[#B5893F] lg:block">
+                      <span className={`hidden text-[0.56rem] font-bold uppercase tracking-[0.2em] lg:mt-0.5 lg:block ${isActive ? "text-[#D9B777]" : "text-[#B5893F]"}`}>
                         {station.virtue}
                       </span>
                     </span>
@@ -107,9 +111,9 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
           {/* Active station */}
           <article
             key={active.id}
-            className="mv-animate-fade grid grid-cols-1 overflow-hidden rounded-[26px] border border-[#B5893F]/35 bg-[#FBF7EC] shadow-[0_30px_70px_rgba(63,16,27,0.12)] md:grid-cols-[1.05fr_1fr]"
+            className="mv-animate-fade grid grid-cols-1 overflow-hidden rounded-[26px] border border-[#B5893F]/35 bg-[#FBF7EC] shadow-[0_30px_70px_rgba(63,16,27,0.12)] md:grid-cols-[1.05fr_1fr] lg:h-full lg:min-h-0"
           >
-            <div className="mv-img-skeleton relative aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:min-h-[460px]">
+            <div className="mv-img-skeleton relative aspect-[4/3] sm:aspect-[16/10] md:aspect-auto md:min-h-[460px] lg:min-h-0">
               <Image
                 key={sceneCover}
                 src={sceneCover}
@@ -144,17 +148,17 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:p-10">
+            <div className="flex min-h-0 flex-col justify-between gap-6 p-6 sm:p-8 lg:gap-4 lg:p-8">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#9DAF8B] px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#2B1D1A]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#2B1D1A]" />
                   {active.virtue}
                 </span>
-                <p className="mv-title mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.22] text-[#3F101B]">
+                <p className="mv-title mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.22] text-[#3F101B] lg:mt-4 lg:text-[1.55rem]">
                   “{active.tagline}”
                 </p>
-                <div className="mv-rule my-5" />
-                <p className="mv-body text-[0.95rem] leading-[1.8] text-[#2B1D1A]/78">
+                <div className="mv-rule my-5 lg:my-4" />
+                <p className="mv-body text-[0.95rem] leading-[1.8] text-[#2B1D1A]/78 lg:text-[0.92rem] lg:leading-[1.65]">
                   {active.copy}
                 </p>
               </div>

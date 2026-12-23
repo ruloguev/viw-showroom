@@ -180,7 +180,7 @@ export default function MiravelAmenities() {
           nothing overlaps the image on mobile. Swipe changes image. */}
       {active && openIndex !== null ? (
         <div
-          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/95 p-3 sm:p-8 sm:backdrop-blur-md"
+          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/95 p-3 sm:p-8 sm:backdrop-blur-md lg:justify-end lg:pb-14 lg:pl-[392px] lg:pr-10 lg:pt-24"
           role="dialog"
           aria-modal="true"
           aria-label={`Galería de amenidades: ${active.name}`}
@@ -191,7 +191,7 @@ export default function MiravelAmenities() {
             className="absolute inset-0 touch-manipulation cursor-default"
             aria-label="Cerrar galería"
           />
-          <div className="mv-animate-modal relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1120px] flex-col overflow-y-auto rounded-[24px] border border-[#B5893F]/40 bg-gradient-to-b from-[#2B0D15] to-[#1B070D] p-2.5 shadow-[0_50px_120px_rgba(0,0,0,0.6)] sm:p-3">
+          <div className="mv-animate-modal relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1120px] flex-col overflow-y-auto rounded-[24px] border border-[#B5893F]/40 bg-gradient-to-b from-[#2B0D15] to-[#1B070D] p-2.5 shadow-[0_50px_120px_rgba(0,0,0,0.6)] sm:p-3 lg:h-full lg:max-h-[780px] lg:max-w-[980px] lg:overflow-hidden">
             {/* Frame header: close stays up top, outside the photo */}
             <div className="flex items-center justify-between px-1.5 pb-2 pt-0.5 sm:px-2">
               <p className="text-[0.58rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]/85">
@@ -209,7 +209,7 @@ export default function MiravelAmenities() {
 
             {/* Photo inside the viewer frame; swipe horizontally */}
             <div
-              className="mv-img-skeleton relative aspect-[16/10] w-full touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#F4EEDF]/12 sm:aspect-[16/9]"
+              className="mv-img-skeleton relative aspect-[16/10] w-full shrink-0 touch-pan-y select-none overflow-hidden rounded-[16px] border border-[#F4EEDF]/12 sm:aspect-[16/9] lg:aspect-auto lg:min-h-0 lg:flex-1"
               onTouchStart={(event) => {
                 const touch = event.touches[0];
                 touchStartRef.current = { x: touch.clientX, y: touch.clientY };
@@ -246,10 +246,23 @@ export default function MiravelAmenities() {
                 }`}
                 loading="eager"
               />
+              {/* Desktop: title + description live inside the photo */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-gradient-to-t from-[#1B070D]/94 via-[#1B070D]/55 to-transparent px-7 pb-6 pt-24 lg:block">
+                <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#D9B777]">
+                  {String(openIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} ·{" "}
+                  {active.category}
+                </p>
+                <h3 className="mv-title mv-soft-shadow mt-1.5 text-[clamp(1.8rem,2.6vw,2.5rem)] leading-tight text-[#F4EEDF]">
+                  {active.name}
+                </h3>
+                <p className="mv-soft-shadow mt-2 max-w-[620px] text-[0.9rem] leading-relaxed text-[#F4EEDF]/88">
+                  {active.description}
+                </p>
+              </div>
             </div>
 
             {/* Text below the photo, no overlap */}
-            <div className="px-2 pt-4 sm:px-3 sm:pt-5">
+            <div className="px-2 pt-4 sm:px-3 sm:pt-5 lg:hidden">
               <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#D9B777]">
                 {String(openIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} ·{" "}
                 {active.category}
@@ -263,7 +276,7 @@ export default function MiravelAmenities() {
             </div>
 
             {/* Controls below: prev / progress + swipe hint / next */}
-            <div className="flex items-center justify-between gap-3 px-2 pb-1.5 pt-4 sm:px-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 px-2 pb-1.5 pt-4 sm:px-3 lg:pt-3">
               <button
                 type="button"
                 onClick={() => step(-1)}
