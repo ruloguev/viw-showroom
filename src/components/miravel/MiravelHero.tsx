@@ -105,7 +105,7 @@ export default function MiravelHero({
             muted
             playsInline
             autoPlay={index === 0}
-            preload="auto"
+            preload={index === 0 ? "auto" : "metadata"}
             onEnded={() => handleVideoEnded(index)}
             className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               index === active ? "opacity-100" : "opacity-0"
