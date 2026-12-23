@@ -17,7 +17,6 @@ import MiravelLocation from "@/components/miravel/MiravelLocation";
 import MiravelLotDrawer from "@/components/miravel/MiravelLotDrawer";
 import MiravelLotsExplorer from "@/components/miravel/MiravelLotsExplorer";
 import MiravelMasterplan from "@/components/miravel/MiravelMasterplan";
-import MiravelModeSwitch from "@/components/miravel/MiravelModeSwitch";
 import MiravelModelHomePanorama from "@/components/miravel/MiravelModelHomePanorama";
 import MiravelSideRail from "@/components/miravel/MiravelSideRail";
 import MiravelStations from "@/components/miravel/MiravelStations";
@@ -585,6 +584,11 @@ export default function MiravelPage() {
         onOpenLobby={handleOpenLobby}
         onOpenAdmin={mode === "admin" ? () => setAdminOpen(true) : undefined}
         onOpenDisclaimer={handleOpenDisclaimer}
+        mode={mode}
+        onModeChange={(next) => {
+          setMode(next);
+          if (next !== "admin") setAdminOpen(false);
+        }}
         mobileAssistant={
           <JarvisVoiceAssistant {...jarvisProps} variant="inline" />
         }
@@ -664,8 +668,6 @@ export default function MiravelPage() {
       />
 
       {sharedOverlays}
-
-      <MiravelModeSwitch mode={mode} onChange={(next) => { setMode(next); if (next !== "admin") setAdminOpen(false); }} />
 
       <JarvisVoiceAssistant
         {...jarvisProps}

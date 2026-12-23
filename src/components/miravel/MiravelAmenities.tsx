@@ -120,7 +120,7 @@ export default function MiravelAmenities() {
       <div className="mv-topo pointer-events-none absolute inset-0 opacity-60" />
       <div className="pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] rounded-full bg-[#6B1E2E]/35 blur-[140px]" />
 
-      <div className="mv-view-inner">
+      <div className="mv-view-inner mv-amenities-inner">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-[760px]">
             <div className="flex items-center gap-3">
@@ -129,7 +129,7 @@ export default function MiravelAmenities() {
                 Amenidades · Lo común como privilegio
               </p>
             </div>
-            <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#F4EEDF]">
+            <h2 className="mv-title mv-amenities-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#F4EEDF]">
               Once espacios
               <br />
               <span className="text-[#D9B777]">para volver a estar.</span>
@@ -163,7 +163,7 @@ export default function MiravelAmenities() {
           </div>
         </div>
 
-        <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-12 lg:grid-cols-4">
+        <div className="mv-amenities-grid mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-12 lg:grid-cols-4">
           {MIRAVEL_AMENITIES.map((amenity, index) => (
             <AmenityCard
               key={amenity.id}
@@ -180,7 +180,7 @@ export default function MiravelAmenities() {
           nothing overlaps the image on mobile. Swipe changes image. */}
       {active && openIndex !== null ? (
         <div
-          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/95 p-3 sm:p-8 sm:backdrop-blur-md lg:justify-end lg:pb-14 lg:pl-[392px] lg:pr-10 lg:pt-24"
+          className="mv-animate-fade fixed inset-0 z-[95] flex items-center justify-center bg-[#12050A]/95 p-3 sm:p-8 sm:backdrop-blur-md lg:px-28 lg:pb-12 lg:pt-24"
           role="dialog"
           aria-modal="true"
           aria-label={`Galería de amenidades: ${active.name}`}
@@ -191,7 +191,7 @@ export default function MiravelAmenities() {
             className="absolute inset-0 touch-manipulation cursor-default"
             aria-label="Cerrar galería"
           />
-          <div className="mv-animate-modal relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1120px] flex-col overflow-y-auto rounded-[24px] border border-[#B5893F]/40 bg-gradient-to-b from-[#2B0D15] to-[#1B070D] p-2.5 shadow-[0_50px_120px_rgba(0,0,0,0.6)] sm:p-3 lg:h-full lg:max-h-[780px] lg:max-w-[980px] lg:overflow-hidden">
+          <div className="mv-animate-modal relative flex max-h-[calc(100dvh-1.5rem)] w-full max-w-[1120px] flex-col overflow-y-auto rounded-[24px] border border-[#B5893F]/40 bg-gradient-to-b from-[#2B0D15] to-[#1B070D] p-2.5 shadow-[0_50px_120px_rgba(0,0,0,0.6)] sm:p-3 lg:h-full lg:max-h-[780px] lg:max-w-[min(1080px,calc(100vw-14rem))] lg:overflow-hidden">
             {/* Frame header: close stays up top, outside the photo */}
             <div className="flex items-center justify-between px-1.5 pb-2 pt-0.5 sm:px-2">
               <p className="text-[0.58rem] font-bold uppercase tracking-[0.24em] text-[#D9B777]/85">
