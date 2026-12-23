@@ -297,6 +297,14 @@ export default function MiravelExperienceLoader({
             />
           ))}
         </div>
+
+        <p className="mt-4 hidden items-center justify-center gap-2 text-[0.72rem] text-[#F4EEDF]/55 md:flex">
+          Pulsa
+          <kbd className="rounded-md border border-[#D9B777]/45 bg-[#120408] px-1.5 py-0.5 font-sans text-[0.66rem] font-bold tracking-[0.08em] text-[#D9B777]">
+            F11
+          </kbd>
+          para disfrutar de una mejor experiencia
+        </p>
       </div>
     </div>
   );

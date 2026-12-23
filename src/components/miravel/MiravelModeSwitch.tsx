@@ -2,12 +2,13 @@
 
 import {
   BriefcaseBusiness,
+  ChevronDown,
   LockKeyhole,
   ShieldCheck,
   UserRound,
   X,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { MiravelMode } from "@/types/miravel.types";
 
 /**
@@ -23,6 +24,37 @@ interface MiravelModeSwitchProps {
   onChange: (mode: MiravelMode) => void;
 }
 
+const MODES: Array<{
+  id: MiravelMode;
+  label: string;
+  title: string;
+  icon: typeof UserRound;
+  activeClass: string;
+}> = [
+  {
+    id: "client",
+    label: "Cliente",
+    title: "Vista cliente: sin métricas internas",
+    icon: UserRound,
+    activeClass: "bg-[#F4EEDF] text-[#2B0D15]",
+  },
+  {
+    id: "advisor",
+    label: "Asesor",
+    title: "Vista asesor: métricas internas y corridas (con contraseña)",
+    icon: BriefcaseBusiness,
+    activeClass: "bg-[#D9B777] text-[#2B0D15]",
+  },
+  {
+    id: "admin",
+    label: "Administrativo",
+    title:
+      "Vista administrativa: aprueba solicitudes y edita inventario (con contraseña)",
+    icon: ShieldCheck,
+    activeClass: "bg-[#E8862E] text-[#2B0D15]",
+  },
+];
+
 export default function MiravelModeSwitch({
   mode,
   onChange,
@@ -31,9 +63,37 @@ export default function MiravelModeSwitch({
   const [unlocked, setUnlocked] = useState(false);
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    function handlePointer(event: PointerEvent) {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    function handleKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("pointerdown", handlePointer);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("pointerdown", handlePointer);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [menuOpen]);
+
+  const current = MODES.find((item) => item.id === mode) ?? MODES[0];
+  const CurrentIcon = current.icon;
 
   function requestMode(next: MiravelMode) {
+    setMenuOpen(false);
     if (mode === next) return;
+    if (next === "client") {
+      onChange(next);
+      return;
+    }
     // Same demo password unlocks advisor and admin for this session.
     if (unlocked) {
       onChange(next);
@@ -57,55 +117,91 @@ export default function MiravelModeSwitch({
 
   return (
     <>
+      {/* Desktop: icon-only group integrated into the top bar */}
       <div
         role="group"
         aria-label="Modo de visualización"
-        className="fixed bottom-24 left-3 z-40 flex items-center gap-0.5 rounded-full border border-[#D9B777]/28 bg-[#2B0D15]/78 p-0.5 text-[#F4EEDF] shadow-[0_14px_36px_-14px_rgba(20,5,10,0.7)] backdrop-blur-md md:bottom-[104px] md:left-6"
+        className="hidden items-center gap-0.5 rounded-full border border-[#B5893F]/28 bg-[#1B070D]/50 p-0.5 text-[#F4EEDF] backdrop-blur-md md:flex"
       >
+        {MODES.map((item) => {
+          const Icon = item.icon;
+          const active = mode === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => requestMode(item.id)}
+              aria-pressed={active}
+              aria-label={item.title}
+              title={item.title}
+              className={`relative flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                active
+                  ? item.activeClass
+                  : "text-[#F4EEDF]/50 hover:text-[#F4EEDF]/90"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5 stroke-[1.6]" aria-hidden="true" />
+              {item.id !== "client" && !unlocked ? (
+                <LockKeyhole
+                  className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 text-[#D9B777]"
+                  aria-hidden="true"
+                />
+              ) : null}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Mobile: "Modo" dropdown with the three roles */}
+      <div ref={menuRef} className="relative md:hidden">
         <button
           type="button"
-          onClick={() => onChange("client")}
-          aria-pressed={mode === "client"}
-          title="Vista cliente: sin métricas internas"
-          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[7.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
-            mode === "client"
-              ? "bg-[#F4EEDF] text-[#2B0D15]"
-              : "text-[#F4EEDF]/50 hover:text-[#F4EEDF]/90"
-          }`}
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label={`Modo de visualización: ${current.label}. Cambiar modo`}
+          title={`Modo: ${current.label}`}
+          className="flex h-9 items-center gap-1.5 rounded-full border border-[#B5893F]/30 bg-[#1B070D]/45 px-2.5 text-[0.56rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/85 backdrop-blur-md"
         >
-          <UserRound className="h-3 w-3 stroke-[1.6]" />
-          <span className="hidden sm:inline">Cliente</span>
+          <CurrentIcon className="h-3.5 w-3.5 text-[#D9B777]" aria-hidden="true" />
+          <span className="hidden min-[420px]:inline">Modo</span>
+          <ChevronDown
+            className={`h-3 w-3 transition-transform ${menuOpen ? "rotate-180" : ""}`}
+            aria-hidden="true"
+          />
         </button>
-        <button
-          type="button"
-          onClick={() => requestMode("advisor")}
-          aria-pressed={mode === "advisor"}
-          title="Vista asesor: métricas internas y corridas (con contraseña)"
-          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[7.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
-            mode === "advisor"
-              ? "bg-[#D9B777] text-[#2B0D15]"
-              : "text-[#F4EEDF]/50 hover:text-[#F4EEDF]/90"
-          }`}
-        >
-          <BriefcaseBusiness className="h-3 w-3 stroke-[1.6]" />
-          <span className="hidden sm:inline">Asesor</span>
-          {!unlocked ? <LockKeyhole className="h-2.5 w-2.5" /> : null}
-        </button>
-        <button
-          type="button"
-          onClick={() => requestMode("admin")}
-          aria-pressed={mode === "admin"}
-          title="Vista administrativa: aprueba solicitudes y edita inventario (con contraseña)"
-          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[7.5px] font-medium uppercase tracking-[0.08em] transition-colors ${
-            mode === "admin"
-              ? "bg-[#E8862E] text-[#2B0D15]"
-              : "text-[#F4EEDF]/50 hover:text-[#F4EEDF]/90"
-          }`}
-        >
-          <ShieldCheck className="h-3 w-3 stroke-[1.6]" />
-          <span className="hidden sm:inline">Administrativo</span>
-          {!unlocked ? <LockKeyhole className="h-2.5 w-2.5" /> : null}
-        </button>
+        {menuOpen ? (
+          <div
+            role="menu"
+            aria-label="Modo de visualización"
+            className="mv-animate-fade absolute right-0 top-[calc(100%+8px)] z-[80] w-52 overflow-hidden rounded-2xl border border-[#B5893F]/35 bg-[#2B0D15]/97 p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+          >
+            {MODES.map((item) => {
+              const Icon = item.icon;
+              const active = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={active}
+                  onClick={() => requestMode(item.id)}
+                  className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[0.68rem] font-bold uppercase tracking-[0.12em] transition-colors ${
+                    active
+                      ? item.activeClass
+                      : "text-[#F4EEDF]/70 hover:bg-[#F4EEDF]/8 hover:text-[#F4EEDF]"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="flex-1">{item.label}</span>
+                  {item.id !== "client" && !unlocked ? (
+                    <LockKeyhole className="h-3 w-3 text-[#D9B777]" aria-hidden="true" />
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
       </div>
 
       {asking ? (

@@ -8,12 +8,13 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import MiravelAudioToggle from "@/components/miravel/MiravelAudioToggle";
+import MiravelModeSwitch from "@/components/miravel/MiravelModeSwitch";
 import MiravelLogo, {
   MIRAVEL_PLACE_LINE,
 } from "@/components/miravel/MiravelLogo";
 import { MIRAVEL_NAV_ITEMS } from "@/components/miravel/MiravelSideRail";
 import { formatCompactMxn, whatsappLink } from "@/lib/miravel";
-import type { MiravelView } from "@/types/miravel.types";
+import type { MiravelMode, MiravelView } from "@/types/miravel.types";
 
 interface MiravelTopBarProps {
   view: MiravelView;
@@ -24,6 +25,8 @@ interface MiravelTopBarProps {
   /** Advisor-only: omit in client mode to hide inventory editing. */
   onOpenAdmin?: () => void;
   onOpenDisclaimer: () => void;
+  mode: MiravelMode;
+  onModeChange: (mode: MiravelMode) => void;
   mobileAssistant?: React.ReactNode;
 }
 
@@ -35,6 +38,8 @@ export default function MiravelTopBar({
   onOpenLobby,
   onOpenAdmin,
   onOpenDisclaimer,
+  mode,
+  onModeChange,
   mobileAssistant,
 }: MiravelTopBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -68,9 +73,9 @@ export default function MiravelTopBar({
             className="shrink-0 rounded-xl"
           />
 
-          <span className="hidden h-7 w-px bg-[#B5893F]/28 md:block" />
+          <span className="hidden h-7 w-px bg-[#B5893F]/28 xl:block" />
 
-          <div className="hidden min-w-0 md:block">
+          <div className="hidden min-w-0 xl:block">
             <p className="mv-eyebrow text-[0.5rem] text-[#D9B777]/80">
               Showroom interactivo
             </p>
@@ -80,7 +85,7 @@ export default function MiravelTopBar({
           </div>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2 md:gap-2.5">
-            <div className="hidden items-center gap-2.5 rounded-full border border-[#B5893F]/24 bg-[#1B070D]/50 px-3 py-2 backdrop-blur-md lg:flex">
+            <div className="hidden items-center gap-2.5 rounded-full border border-[#B5893F]/24 bg-[#1B070D]/50 px-3 py-2 backdrop-blur-md xl:flex">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#9DAF8B] opacity-40" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#9DAF8B]" />
@@ -98,16 +103,18 @@ export default function MiravelTopBar({
               <div className="md:hidden">{mobileAssistant}</div>
             ) : null}
 
+            <MiravelModeSwitch mode={mode} onChange={onModeChange} />
+
             <MiravelAudioToggle />
 
             <a
               href={whatsappLink()}
               target="_blank"
               rel="noreferrer"
-              className="hidden items-center gap-2 rounded-full bg-[#F4EEDF] px-4 py-2.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#3F101B] transition-colors hover:bg-[#D9B777] sm:flex"
+              className="hidden items-center gap-2 rounded-full bg-[#F4EEDF] px-3 py-2.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#3F101B] transition-colors hover:bg-[#D9B777] sm:flex lg:px-4"
             >
               <MessageCircle className="h-3.5 w-3.5" />
-              WhatsApp
+              <span className="hidden lg:inline">WhatsApp</span>
             </a>
 
             {onOpenAdmin ? (

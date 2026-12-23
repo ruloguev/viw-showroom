@@ -31,7 +31,7 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
         }}
       />
 
-      <div className="mv-view-inner lg:flex lg:h-full lg:flex-col lg:pb-[148px] lg:pt-[96px]">
+      <div className="mv-view-inner mv-stations-inner lg:flex lg:h-full lg:flex-col lg:pb-24 lg:pt-[96px]">
         <div className="max-w-[820px] lg:flex lg:max-w-none lg:items-end lg:justify-between lg:gap-10">
           <div className="lg:shrink-0">
             <div className="flex items-center gap-3">
@@ -40,13 +40,13 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
                 Diez rincones · Diez virtudes
               </p>
             </div>
-            <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B] lg:mt-2 lg:text-[2.35rem] lg:leading-none">
+            <h2 className="mv-title mv-stations-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B] lg:mt-2 lg:text-[2.35rem] lg:leading-none">
               10 rincones,{" "}
               <br className="lg:hidden" />
               <span className="text-[#B5893F]">10 virtudes.</span>
             </h2>
           </div>
-          <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72 lg:mt-0 lg:max-w-[520px] lg:pb-1 lg:text-[0.9rem] lg:leading-relaxed">
+          <p className="mv-body mv-stations-intro mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72 lg:mt-0 lg:max-w-[520px] lg:pb-1 lg:text-[0.9rem] lg:leading-relaxed">
             Cada rincón de Miravel lleva el nombre de una virtud y abre un
             escenario distinto para tu historia. Estos son los diez lugares
             principales del recorrido narrativo; el visor 360° suma cinco
@@ -54,7 +54,7 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:mt-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-8">
+        <div className="mv-stations-grid mt-10 grid grid-cols-1 gap-6 lg:mt-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[272px_minmax(0,1fr)] lg:gap-8">
           {/* Station list */}
           <div>
             <div className="mv-no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:h-full lg:flex-col lg:justify-between lg:gap-1 lg:overflow-visible lg:px-0 lg:pb-0">
@@ -148,13 +148,13 @@ export default function MiravelStations({ onOpenScene }: MiravelStationsProps) {
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-col justify-between gap-6 p-6 sm:p-8 lg:gap-4 lg:p-8">
+            <div className="mv-station-copy flex min-h-0 flex-col justify-between gap-6 p-6 sm:p-8 lg:gap-4 lg:p-8">
               <div>
                 <span className="inline-flex items-center gap-2 rounded-full bg-[#9DAF8B] px-3 py-1.5 text-[0.62rem] font-bold uppercase tracking-[0.18em] text-[#2B1D1A]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#2B1D1A]" />
                   {active.virtue}
                 </span>
-                <p className="mv-title mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.22] text-[#3F101B] lg:mt-4 lg:text-[1.55rem]">
+                <p className="mv-title mv-station-tagline mt-5 text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.22] text-[#3F101B] lg:mt-4 lg:text-[1.55rem]">
                   “{active.tagline}”
                 </p>
                 <div className="mv-rule my-5 lg:my-4" />
