@@ -1,5 +1,7 @@
 export type MiravelStatus = "disponible" | "apartado" | "vendido";
 
+export type MiravelMode = "client" | "advisor";
+
 export type MiravelView =
   | "masterplan"
   | "lotes"

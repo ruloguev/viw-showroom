@@ -25,7 +25,7 @@ import {
   MIRAVEL_STATUS_MAP,
   whatsappLink,
 } from "@/lib/miravel";
-import type { MiravelLot } from "@/types/miravel.types";
+import type { MiravelLot, MiravelMode } from "@/types/miravel.types";
 
 const FINANCING_TERMS = [12, 24, 36] as const;
 type FinancingTerm = (typeof FINANCING_TERMS)[number];
@@ -34,12 +34,14 @@ interface MiravelLotDrawerProps {
   lot: MiravelLot | null;
   onClose: () => void;
   onOpenModelHomePanorama?: () => void;
+  mode?: MiravelMode;
 }
 
 export default function MiravelLotDrawer({
   lot,
   onClose,
   onOpenModelHomePanorama,
+  mode = "client",
 }: MiravelLotDrawerProps) {
   const [selectedTerm, setSelectedTerm] = useState<FinancingTerm>(24);
   const [qrLotId, setQrLotId] = useState<string | null>(null);
@@ -167,9 +169,11 @@ export default function MiravelLotDrawer({
                 <p className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
                   Precio total MXN
                 </p>
-                <span className="mv-num rounded-full border border-[#D9B777]/40 px-2.5 py-0.5 text-[0.6rem] font-bold text-[#D9B777]">
-                  ×{lot.multiplier.toFixed(2)}
-                </span>
+                {mode === "advisor" ? (
+                  <span className="mv-num rounded-full border border-[#D9B777]/40 px-2.5 py-0.5 text-[0.6rem] font-bold text-[#D9B777]">
+                    ×{lot.multiplier.toFixed(2)}
+                  </span>
+                ) : null}
               </div>
               <p className="mv-num mt-2 text-[clamp(1.9rem,5vw,2.35rem)] leading-none text-[#F4EEDF]">
                 {formatMxn(lot.listPrice)}
@@ -244,6 +248,10 @@ export default function MiravelLotDrawer({
             </a>
           </div>
 
+          {mode === "advisor" ? (
+            <AdvisorFinancing lot={lot} selectedTerm={selectedTerm} />
+          ) : null}
+
           <div className="mv-rule my-5" />
 
           <dl className="grid grid-cols-2 gap-x-5 gap-y-4">
@@ -255,14 +263,18 @@ export default function MiravelLotDrawer({
               label="Zona"
               value={MIRAVEL_ZONE_LABELS[lot.zone]}
             />
-            <DetailRow
-              label="Precio base"
-              value={`${formatMxn(lot.basePricePerM2)} / m²`}
-            />
-            <DetailRow
-              label="Multiplicador"
-              value={`${lot.multiplier.toFixed(2)}× base`}
-            />
+            {mode === "advisor" ? (
+              <>
+                <DetailRow
+                  label="Precio base"
+                  value={`${formatMxn(lot.basePricePerM2)} / m²`}
+                />
+                <DetailRow
+                  label="Multiplicador"
+                  value={`${lot.multiplier.toFixed(2)}× base`}
+                />
+              </>
+            ) : null}
             <DetailRow
               label="Frente a lago"
               value={lot.lakefront ? "Sí · ribera" : "No · interior"}
@@ -384,6 +396,72 @@ function DetailRow({ label, value }: { label: string; value: string }) {
       <dd className="mt-1 text-[0.88rem] font-medium text-[#2B1D1A]">
         {value}
       </dd>
+    </div>
+  );
+}
+
+/**
+ * Advisor-only financing run generated on the fly from lot data.
+ * No PDF assets exist in the repo yet, so this produces a printable /
+ * downloadable corrida (open it and save as PDF, or download the file
+ * ready to send). Replace with real plan PDFs when they exist.
+ */
+function AdvisorFinancing({
+  lot,
+  selectedTerm,
+}: {
+  lot: MiravelLot;
+  selectedTerm: FinancingTerm;
+}) {
+  const downPayment = Math.round(lot.listPrice * 0.2);
+  const balance = lot.listPrice - downPayment;
+  const monthly = Math.round(balance / selectedTerm);
+
+  function corridaHtml() {
+    return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Corrida ${lot.id} · Miravel</title><style>body{font-family:Georgia,serif;background:#F4EEDF;color:#2B0D15;padding:48px}h1{letter-spacing:.08em}table{border-collapse:collapse;margin-top:24px}td{border-bottom:1px solid #D9B777;padding:10px 24px 10px 0}.n{text-align:right;font-variant-numeric:tabular-nums}small{color:#6B1E2E}</style></head><body><h1>MIRAVEL · Corrida financiera</h1><p>Lote ${lot.id} · ${lot.street} · ${formatArea(lot.areaM2)}</p><table><tr><td>Precio de lista</td><td class="n">${formatMxn(lot.listPrice)} MXN</td></tr><tr><td>Enganche (20%)</td><td class="n">${formatMxn(downPayment)} MXN</td></tr><tr><td>Saldo a financiar</td><td class="n">${formatMxn(balance)} MXN</td></tr><tr><td>Plazo</td><td class="n">${selectedTerm} meses</td></tr><tr><td>Mensualidad estimada</td><td class="n">${formatMxn(monthly)} MXN</td></tr></table><p><small>Corrida de demostración generada desde el showroom viw. Concepto ficticio, montos ilustrativos, no constituye oferta ni cotización vinculante. Tecnología diseñada por ULTEA.</small></p></body></html>`;
+  }
+
+  function download() {
+    const blob = new Blob([corridaHtml()], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `corrida-miravel-${lot.id}-${selectedTerm}meses.html`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function printPdf() {
+    const win = window.open("", "_blank");
+    if (!win) return;
+    win.document.write(corridaHtml());
+    win.document.close();
+    win.focus();
+    win.print();
+  }
+
+  return (
+    <div className="mt-4 rounded-2xl border border-[#3F101B]/30 bg-[#3F101B] p-4 text-[#F4EEDF]">
+      <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[#D9B777]">
+        Asesor · Corrida financiera
+      </p>
+      <dl className="mt-3 space-y-1.5 text-[0.8rem]">
+        <div className="flex justify-between"><dt>Enganche 20%</dt><dd className="mv-num">{formatMxn(downPayment)} MXN</dd></div>
+        <div className="flex justify-between"><dt>Saldo</dt><dd className="mv-num">{formatMxn(balance)} MXN</dd></div>
+        <div className="flex justify-between"><dt>{selectedTerm} mensualidades</dt><dd className="mv-num font-bold text-[#D9B777]">{formatMxn(monthly)} MXN</dd></div>
+      </dl>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={printPdf} className="rounded-full bg-[#D9B777] px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#2B0D15] hover:bg-[#F4EEDF]">
+          PDF / Imprimir
+        </button>
+        <button type="button" onClick={download} className="rounded-full border border-[#D9B777]/50 px-3 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] text-[#D9B777] hover:bg-[#D9B777]/15">
+          Descargar corrida
+        </button>
+      </div>
+      <p className="mt-2 text-[0.68rem] leading-relaxed text-[#F4EEDF]/55">
+        Generada al vuelo desde los datos del lote, lista para enviar. Cuando
+        existan PDFs de planes reales, se enlazan aquí.
+      </p>
     </div>
   );
 }

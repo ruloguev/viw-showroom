@@ -56,6 +56,7 @@ interface MiravelMasterplanProps {
   onExploreLots: () => void;
   onOpenAdmin: () => void;
   onOpenModelHomePanorama: () => void;
+  mode?: import("@/types/miravel.types").MiravelMode;
 }
 
 function clamp(value: number, min: number, max: number) {
@@ -72,6 +73,7 @@ export default function MiravelMasterplan({
   onSelectLot,
   onExploreLots,
   onOpenModelHomePanorama,
+  mode = "client",
 }: MiravelMasterplanProps) {
   const [showStations, setShowStations] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -757,6 +759,7 @@ export default function MiravelMasterplan({
                 superficie
               </p>
             </div>
+            {mode === "advisor" ? (
             <div className="col-span-2 border-t border-[#B5893F]/22 pt-2.5">
               <p className="mv-num mv-soft-shadow text-[1.3rem] leading-none text-[#D9B777]">
                 {formatCompactMxn(visibleRevenue)}
@@ -765,6 +768,7 @@ export default function MiravelMasterplan({
                 valor de lista en filtro (MXN)
               </p>
             </div>
+            ) : null}
           </div>
         </div>
 
