@@ -1030,7 +1030,9 @@ export default function MiravelMasterplan({
       >
         <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E8862E] text-[#2B0D15] group-hover:bg-[#2B0D15] group-hover:text-[#E8862E] md:h-8 md:w-8">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#E8862E] opacity-35" />
-          <span className="relative text-[0.6rem] md:text-[0.72rem]">▶</span>
+          <svg viewBox="0 0 12 12" className="relative ml-0.5 h-2.5 w-2.5 md:h-3 md:w-3" aria-hidden="true">
+            <path d="M3 1.5v9l7.5-4.5z" fill="#FFFFFF" />
+          </svg>
         </span>
         <span className="text-[0.68rem] font-bold uppercase tracking-[0.08em] md:hidden">
           Casa muestra 360°
