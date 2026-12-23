@@ -45,14 +45,14 @@ export const MIRAVEL_NAV_ITEMS: MiravelNavItem[] = [
     label: "Rincones",
     shortLabel: "Rincones",
     index: "04",
-    icon: Sparkles,
+    icon: Trees,
   },
   {
     id: "amenidades",
     label: "Amenidades",
     shortLabel: "Amenidades",
     index: "05",
-    icon: Trees,
+    icon: Sparkles,
   },
   {
     id: "ubicacion",
