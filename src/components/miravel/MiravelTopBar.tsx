@@ -8,9 +8,10 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import MiravelAudioToggle from "@/components/miravel/MiravelAudioToggle";
-import MiravelLogo from "@/components/miravel/MiravelLogo";
+import MiravelLogo, {
+  MIRAVEL_PLACE_LINE,
+} from "@/components/miravel/MiravelLogo";
 import { MIRAVEL_NAV_ITEMS } from "@/components/miravel/MiravelSideRail";
-import { MIRAVEL_PROJECT } from "@/data/miravel";
 import { formatCompactMxn, whatsappLink } from "@/lib/miravel";
 import type { MiravelView } from "@/types/miravel.types";
 
@@ -73,7 +74,7 @@ export default function MiravelTopBar({
               Showroom interactivo
             </p>
             <p className="mt-1 truncate text-[0.74rem] font-medium text-[#F4EEDF]/82">
-              {MIRAVEL_PROJECT.location}
+              {MIRAVEL_PLACE_LINE}
             </p>
           </div>
 
@@ -228,7 +229,7 @@ export default function MiravelTopBar({
 
               <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#B5893F]/24 pt-4">
                 <p className="text-[0.66rem] leading-relaxed text-[#F4EEDF]/34">
-                  {MIRAVEL_PROJECT.location} · Proyecto conceptual
+                  {MIRAVEL_PLACE_LINE} · Proyecto conceptual
                 </p>
                 <button
                   type="button"

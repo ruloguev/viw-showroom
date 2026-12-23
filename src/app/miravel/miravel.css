@@ -465,15 +465,83 @@
 
 @media (min-width: 768px) {
   .mv-view-inner {
-    padding: 100px 1.5rem 3rem 100px;
+    /* Clears the labeled side rail (left-4 + ~72px wide) with breathing room
+       so its always-visible short labels never sit over view text. */
+    padding: 100px 1.5rem 3rem 116px;
   }
 }
 
 @media (min-width: 1024px) {
   .mv-view-inner {
-    padding-left: 116px;
+    padding-left: 132px;
     padding-right: 2.5rem;
   }
+}
+
+/*
+ * Image placeholder while a cover loads: same frame as the final image
+ * (the frame keeps its aspect ratio), deep-wine gradient with a subtle
+ * shimmer sweep instead of a blank/white box.
+ */
+.mv-img-skeleton {
+  background:
+    radial-gradient(
+      ellipse at 78% 18%,
+      rgba(217, 183, 119, 0.22),
+      transparent 55%
+    ),
+    linear-gradient(150deg, #4a1624 0%, #2b0d15 55%, #1b070d 100%);
+  overflow: hidden;
+}
+
+/* Keep the shimmer behind the image/overlays/captions once they paint. */
+.mv-img-skeleton > * {
+  z-index: 1;
+}
+
+.mv-img-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 32%,
+    rgba(244, 238, 223, 0.09) 48%,
+    rgba(217, 183, 119, 0.13) 52%,
+    transparent 68%
+  );
+  transform: translateX(-110%);
+  animation: mv-skeleton-shimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes mv-skeleton-shimmer {
+  0% {
+    transform: translateX(-110%);
+  }
+  60%,
+  100% {
+    transform: translateX(110%);
+  }
+}
+
+/* Elegant soft shadow that lifts subtitles/statistics over imagery or
+   textured backgrounds without a heavy drop shadow. */
+.mv-soft-shadow {
+  text-shadow:
+    0 1px 2px rgba(27, 7, 13, 0.42),
+    0 2px 14px rgba(27, 7, 13, 0.38);
+}
+
+/*
+ * Miravel exposes a single VR access ("Entrar en VR" in the viewer).
+ * Hide any default XR button a WebXR helper might inject into the DOM
+ * (e.g. three.js VRButton's #VRButton, "ENTER VR") so it never shows up
+ * as a second, duplicate access inside Miravel. Scoped to Miravel only;
+ * other projects keep whatever their viewer renders.
+ */
+.miravel-theme #VRButton {
+  display: none !important;
 }
 
 .mv-lot-path {

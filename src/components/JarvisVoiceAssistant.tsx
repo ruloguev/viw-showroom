@@ -33,6 +33,15 @@ interface JarvisVoiceAssistantProps {
   variant?: "floating" | "inline";
   /** Optional wrapper classes (e.g. responsive visibility). */
   className?: string;
+  /**
+   * Premium preview (maqueta conectable): shows an honest
+   * "Premium · En preparación" panel instead of listening/answering.
+   * Defaults to true for the Miravel endpoint, whose voice assistant is a
+   * paid premium feature that is not connected yet; pass `false` once it is
+   * enabled to restore the live flow without touching the API route.
+   * Madreceiba/Zpyra keep the live assistant.
+   */
+  premiumPreview?: boolean;
 }
 
 interface SpeechRecognitionEventLike {
@@ -90,8 +99,23 @@ export default function JarvisVoiceAssistant({
   theme: themeOverrides,
   variant = "floating",
   className = "",
+  premiumPreview,
 }: JarvisVoiceAssistantProps) {
   const theme = { ...DEFAULT_THEME, ...themeOverrides };
+  const isPremiumPreview =
+    premiumPreview ?? endpoint === "/api/miravel-jarvis";
+  const [premiumOpen, setPremiumOpen] = useState(false);
+  const premiumCloseRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!isPremiumPreview || !premiumOpen) return;
+    premiumCloseRef.current?.focus();
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setPremiumOpen(false);
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isPremiumPreview, premiumOpen]);
   const [status, setStatus] = useState<JarvisStatus>("idle");
   const [transcript, setTranscript] = useState("");
   const [manualText, setManualText] = useState("");
@@ -275,6 +299,141 @@ export default function JarvisVoiceAssistant({
       <line x1="12" y1="18" x2="12" y2="22" />
     </svg>
   );
+
+  if (isPremiumPreview) {
+    const premiumPanel = premiumOpen ? (
+      <div
+        role="dialog"
+        aria-modal="false"
+        aria-label={`${assistantLabel}: funcionalidad premium en preparación`}
+        className={
+          variant === "inline"
+            ? "fixed inset-x-4 top-[76px] z-[60] mx-auto w-[min(340px,calc(100vw-2rem))] rounded-3xl p-5 backdrop-blur-xl"
+            : "absolute bottom-full left-0 mb-3 w-[min(340px,calc(100vw-2rem))] rounded-3xl p-5 backdrop-blur-xl"
+        }
+        style={{
+          border: `1px solid ${theme.border}`,
+          background: theme.surface,
+          color: theme.text,
+          boxShadow: `0 24px 60px rgba(0, 0, 0, 0.45), 0 0 32px ${theme.accent}26`,
+        }}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p
+              className="text-[8px] font-bold uppercase tracking-[0.18em]"
+              style={{ color: theme.accent }}
+            >
+              Premium · En preparación
+            </p>
+            <p className="mt-1.5 text-[15px] font-semibold leading-snug">
+              {assistantLabel} por voz
+            </p>
+          </div>
+          <button
+            ref={premiumCloseRef}
+            type="button"
+            onClick={() => setPremiumOpen(false)}
+            aria-label="Cerrar panel del asistente premium"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[12px] transition-opacity hover:opacity-100 focus-visible:outline-none focus-visible:ring-2"
+            style={
+              {
+                borderColor: theme.border,
+                color: theme.text,
+                opacity: 0.75,
+                "--tw-ring-color": theme.accent,
+              } as React.CSSProperties
+            }
+          >
+            ✕
+          </button>
+        </div>
+        <p className="mt-2.5 text-[12px] leading-relaxed opacity-80">
+          Es una funcionalidad premium de pago y todavía no está conectada:
+          por ahora no escucha ni responde. Esta es la maqueta de cómo se
+          verá cuando se active para este showroom.
+        </p>
+        <p
+          className="mt-4 text-[8px] font-bold uppercase tracking-[0.16em]"
+          style={{ color: theme.muted }}
+        >
+          Ejemplos de lo que podrás pedir
+        </p>
+        <ul className="mt-2 flex flex-wrap gap-1.5" aria-hidden="true">
+          {[
+            "Lotes frente al lago",
+            "Llévame al Muelle de los Susurros",
+            "¿Cuánto cuesta el lote 19?",
+          ].map((example) => (
+            <li
+              key={example}
+              className="rounded-full border px-2.5 py-1 text-[10px] opacity-70"
+              style={{ borderColor: theme.border }}
+            >
+              “{example}”
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null;
+
+    const premiumButton = (sizeClass: string, iconClass: string) => (
+      <button
+        type="button"
+        onClick={() => setPremiumOpen((open) => !open)}
+        aria-haspopup="dialog"
+        aria-expanded={premiumOpen}
+        aria-label={`${assistantLabel}: funcionalidad premium en preparación`}
+        title={`${assistantLabel} · Premium · En preparación`}
+        className={`relative flex items-center justify-center rounded-full border backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 ${sizeClass}`}
+        style={
+          {
+            borderColor: premiumOpen ? theme.accent : theme.border,
+            background: premiumOpen ? `${theme.accent}2e` : theme.surface,
+            color: theme.accent,
+            boxShadow: `0 0 20px ${theme.accent}40`,
+            "--tw-ring-color": theme.accent,
+          } as React.CSSProperties
+        }
+      >
+        {micIcon(iconClass)}
+        <span
+          aria-hidden="true"
+          className="absolute -right-1 -top-1 flex h-3.5 w-3.5 items-center justify-center rounded-full text-[7px] font-black"
+          style={{ background: theme.accent, color: "#2B0D15" }}
+        >
+          ★
+        </span>
+      </button>
+    );
+
+    if (variant === "inline") {
+      return (
+        <div className={`relative flex items-center ${className}`}>
+          {premiumButton("h-9 w-9", "h-4 w-4")}
+          {premiumPanel}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        className={`fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-2 md:bottom-6 ${className}`}
+      >
+        {premiumPanel}
+        {premiumButton("h-12 w-12", "h-5 w-5")}
+        <span
+          className="text-center text-[8px] uppercase leading-relaxed tracking-[0.14em]"
+          style={{ color: theme.muted }}
+        >
+          {assistantLabel}
+          <span className="block" style={{ color: theme.accent }}>
+            Premium · En preparación
+          </span>
+        </span>
+      </div>
+    );
+  }
 
   if (variant === "inline") {
     return (

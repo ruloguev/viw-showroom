@@ -48,6 +48,32 @@ interface Panorama360VRProps {
   extraActions?: React.ReactNode;
   /** When true, the scene rail scrolls horizontally with fixed-width cards. */
   scrollableRail?: boolean;
+  /**
+   * Shows the viewer's own "Entrar en VR" access. Defaults to true so other
+   * projects keep it; a host that already exposes its own single VR entry
+   * (or wants exactly one VR access in its UI) can pass false to avoid a
+   * duplicated VR button. Exiting an active session stays available.
+   */
+  showVRButton?: boolean;
+  /**
+   * Loading/transition cover palette. "wine" is Miravel's dark-wine +
+   * gold-glow treatment; "dark" keeps the neutral shared look.
+   */
+  loadingTheme?: "wine" | "dark";
+}
+
+const BASE_FOV = 78;
+/** FOV at the end of the point-to-point push-in toward a clicked ring. */
+const TRAVEL_ZOOM_FOV = 54;
+/** FOV the destination panorama opens with before easing back to base. */
+const TRAVEL_ARRIVAL_FOV = 64;
+
+function shortestAngleDelta(from: number, to: number) {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
+}
+
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
 type RotationTarget = {
@@ -82,6 +108,8 @@ export default function Panorama360VR({
   compactUI = false,
   extraActions,
   scrollableRail = false,
+  showVRButton = true,
+  loadingTheme = "dark",
 }: Panorama360VRProps) {
   const accentStyle = accent
     ? ({ "--color-viw-accent": accent } as React.CSSProperties)
@@ -99,13 +127,31 @@ export default function Panorama360VR({
     lastY: 0,
   });
   const dragDistance = useRef(0);
-  const transitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const transitionTimers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const transitionRaf = useRef<number | null>(null);
+  const transitioningRef = useRef(false);
+  /** Animated camera FOV target, consumed inside the Canvas. */
+  const fovTarget = useRef(BASE_FOV);
+  /**
+   * Arrival yaw for a point-to-point trip, consumed by the scene-change
+   * effect below instead of the destination's default initialYaw.
+   */
+  const arrivalYawRef = useRef<number | null>(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const railRef = useRef<HTMLDivElement>(null);
   const [hasInteracted, setHasInteracted] = useState(false);
   const [ready, setReady] = useState(false);
-  const [blackout, setBlackout] = useState(false);
+  /** Real panorama texture count reported by THREE's loading manager. */
+  const [loadProgress, setLoadProgress] = useState<{
+    loaded: number;
+    total: number;
+  } | null>(null);
+  /** Destination cover shown while crossfading between panoramas. */
+  const [transitionCover, setTransitionCover] = useState<{
+    scene: Scene360;
+    visible: boolean;
+  } | null>(null);
   const [supportsVR, setSupportsVR] = useState(false);
   const [enteringVR, setEnteringVR] = useState(false);
   const [vrActive, setVrActive] = useState(false);
@@ -119,10 +165,29 @@ export default function Panorama360VR({
   const activeInitialYaw = activeScene.initialYaw;
   useEffect(() => {
     rotationTarget.current = {
-      yaw: activeInitialYaw,
+      yaw: arrivalYawRef.current ?? activeInitialYaw,
       pitch: 0,
     };
+    arrivalYawRef.current = null;
   }, [activeSceneId, activeInitialYaw]);
+
+  // Honest loading progress: count panorama textures as THREE finishes
+  // them. TextureLoader uses the default loading manager, so its
+  // onProgress reports real loaded/total items (no invented percentage).
+  useEffect(() => {
+    if (ready) return;
+    const manager = THREE.DefaultLoadingManager;
+    const previous = manager.onProgress;
+    manager.onProgress = (_url, loaded, total) => {
+      previous?.(_url, loaded, total);
+      if (total > 0) {
+        setLoadProgress({ loaded: Math.min(loaded, total), total });
+      }
+    };
+    return () => {
+      manager.onProgress = previous;
+    };
+  }, [ready]);
 
   useEffect(() => {
     if (!scrollableRail) return;
@@ -198,12 +263,16 @@ export default function Panorama360VR({
 
   useEffect(() => {
     return () => {
-      if (transitionTimer.current) clearTimeout(transitionTimer.current);
+      transitionTimers.current.forEach(clearTimeout);
+      if (transitionRaf.current !== null) {
+        cancelAnimationFrame(transitionRaf.current);
+      }
     };
   }, []);
 
   function handlePointerDown(event: React.PointerEvent<HTMLElement>) {
     if (event.button !== 0) return;
+    if (transitioningRef.current) return;
     const target = event.target as HTMLElement;
     if (target.closest("[data-ui='true']")) return;
 
@@ -217,15 +286,110 @@ export default function Panorama360VR({
     setHasInteracted(true);
   }
 
-  function transitionToScene(sceneId: string) {
-    if (sceneId === activeSceneId) return;
-    if (transitionTimer.current) clearTimeout(transitionTimer.current);
+  /**
+   * Scene change with cover crossfade. When it comes from a clicked ring
+   * (`viaHotspot`), it becomes a point-to-point trip: the view first
+   * centers the ring and pushes in (FOV closes), the destination cover
+   * fades in briefly, and the new panorama opens facing the direction of
+   * travel — derived from the destination's calibrated reciprocal ring
+   * back to the origin (facing travel = opposite of looking back at the
+   * origin) — then the FOV eases back open. Rail/keyboard navigation
+   * keeps the normal cover crossfade and the destination's initialYaw.
+   */
+  function transitionToScene(sceneId: string, viaHotspot?: Hotspot) {
+    if (sceneId === activeSceneId || transitioningRef.current) return;
+    const destination = scenes[getSceneIndex(scenes, sceneId)];
+    const origin = activeScene;
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const travel = Boolean(viaHotspot) && !reducedMotion && !vrActive;
 
-    setBlackout(true);
-    transitionTimer.current = setTimeout(() => {
+    transitioningRef.current = true;
+    transitionTimers.current.forEach(clearTimeout);
+    transitionTimers.current = [];
+    const later = (ms: number, fn: () => void) => {
+      transitionTimers.current.push(setTimeout(fn, ms));
+    };
+
+    const swapScene = () => {
+      if (travel) {
+        // Calibrated bearing back to the origin, from the destination's
+        // own ring for it (position already includes northOffset and any
+        // per-destination bearing override). A ring at local angle φ is
+        // centered when group yaw = φ, so facing the direction of travel
+        // (origin behind you) is φ + π. No reciprocal ring → fall back to
+        // the destination's normal initialYaw.
+        const backRing = destination.hotspots.find(
+          (hotspot) => hotspot.targetSceneId === origin.id,
+        );
+        if (backRing) {
+          const [bx, , bz] = backRing.position;
+          arrivalYawRef.current = Math.atan2(bx, -bz) + Math.PI;
+        }
+        fovTarget.current = TRAVEL_ARRIVAL_FOV;
+      }
       onSceneChange(sceneId);
-      setBlackout(false);
-    }, 220);
+      setTransitionCover({ scene: destination, visible: false });
+      if (travel) {
+        // Reopen the FOV gently as the cover lifts: deceleration feel.
+        const start = performance.now();
+        const reopen = (now: number) => {
+          const t = Math.min(1, (now - start) / 750);
+          fovTarget.current =
+            TRAVEL_ARRIVAL_FOV +
+            (BASE_FOV - TRAVEL_ARRIVAL_FOV) * easeInOutCubic(t);
+          if (t < 1) {
+            transitionRaf.current = requestAnimationFrame(reopen);
+          }
+        };
+        transitionRaf.current = requestAnimationFrame(reopen);
+      }
+      later(420, () => {
+        setTransitionCover(null);
+        transitioningRef.current = false;
+      });
+    };
+
+    if (!travel || !viaHotspot) {
+      setTransitionCover({ scene: destination, visible: true });
+      later(240, swapScene);
+      return;
+    }
+
+    // Push-in: center the clicked ring (shortest arc) while closing FOV.
+    const [hx, hy, hz] = viaHotspot.position;
+    const ringYaw = Math.atan2(hx, -hz);
+    const ringPitch = THREE.MathUtils.clamp(
+      Math.atan2(-hy, Math.hypot(hx, hz)),
+      -0.35,
+      0.35,
+    );
+    const fromYaw = rotationTarget.current.yaw;
+    const yawDelta = shortestAngleDelta(fromYaw, ringYaw);
+    const fromPitch = rotationTarget.current.pitch;
+    const zoomMs = 680;
+    const start = performance.now();
+    const pushIn = (now: number) => {
+      const t = Math.min(1, (now - start) / zoomMs);
+      const eased = easeInOutCubic(t);
+      rotationTarget.current = {
+        yaw: fromYaw + yawDelta * eased,
+        pitch: fromPitch + (ringPitch - fromPitch) * eased,
+      };
+      fovTarget.current =
+        BASE_FOV + (TRAVEL_ZOOM_FOV - BASE_FOV) * eased;
+      if (t < 1) {
+        transitionRaf.current = requestAnimationFrame(pushIn);
+      }
+    };
+    transitionRaf.current = requestAnimationFrame(pushIn);
+
+    // Brief cover fade at the end of the push-in, then swap underneath it.
+    later(zoomMs - 140, () =>
+      setTransitionCover({ scene: destination, visible: true }),
+    );
+    later(zoomMs + 160, swapScene);
   }
 
   function resetView() {
@@ -263,6 +427,13 @@ export default function Panorama360VR({
     }
   }
 
+  const isWine = loadingTheme === "wine";
+  const coverBg = isWine ? "#2B0D15" : "#171815";
+  const glowAccent = accent ?? "#5CE1E6";
+  const loadPct = loadProgress
+    ? Math.round((loadProgress.loaded / loadProgress.total) * 100)
+    : null;
+
   return (
     <section
       className={`relative h-full w-full select-none overflow-hidden bg-[#171815] ${
@@ -274,7 +445,7 @@ export default function Panorama360VR({
     >
       <div className="absolute inset-0">
         <Canvas
-          camera={{ position: [0, 0, 0], fov: 78, near: 0.05, far: 2000 }}
+          camera={{ position: [0, 0, 0], fov: BASE_FOV, near: 0.05, far: 2000 }}
           dpr={[1, 1.75]}
           flat
           gl={{ antialias: true, powerPreference: "high-performance" }}
@@ -291,6 +462,7 @@ export default function Panorama360VR({
               rotationTarget={rotationTarget}
               dragDistance={dragDistance}
               onNavigate={transitionToScene}
+              fovTarget={fovTarget}
               onReady={handleReady}
               accent={accent}
               focusedHotspotId={focusedHotspotId}
@@ -342,7 +514,7 @@ export default function Panorama360VR({
         className="absolute right-3 top-[88px] z-30 flex items-center gap-1.5 md:right-5 md:top-[112px]"
       >
         {extraActions}
-        {supportsVR || vrActive ? (
+        {(showVRButton && supportsVR) || vrActive ? (
           <button
             type="button"
             onClick={vrActive ? exitVR : enterVR}
@@ -498,24 +670,102 @@ export default function Panorama360VR({
         </div>
       </div>
 
+      {/* Transition cover: destination still crossfades over the panorama
+          instead of a black flash; coordinates with the travel zoom. */}
       <div
-        className={`pointer-events-none absolute inset-0 z-40 bg-[#0f100e] transition-opacity duration-300 ${
-          blackout ? "opacity-90" : "opacity-0"
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-40 transition-opacity duration-300 ${
+          transitionCover?.visible ? "opacity-100" : "opacity-0"
         }`}
-      />
+        style={{ background: coverBg }}
+      >
+        {transitionCover?.scene.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={transitionCover.scene.cover}
+            alt=""
+            draggable={false}
+            className="h-full w-full scale-105 object-cover opacity-80"
+          />
+        ) : null}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isWine
+              ? "linear-gradient(to top, rgba(43,13,21,0.88), rgba(43,13,21,0.25) 55%, rgba(43,13,21,0.55))"
+              : "linear-gradient(to top, rgba(15,16,14,0.85), rgba(15,16,14,0.25) 55%, rgba(15,16,14,0.5))",
+          }}
+        />
+      </div>
 
+      {/* Initial loading: static cover of the stop, gold glow progress bar
+          over dark wine, honest texture count. Never a bare dark screen. */}
       <div
-        className={`pointer-events-none absolute inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-[#171815] transition-opacity duration-700 ${
+        role={ready ? undefined : "status"}
+        aria-live={ready ? undefined : "polite"}
+        aria-hidden={ready}
+        className={`pointer-events-none absolute inset-0 z-50 overflow-hidden transition-opacity duration-700 ${
           ready ? "opacity-0" : "opacity-100"
         }`}
+        style={{ background: coverBg }}
       >
-        <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-white/10">
-          <span className="absolute inset-0 animate-spin-slow rounded-full border border-dashed border-viw-accent/25" />
-          <span className="h-1.5 w-1.5 rounded-full bg-viw-accent shadow-[0_0_16px_rgba(92,225,230,0.8)]" />
+        {activeScene.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={activeScene.cover}
+            alt=""
+            draggable={false}
+            className="animate-slow-zoom absolute inset-0 h-full w-full object-cover opacity-75"
+          />
+        ) : null}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isWine
+              ? "linear-gradient(to top, rgba(43,13,21,0.94) 8%, rgba(43,13,21,0.35) 52%, rgba(43,13,21,0.62))"
+              : "linear-gradient(to top, rgba(23,24,21,0.94) 8%, rgba(23,24,21,0.35) 52%, rgba(23,24,21,0.62))",
+          }}
+        />
+        <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-6 pb-16 text-center">
+          <p
+            className="text-[8px] font-bold uppercase tracking-[0.22em]"
+            style={{ color: glowAccent }}
+          >
+            {String(activeIndex + 1).padStart(2, "0")} /{" "}
+            {String(scenes.length).padStart(2, "0")} · {activeScene.shortName}
+          </p>
+          <p className="font-display text-[20px] font-medium tracking-[-0.03em] text-white/90">
+            {activeScene.name}
+          </p>
+          <div
+            role="progressbar"
+            aria-label="Carga del recorrido 360"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={loadPct ?? undefined}
+            className="relative h-[3px] w-[min(320px,72vw)] overflow-hidden rounded-full bg-white/14"
+          >
+            <div
+              className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ease-out"
+              style={{
+                width: loadPct !== null ? `${loadPct}%` : "38%",
+                background: `linear-gradient(90deg, ${glowAccent}99, ${glowAccent}, #FFF3D6)`,
+                boxShadow: `0 0 14px ${glowAccent}, 0 0 4px ${glowAccent}`,
+              }}
+            >
+              <span className="absolute inset-0 animate-pulse bg-white/35" />
+            </div>
+            {loadPct === null ? (
+              <span className="absolute inset-y-0 w-1/3 animate-[panoramaShimmer_1.4s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+            ) : null}
+          </div>
+          <style>{`@keyframes panoramaShimmer { from { transform: translateX(-110%);} to { transform: translateX(320%);} }`}</style>
+          <p className="text-[8px] font-medium uppercase tracking-[0.18em] text-white/45">
+            {loadProgress
+              ? `Cargando panoramas · ${loadProgress.loaded}/${loadProgress.total}`
+              : "Preparando recorrido inmersivo"}
+          </p>
         </div>
-        <p className="text-[8px] font-medium uppercase tracking-[0.18em] text-white/30">
-          Preparando recorrido inmersivo
-        </p>
       </div>
 
       {activeScene.hotspots.some(
@@ -533,7 +783,7 @@ export default function Panorama360VR({
                 type="button"
                 onFocus={() => setFocusedHotspotId(hotspot.id)}
                 onBlur={() => setFocusedHotspotId(null)}
-                onClick={() => transitionToScene(hotspot.targetSceneId)}
+                onClick={() => transitionToScene(hotspot.targetSceneId, hotspot)}
                 className="sr-only rounded-full border border-[#D9B777]/70 bg-[#3F101B]/92 px-3 py-1.5 text-[10px] font-semibold text-[#F4EEDF] backdrop-blur-md focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-[#D9B777]"
               >
                 Ir a {hotspot.label}
@@ -643,6 +893,7 @@ function PanoramaScene({
   rotationTarget,
   dragDistance,
   onNavigate,
+  fovTarget,
   onReady,
   accent,
   focusedHotspotId,
@@ -651,7 +902,8 @@ function PanoramaScene({
   activeIndex: number;
   rotationTarget: { current: RotationTarget };
   dragDistance: { current: number };
-  onNavigate: (sceneId: string) => void;
+  onNavigate: (sceneId: string, viaHotspot?: Hotspot) => void;
+  fovTarget: { current: number };
   onReady: () => void;
   accent?: string;
   focusedHotspotId?: string | null;
@@ -676,6 +928,20 @@ function PanoramaScene({
 
   useFrame(({ gl, camera }, delta) => {
     const isImmersive = gl.xr.isPresenting;
+
+    // Point-to-point travel zoom (flat screen only; never touch the XR
+    // camera). The parent animates fovTarget; ease toward it here.
+    if (!isImmersive && camera instanceof THREE.PerspectiveCamera) {
+      const nextFov = THREE.MathUtils.lerp(
+        camera.fov,
+        fovTarget.current,
+        1 - Math.exp(-10 * delta),
+      );
+      if (Math.abs(nextFov - camera.fov) > 0.01) {
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
+      }
+    }
 
     // Desktop: the panorama (and its hotspots) rotates around the fixed camera.
     if (desktopGroup.current) {
@@ -777,7 +1043,7 @@ function SceneHotspot({
   hotspot: Hotspot;
   index: number;
   dragDistance: { current: number };
-  onNavigate: (sceneId: string) => void;
+  onNavigate: (sceneId: string, viaHotspot?: Hotspot) => void;
   accent?: string;
   accentRgb: string;
   forceHovered?: boolean;
@@ -945,7 +1211,7 @@ function SceneHotspot({
         if (!isSelectionWinner(event)) return;
         event.stopPropagation();
         if (dragDistance.current > 8) return;
-        onNavigate(hotspot.targetSceneId);
+        onNavigate(hotspot.targetSceneId, hotspot);
       }}
     >
       {isMiravel ? (

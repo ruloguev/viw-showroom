@@ -128,9 +128,23 @@ const PanoramaViewer = dynamic(
   },
 );
 
+function MiravelUlteaBadge() {
+  return (
+    <p className="pointer-events-none fixed bottom-1.5 right-4 z-30 hidden select-none items-center gap-1.5 rounded-full border border-[#D9B777]/28 bg-[#2B0D15]/58 px-3 py-1 text-[0.58rem] font-medium tracking-[0.08em] text-[#F4EEDF]/74 shadow-[0_10px_30px_rgba(20,5,10,0.28)] backdrop-blur-md md:inline-flex md:right-5">
+      Concepto imaginado
+      <span aria-hidden="true" className="text-[#D9B777]/80">
+        ·
+      </span>
+      Tecnología diseñada por
+      <span className="font-bold tracking-[0.14em] text-[#D9B777]">
+        ULTEA
+      </span>
+    </p>
+  );
+}
+
 export default function MiravelPage() {
   const { lots } = useMiravelInventory();
-  const { startFromGesture } = useMiravelAudio();
 
   const [showLobby, setShowLobby] = useState(true);
   const [view, setView] = useState<MiravelView>("masterplan");
@@ -240,8 +254,8 @@ export default function MiravelPage() {
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const handleCloseDisclaimer = useCallback(() => {
-    // User gesture directly unlocks background audio in Chrome / Safari.
-    startFromGesture();
+    // Music unlocks on first genuine interaction (see MiravelAudioContext);
+    // closing this modal must not start it.
     setDisclaimerOpen(false);
     setRequirePreload(false);
     didPreloadRef.current = true;
@@ -250,7 +264,7 @@ export default function MiravelPage() {
     } catch {
       // localStorage can be unavailable.
     }
-  }, [startFromGesture]);
+  }, []);
 
   const handleOpenDisclaimer = useCallback(() => {
     setRequirePreload(!didPreloadRef.current && showLobby);
@@ -493,6 +507,7 @@ export default function MiravelPage() {
           onExploreLots={handleExploreLots}
           onOpenDisclaimer={handleOpenDisclaimer}
         />
+        <MiravelUlteaBadge />
         {sharedOverlays}
       </div>
     );
@@ -573,6 +588,8 @@ export default function MiravelPage() {
           ) : null}
         </div>
       </main>
+
+      {view !== "ubicacion" ? <MiravelUlteaBadge /> : null}
 
       <MiravelLotDrawer
         lot={selectedLot}

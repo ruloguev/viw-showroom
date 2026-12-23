@@ -207,6 +207,7 @@ export default function MiravelTour({
           eyebrow="Recorrido virtual · 15 paradas"
           heading="360°"
           scrollableRail
+          loadingTheme="wine"
           extraActions={
             <button
               type="button"

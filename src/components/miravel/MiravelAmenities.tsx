@@ -5,8 +5,80 @@ import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { MIRAVEL_AMENITIES } from "@/data/miravel";
 
+type Amenity = (typeof MIRAVEL_AMENITIES)[number];
+
+function AmenityCard({
+  amenity,
+  index,
+  featured,
+  onOpen,
+}: {
+  amenity: Amenity;
+  index: number;
+  featured: boolean;
+  onOpen: () => void;
+}) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`mv-img-skeleton group relative overflow-hidden rounded-[22px] border border-[#B5893F]/28 text-left ${
+        featured
+          ? "col-span-2 row-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[420px]"
+          : "aspect-[4/3]"
+      }`}
+    >
+      <Image
+        src={amenity.image}
+        alt={`${amenity.name}, Miravel`}
+        fill
+        sizes={
+          featured
+            ? "(max-width: 1024px) 100vw, 50vw"
+            : "(max-width: 640px) 50vw, 25vw"
+        }
+        ref={(node) => {
+          // Cached images can finish before onLoad is attached.
+          if (node?.complete && node.naturalWidth > 0) setLoaded(true);
+        }}
+        onLoad={() => setLoaded(true)}
+        className={`object-cover transition-[opacity,transform] duration-[1200ms] ease-out group-hover:scale-[1.06] ${
+          loaded ? "opacity-100" : "opacity-0"
+        }`}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#1B070D]/92 via-[#1B070D]/18 to-transparent" />
+
+      <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/45 text-[#F4EEDF] opacity-100 backdrop-blur-md transition-colors group-hover:border-[#D9B777] group-hover:bg-[#D9B777] group-hover:text-[#3F101B] sm:opacity-0 sm:group-hover:opacity-100">
+        <Expand className="h-3.5 w-3.5" />
+      </span>
+
+      <span className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
+        <span className="mv-soft-shadow block text-[0.58rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
+          {String(index + 1).padStart(2, "0")} · {amenity.category}
+        </span>
+        <span
+          className={`mv-title mv-soft-shadow mt-1.5 block leading-tight text-[#F4EEDF] ${
+            featured
+              ? "text-[clamp(1.5rem,2.6vw,2.2rem)]"
+              : "text-[clamp(1rem,1.5vw,1.25rem)]"
+          }`}
+        >
+          {amenity.name}
+        </span>
+        {featured ? (
+          <span className="mv-soft-shadow mt-2.5 hidden max-w-[420px] text-[0.84rem] leading-relaxed text-[#F4EEDF]/78 sm:block">
+            {amenity.description}
+          </span>
+        ) : null}
+      </span>
+    </button>
+  );
+}
+
 export default function MiravelAmenities() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [loadedLightboxId, setLoadedLightboxId] = useState<string | null>(null);
   const total = MIRAVEL_AMENITIES.length;
   const active = openIndex !== null ? MIRAVEL_AMENITIES[openIndex] : null;
 
@@ -58,7 +130,7 @@ export default function MiravelAmenities() {
               <br />
               <span className="text-[#D9B777]">para volver a estar.</span>
             </h2>
-            <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#F4EEDF]/66">
+            <p className="mv-body mv-soft-shadow mt-4 max-w-[620px] text-[0.98rem] text-[#F4EEDF]/78">
               La Casa de las Virtudes reúne el encuentro, la cultura y la mesa;
               el lago, el muelle y el bosque completan el paisaje cotidiano.
               Toca una imagen para verla completa.
@@ -67,20 +139,20 @@ export default function MiravelAmenities() {
 
           <div className="grid grid-cols-3 gap-x-6 gap-y-2 lg:text-right">
             <div>
-              <p className="mv-num text-[1.6rem] leading-none text-[#D9B777]">11</p>
-              <p className="mt-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/45">
+              <p className="mv-num mv-soft-shadow text-[1.6rem] leading-none text-[#D9B777]">11</p>
+              <p className="mt-1.5 mv-soft-shadow text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/68">
                 amenidades
               </p>
             </div>
             <div>
-              <p className="mv-num text-[1.6rem] leading-none text-[#F4EEDF]">45</p>
-              <p className="mt-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/45">
+              <p className="mv-num mv-soft-shadow text-[1.6rem] leading-none text-[#F4EEDF]">45</p>
+              <p className="mt-1.5 mv-soft-shadow text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/68">
                 lotes
               </p>
             </div>
             <div>
-              <p className="mv-num text-[1.6rem] leading-none text-[#F4EEDF]">1</p>
-              <p className="mt-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/45">
+              <p className="mv-num mv-soft-shadow text-[1.6rem] leading-none text-[#F4EEDF]">1</p>
+              <p className="mt-1.5 mv-soft-shadow text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#F4EEDF]/68">
                 comunidad
               </p>
             </div>
@@ -88,58 +160,15 @@ export default function MiravelAmenities() {
         </div>
 
         <div className="mt-9 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-12 lg:grid-cols-4">
-          {MIRAVEL_AMENITIES.map((amenity, index) => {
-            const featured = index === 0;
-            return (
-              <button
-                key={amenity.id}
-                type="button"
-                onClick={() => setOpenIndex(index)}
-                className={`group relative overflow-hidden rounded-[22px] border border-[#B5893F]/28 bg-[#1B070D] text-left ${
-                  featured
-                    ? "col-span-2 row-span-2 aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:min-h-[420px]"
-                    : "aspect-[4/3]"
-                }`}
-              >
-                <Image
-                  src={amenity.image}
-                  alt={`${amenity.name}, Miravel`}
-                  fill
-                  sizes={
-                    featured
-                      ? "(max-width: 1024px) 100vw, 50vw"
-                      : "(max-width: 640px) 50vw, 25vw"
-                  }
-                  className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.06]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1B070D]/92 via-[#1B070D]/18 to-transparent" />
-
-                <span className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full border border-[#F4EEDF]/25 bg-[#1B070D]/45 text-[#F4EEDF] opacity-100 backdrop-blur-md transition-colors group-hover:border-[#D9B777] group-hover:bg-[#D9B777] group-hover:text-[#3F101B] sm:opacity-0 sm:group-hover:opacity-100">
-                  <Expand className="h-3.5 w-3.5" />
-                </span>
-
-                <span className="absolute inset-x-4 bottom-4 sm:inset-x-5 sm:bottom-5">
-                  <span className="block text-[0.58rem] font-bold uppercase tracking-[0.2em] text-[#D9B777]">
-                    {String(index + 1).padStart(2, "0")} · {amenity.category}
-                  </span>
-                  <span
-                    className={`mv-title mt-1.5 block leading-tight text-[#F4EEDF] ${
-                      featured
-                        ? "text-[clamp(1.5rem,2.6vw,2.2rem)]"
-                        : "text-[clamp(1rem,1.5vw,1.25rem)]"
-                    }`}
-                  >
-                    {amenity.name}
-                  </span>
-                  {featured ? (
-                    <span className="mt-2.5 hidden max-w-[420px] text-[0.84rem] leading-relaxed text-[#F4EEDF]/68 sm:block">
-                      {amenity.description}
-                    </span>
-                  ) : null}
-                </span>
-              </button>
-            );
-          })}
+          {MIRAVEL_AMENITIES.map((amenity, index) => (
+            <AmenityCard
+              key={amenity.id}
+              amenity={amenity}
+              index={index}
+              featured={index === 0}
+              onOpen={() => setOpenIndex(index)}
+            />
+          ))}
         </div>
       </div>
 
@@ -158,14 +187,22 @@ export default function MiravelAmenities() {
             aria-label="Cerrar galería"
           />
           <div className="mv-animate-modal relative flex max-h-full w-full max-w-[1120px] flex-col overflow-hidden rounded-[24px] border border-[#B5893F]/35 bg-[#1B070D] shadow-[0_50px_120px_rgba(0,0,0,0.6)]">
-            <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
+            <div className="mv-img-skeleton relative aspect-[16/10] w-full sm:aspect-[16/9]">
               <Image
                 key={active.id}
                 src={active.image}
                 alt={`${active.name}, Miravel`}
                 fill
                 sizes="(max-width: 1120px) 100vw, 1120px"
-                className="mv-animate-fade object-cover"
+                ref={(node) => {
+                  if (node?.complete && node.naturalWidth > 0) {
+                    setLoadedLightboxId(active.id);
+                  }
+                }}
+                onLoad={() => setLoadedLightboxId(active.id)}
+                className={`object-cover transition-opacity duration-500 ${
+                  loadedLightboxId === active.id ? "opacity-100" : "opacity-0"
+                }`}
                 priority
               />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1B070D]/92 via-transparent to-[#1B070D]/35" />
@@ -197,14 +234,14 @@ export default function MiravelAmenities() {
               </button>
 
               <div className="absolute inset-x-5 bottom-5 sm:inset-x-8 sm:bottom-7">
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#D9B777]">
+                <p className="mv-soft-shadow text-[0.62rem] font-bold uppercase tracking-[0.22em] text-[#D9B777]">
                   {String(openIndex + 1).padStart(2, "0")} / {String(total).padStart(2, "0")} ·{" "}
                   {active.category}
                 </p>
-                <h3 className="mv-title mt-1.5 text-[clamp(1.5rem,3.4vw,2.4rem)] text-[#F4EEDF]">
+                <h3 className="mv-title mv-soft-shadow mt-1.5 text-[clamp(1.5rem,3.4vw,2.4rem)] text-[#F4EEDF]">
                   {active.name}
                 </h3>
-                <p className="mt-2 max-w-[640px] text-[0.86rem] leading-relaxed text-[#F4EEDF]/70">
+                <p className="mv-soft-shadow mt-2 max-w-[640px] text-[0.86rem] leading-relaxed text-[#F4EEDF]/82">
                   {active.description}
                 </p>
               </div>

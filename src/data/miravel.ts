@@ -19,8 +19,8 @@ export const MIRAVEL_PROJECT = {
   wordmark: "Miravel",
   tagline:
     "Un lugar para crear tus propias historias entre bosque, lago y arquitectura con alma.",
-  location: "Residencial campestre · Frente al volcán",
-  shortLocation: "Frente al volcán",
+  location: "Experiencia residencial temática · En los bosques de la falda del volcán",
+  shortLocation: "En los bosques de la falda del volcán",
   coordinates: {
     lat: 19.0224,
     lng: -98.6278,

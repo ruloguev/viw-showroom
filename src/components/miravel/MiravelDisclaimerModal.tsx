@@ -20,7 +20,7 @@ export const MIRAVEL_DISCLAIMER_STORAGE_KEY = "viw-miravel-disclaimer-v1";
 const NOTES = [
   {
     title: "Proyecto conceptual:",
-    body: "Miravel es un ejercicio de showroom. La ubicación es ficticia, inspirada en un residencial campestre frente al volcán Popocatépetl; no corresponde a un desarrollo real ni a un predio en venta.",
+    body: "Miravel es un ejercicio de showroom. La ubicación es ficticia, inspirada en una experiencia residencial temática en los bosques de la falda del volcán; no corresponde a un desarrollo real ni a un predio en venta.",
   },
   {
     title: "Superficies y plano:",

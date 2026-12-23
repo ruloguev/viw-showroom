@@ -11,20 +11,46 @@ import {
 
 const MUSIC_STORAGE_KEY = "miravel:music:v1";
 export const MIRAVEL_AUDIO_SRC = "/miravel/audio/musica.mp3";
-const TARGET_VOLUME = 0.3;
+/** Low, background-level volume: present, never competing with the tour. */
+const TARGET_VOLUME = 0.18;
+const FADE_STEP = 0.012;
+const FADE_INTERVAL_MS = 90;
 
 interface MiravelAudioValue {
   /** True while the soundtrack is actively playing. */
   playing: boolean;
   /** True when the browser blocked autoplay until the next gesture. */
   blocked: boolean;
-  /** Start playback directly inside a user gesture (e.g. disclaimer button). */
+  /**
+   * @deprecated Kept for call-site compatibility. It deliberately does NOT
+   * start playback nor flip the user's preference: its only caller was the
+   * "Aviso importante" disclaimer close, and opening/closing a modal must
+   * never turn the music on. Playback starts on the first genuine
+   * interaction outside any dialog (or via `toggle`).
+   */
   startFromGesture: () => void;
   /** Toggle playback on/off and remember user preference for the session. */
   toggle: () => void;
 }
 
 const MiravelAudioContext = createContext<MiravelAudioValue | null>(null);
+
+function readStoredPreference(): boolean {
+  try {
+    return window.sessionStorage.getItem(MUSIC_STORAGE_KEY) !== "off";
+  } catch {
+    // sessionStorage can be unavailable.
+    return true;
+  }
+}
+
+function storePreference(on: boolean) {
+  try {
+    window.sessionStorage.setItem(MUSIC_STORAGE_KEY, on ? "on" : "off");
+  } catch {
+    // sessionStorage can be unavailable.
+  }
+}
 
 export function MiravelAudioProvider({
   children,
@@ -34,6 +60,7 @@ export function MiravelAudioProvider({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const wantsAudioRef = useRef(true);
   const fadeTimerRef = useRef<number | null>(null);
+  const dialogOpenAtPointerDownRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [blocked, setBlocked] = useState(false);
 
@@ -44,85 +71,124 @@ export function MiravelAudioProvider({
     }
   }, []);
 
-  const fadeIn = useCallback(
-    (audio: HTMLAudioElement) => {
+  const fadeTo = useCallback(
+    (audio: HTMLAudioElement, target: number, onDone?: () => void) => {
       clearFade();
-      audio.volume = 0.04;
       fadeTimerRef.current = window.setInterval(() => {
-        const next = Math.min(TARGET_VOLUME, audio.volume + 0.03);
-        audio.volume = next;
-        if (next >= TARGET_VOLUME) {
+        const delta = target - audio.volume;
+        if (Math.abs(delta) <= FADE_STEP) {
+          audio.volume = target;
           clearFade();
+          onDone?.();
+          return;
         }
-      }, 80);
+        audio.volume = Math.min(
+          1,
+          Math.max(0, audio.volume + Math.sign(delta) * FADE_STEP),
+        );
+      }, FADE_INTERVAL_MS);
     },
     [clearFade],
   );
 
   const playAudio = useCallback(
     (audio: HTMLAudioElement) => {
+      // Start from silence and fade in gently every time playback begins.
+      audio.volume = 0;
       const playPromise = audio.play();
       if (!playPromise) {
         setPlaying(true);
         setBlocked(false);
-        fadeIn(audio);
+        fadeTo(audio, TARGET_VOLUME);
         return;
       }
       playPromise
         .then(() => {
           setPlaying(true);
           setBlocked(false);
-          fadeIn(audio);
+          fadeTo(audio, TARGET_VOLUME);
         })
         .catch(() => {
+          // Autoplay policy: stay silent until the first real interaction.
           setPlaying(false);
           setBlocked(true);
         });
     },
-    [fadeIn],
+    [fadeTo],
   );
 
   useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = window.sessionStorage.getItem(MUSIC_STORAGE_KEY);
-    } catch {
-      // sessionStorage can be unavailable.
-    }
-    wantsAudioRef.current = stored !== "off";
+    wantsAudioRef.current = readStoredPreference();
 
     const audio = new Audio(MIRAVEL_AUDIO_SRC);
     audio.loop = true;
     audio.preload = "auto";
-    audio.volume = TARGET_VOLUME;
+    audio.volume = 0;
     audioRef.current = audio;
 
     if (wantsAudioRef.current) {
       playAudio(audio);
     }
 
-    function unlock(event: Event) {
+    // Remember whether a dialog was open when the press started, so a
+    // backdrop click that closes a modal is not mistaken for the "first
+    // interaction" that unlocks autoplay.
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target instanceof Element ? event.target : null;
+      dialogOpenAtPointerDownRef.current = Boolean(
+        document.querySelector('[role="dialog"]') ||
+          target?.closest('[role="dialog"]'),
+      );
+    }
+
+    function tryUnlock() {
       if (!wantsAudioRef.current) return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest('button[data-miravel-audio-toggle="true"]')
-      ) {
-        return;
-      }
       const current = audioRef.current;
       if (current && current.paused) {
         playAudio(current);
       }
     }
 
-    window.addEventListener("pointerdown", unlock);
-    window.addEventListener("keydown", unlock);
-    window.addEventListener("touchstart", unlock, { passive: true });
+    function handleClick(event: MouseEvent) {
+      const target = event.target instanceof Element ? event.target : null;
+      // The toggle owns its own on/off decision.
+      if (target?.closest('button[data-miravel-audio-toggle="true"]')) return;
+      // Never start music for opening/closing a modal: clicks inside a
+      // dialog, clicks that just opened one (it is already in the DOM by
+      // the time this window listener runs), and clicks that started
+      // while one was open are all excluded. This covers the
+      // "Aviso importante" disclaimer in both directions.
+      if (target?.closest('[role="dialog"]')) return;
+      if (dialogOpenAtPointerDownRef.current) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      tryUnlock();
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape" || event.key === "Tab") return;
+      if (document.querySelector('[role="dialog"]')) return;
+      // Enter/Space on a control produce a click, which is guarded above;
+      // only treat keys pressed outside interactive elements as the
+      // unlocking interaction.
+      const target = event.target instanceof Element ? event.target : null;
+      if (
+        target?.closest(
+          'button, a, input, textarea, select, [contenteditable="true"]',
+        )
+      ) {
+        return;
+      }
+      tryUnlock();
+    }
+
+    window.addEventListener("pointerdown", handlePointerDown, true);
+    window.addEventListener("click", handleClick);
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
-      window.removeEventListener("touchstart", unlock);
+      window.removeEventListener("pointerdown", handlePointerDown, true);
+      window.removeEventListener("click", handleClick);
+      window.removeEventListener("keydown", handleKeyDown);
       clearFade();
       audio.pause();
       audio.src = "";
@@ -131,48 +197,29 @@ export function MiravelAudioProvider({
   }, [clearFade, playAudio]);
 
   const startFromGesture = useCallback(() => {
-    const audio = audioRef.current;
-    wantsAudioRef.current = true;
-    try {
-      window.sessionStorage.setItem(MUSIC_STORAGE_KEY, "on");
-    } catch {
-      // sessionStorage can be unavailable.
-    }
-    if (!audio) return;
-    if (audio.paused) {
-      playAudio(audio);
-    } else {
-      setPlaying(true);
-      setBlocked(false);
-    }
-  }, [playAudio]);
+    // Intentionally inert: see the deprecation note on the interface.
+    // Music unlocks on the first genuine interaction outside any dialog,
+    // respecting the stored preference.
+  }, []);
 
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (playing) {
-      clearFade();
-      audio.pause();
+      wantsAudioRef.current = false;
+      storePreference(false);
       setPlaying(false);
       setBlocked(false);
-      wantsAudioRef.current = false;
-      try {
-        window.sessionStorage.setItem(MUSIC_STORAGE_KEY, "off");
-      } catch {
-        // sessionStorage can be unavailable.
-      }
+      fadeTo(audio, 0, () => audio.pause());
       return;
     }
 
     wantsAudioRef.current = true;
-    try {
-      window.sessionStorage.setItem(MUSIC_STORAGE_KEY, "on");
-    } catch {
-      // sessionStorage can be unavailable.
-    }
+    storePreference(true);
+    clearFade();
     playAudio(audio);
-  }, [clearFade, playAudio, playing]);
+  }, [clearFade, fadeTo, playAudio, playing]);
 
   return (
     <MiravelAudioContext.Provider

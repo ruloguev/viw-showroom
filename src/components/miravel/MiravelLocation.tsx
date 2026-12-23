@@ -42,7 +42,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
             <div className="flex items-center gap-3">
               <span className="h-px w-9 bg-[#B5893F]" />
               <p className="mv-eyebrow text-[#6B1E2E]">
-                Ubicación · Residencial campestre
+                Ubicación · Experiencia residencial temática
               </p>
             </div>
             <h2 className="mv-title mt-4 text-[clamp(2rem,4.8vw,3.9rem)] text-[#3F101B]">
@@ -51,8 +51,9 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
               y <span className="text-[#B5893F]">el Popocatépetl.</span>
             </h2>
             <p className="mv-body mt-4 max-w-[620px] text-[0.98rem] text-[#2B1D1A]/72">
-              Miravel se imagina como un residencial campestre frente al volcán:
-              suficientemente cerca de Puebla y de la Ciudad de México para
+              Miravel se imagina como una experiencia residencial temática en
+              los bosques de la falda del volcán: suficientemente cerca de
+              Puebla y de la Ciudad de México para
               llegar en una tarde, y suficientemente quieto para escuchar el
               bosque y escribir tu propia historia.
             </p>
@@ -176,7 +177,7 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                     letterSpacing="2"
                     style={{ fontFamily: "var(--miravel-font-body)" }}
                   >
-                    FRENTE AL VOLCÁN
+                    EN LA FALDA DEL VOLCÁN
                   </text>
                 </g>
 
@@ -337,10 +338,12 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                 <p className="mv-eyebrow text-[#6B1E2E]">El lugar</p>
                 <Mountain className="h-4 w-4 text-[#B5893F]" />
               </div>
-              <p className="mv-title mt-3 text-[1.7rem] leading-[1.1] text-[#3F101B]">
-                Residencial campestre,
+              <p className="mv-title mt-3 text-[1.6rem] leading-[1.15] text-[#3F101B]">
+                Experiencia residencial temática,
                 <br />
-                <span className="text-[#B5893F]">frente al volcán.</span>
+                <span className="text-[#B5893F]">
+                  en los bosques de la falda del volcán.
+                </span>
               </p>
               <p className="mv-body mt-3 text-[0.88rem] leading-relaxed text-[#2B1D1A]/68">
                 {MIRAVEL_PROJECT.addressNote}. Un acceso privado entre bosque

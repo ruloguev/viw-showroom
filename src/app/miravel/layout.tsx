@@ -37,12 +37,12 @@ export const metadata: Metadata = {
     template: "%s — Miravel",
   },
   description:
-    "Miravel es un residencial campestre frente al volcán de 45 lotes entre bosque, lago y arquitectura con alma. Recorrido virtual 360°, diez rincones narrativos y masterplan interactivo.",
+    "Miravel es una experiencia residencial temática en los bosques de la falda del volcán: 45 lotes entre lago y arquitectura con alma. Recorrido virtual 360°, diez rincones narrativos y masterplan interactivo.",
   applicationName: "Miravel — Showroom y recorrido virtual",
   keywords: [
     "Miravel",
-    "residencial campestre",
-    "frente al volcán",
+    "experiencia residencial temática",
+    "falda del volcán",
     "lotes residenciales",
     "Popocatépetl",
     "masterplan interactivo",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Miravel — Un lugar para crear tus propias historias",
     description:
-      "45 lotes, un lago, un bosque y diez rincones para crear tus propias historias frente al volcán.",
+      "45 lotes, un lago y diez rincones para crear tus propias historias en los bosques de la falda del volcán.",
     siteName: "Miravel",
     type: "website",
     locale: "es_MX",
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Miravel — Un lugar para crear tus propias historias",
     description:
-      "Residencial campestre frente al volcán entre bosque, lago y virtudes. Recorrido virtual y masterplan interactivo.",
+      "Experiencia residencial temática en los bosques de la falda del volcán, entre lago y virtudes. Recorrido virtual y masterplan interactivo.",
     images: ["/miravel/covers/01-arcos-del-asombro.webp"],
   },
   icons: {

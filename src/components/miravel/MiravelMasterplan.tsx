@@ -4,10 +4,12 @@ import {
   ArrowRight,
   ChevronLeft,
   Minus,
+  Mountain,
   Move,
   Plus,
   RotateCcw,
   SlidersHorizontal,
+  Trees,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { MIRAVEL_CATEGORY_LABELS } from "@/data/miravel";
@@ -64,7 +66,6 @@ export default function MiravelMasterplan({
   selectedLotId,
   onSelectLot,
   onExploreLots,
-  onOpenAdmin,
 }: MiravelMasterplanProps) {
   const [showStations, setShowStations] = useState(true);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -146,7 +147,7 @@ export default function MiravelMasterplan({
     const isDesktop = window.innerWidth >= 768;
 
     // Reserve breathing room for the nav bar, side rail, and right summary card.
-    const safeLeft = isDesktop ? 104 : 12;
+    const safeLeft = isDesktop ? 124 : 12;
     const safeRight = isDesktop ? 256 : 12;
     const safeTop = isDesktop ? 104 : 12;
     const safeBottom = isDesktop ? 76 : 16;
@@ -386,7 +387,7 @@ export default function MiravelMasterplan({
               viewBox={`0 0 ${MIRAVEL_PLAN.canvasWidth} ${MIRAVEL_PLAN.canvasHeight}`}
               className="h-full w-full overflow-visible"
               role="img"
-              aria-label="Plano maestro interactivo de Miravel con 45 lotes"
+              aria-label="Plano maestro conceptual e interactivo de Miravel con 45 lotes; orientación narrativa hacia el volcán y los bosques de la falda, sin norte geográfico"
             >
               {/*
                 master-plan.webp is the transparent-background version of
@@ -554,7 +555,7 @@ export default function MiravelMasterplan({
       </div>
 
       {/* Desktop collapsible left filters drawer */}
-      <aside className="absolute left-[84px] top-[96px] z-20 hidden md:flex md:flex-col md:items-start lg:left-[92px]">
+      <aside className="absolute left-[100px] top-[96px] z-20 hidden md:flex md:flex-col md:items-start lg:left-[108px]">
         {!filtersOpen ? (
           <button
             type="button"
@@ -707,14 +708,6 @@ export default function MiravelMasterplan({
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#D9B777] group-hover:text-[#3F101B]" />
               </button>
 
-              <button
-                type="button"
-                onClick={onOpenAdmin}
-                className="inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full border border-[#F4EEDF]/16 px-3 text-[0.56rem] font-bold uppercase tracking-[0.1em] text-[#F4EEDF]/66 transition-colors hover:border-[#D9B777]/55 hover:text-[#F4EEDF]"
-              >
-                <SlidersHorizontal className="h-3 w-3" />
-                Inventario en vivo
-              </button>
             </div>
           </div>
         )}
@@ -728,26 +721,26 @@ export default function MiravelMasterplan({
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
             <div>
-              <p className="mv-num text-[1.35rem] leading-none text-[#F4EEDF]">
+              <p className="mv-num mv-soft-shadow text-[1.35rem] leading-none text-[#F4EEDF]">
                 {visibleLots.length}
               </p>
-              <p className="mt-1 text-[0.52rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/50">
+              <p className="mt-1 mv-soft-shadow text-[0.52rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/70">
                 lotes
               </p>
             </div>
             <div>
-              <p className="mv-num text-[1.15rem] leading-none text-[#F4EEDF]">
+              <p className="mv-num mv-soft-shadow text-[1.15rem] leading-none text-[#F4EEDF]">
                 {formatArea(visibleArea)}
               </p>
-              <p className="mt-1 text-[0.52rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/50">
+              <p className="mt-1 mv-soft-shadow text-[0.52rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/70">
                 superficie
               </p>
             </div>
             <div className="col-span-2 border-t border-[#B5893F]/22 pt-2.5">
-              <p className="mv-num text-[1.3rem] leading-none text-[#D9B777]">
+              <p className="mv-num mv-soft-shadow text-[1.3rem] leading-none text-[#D9B777]">
                 {formatCompactMxn(visibleRevenue)}
               </p>
-              <p className="mt-1 text-[0.5rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/50">
+              <p className="mt-1 mv-soft-shadow text-[0.5rem] font-bold uppercase tracking-[0.12em] text-[#F4EEDF]/70">
                 valor de lista en filtro (MXN)
               </p>
             </div>
@@ -790,28 +783,43 @@ export default function MiravelMasterplan({
           </div>
         ) : null}
 
-        <div className="rounded-[18px] border border-[#B5893F]/30 bg-[#FBF7EC]/88 p-3 text-[#2B1D1A] shadow-[0_14px_34px_-22px_rgba(43,13,21,0.35)] backdrop-blur-md">
+        <div className="rounded-[18px] border border-[#B5893F]/30 bg-[#FBF7EC]/92 p-3 text-[#2B1D1A] shadow-[0_14px_34px_-22px_rgba(43,13,21,0.35)] backdrop-blur-md">
           <p className="mv-eyebrow text-[0.44rem] text-[#6B1E2E]">
-            Leyenda del plano
+            Leyenda · Plano conceptual
           </p>
-          <ul className="mt-2 flex flex-col gap-1 text-[0.66rem] leading-snug text-[#2B1D1A]/75">
+          <ul className="mt-2 flex flex-col gap-1 text-[0.66rem] leading-snug text-[#2B1D1A]/82">
+            {(["disponible", "apartado", "vendido"] as MiravelStatus[]).map(
+              (status) => (
+                <li key={status} className="flex items-center gap-2">
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-[3px] border border-[#2B1D1A]/25"
+                    style={{ background: MIRAVEL_STATUS_MAP[status].swatch }}
+                  />
+                  {MIRAVEL_STATUS_LABELS[status]}
+                  <span className="mv-num ml-auto font-bold text-[#6B1E2E]">
+                    {statusCounts[status]}
+                  </span>
+                </li>
+              ),
+            )}
             <li className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#9DAF8B]" />
-              Salvia: disponible.
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#B5893F]" />
-              Ocre: apartado.
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#6B1E2E]" />
-              Vino: vendido.
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[#3F101B] ring-1 ring-[#D9B777]" />
-              Números: referencia de rincones.
+              <span className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full bg-[#3F101B] text-[0.44rem] font-bold text-[#F4EEDF] ring-1 ring-[#D9B777]">
+                1
+              </span>
+              Rincones 1–10 (referencia)
             </li>
           </ul>
+          <div className="mv-rule my-2.5" />
+          <p className="flex items-start gap-1.5 text-[0.62rem] leading-snug text-[#2B1D1A]/78">
+            <Mountain className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#6B1E2E]" aria-hidden="true" />
+            <span>
+              Orientación conceptual:{" "}
+              <strong className="font-bold text-[#3F101B]">
+                hacia el volcán / bosques de la falda
+              </strong>{" "}
+              — referencia narrativa, no norte geográfico ni ubicación real.
+            </span>
+          </p>
         </div>
       </aside>
 
@@ -908,6 +916,33 @@ export default function MiravelMasterplan({
         </div>
       </div>
 
+      {/* Mobile legend + conceptual orientation */}
+      <div className="pointer-events-none absolute bottom-[98px] left-3 z-20 max-w-[62vw] rounded-[16px] border border-[#B5893F]/35 bg-[#FBF7EC]/92 px-3 py-2 text-[#2B1D1A] shadow-[0_14px_34px_-22px_rgba(43,13,21,0.4)] backdrop-blur-md md:hidden">
+        <p className="mv-eyebrow text-[0.4rem] text-[#6B1E2E]">
+          Leyenda · Plano conceptual
+        </p>
+        <ul className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[0.58rem] font-medium leading-snug text-[#2B1D1A]/85">
+          {(["disponible", "apartado", "vendido"] as MiravelStatus[]).map(
+            (status) => (
+              <li key={status} className="flex items-center gap-1">
+                <span
+                  className="h-2 w-2 shrink-0 rounded-[2px] border border-[#2B1D1A]/25"
+                  style={{ background: MIRAVEL_STATUS_MAP[status].swatch }}
+                />
+                {MIRAVEL_STATUS_LABELS[status]}{" "}
+                <span className="mv-num font-bold text-[#6B1E2E]">
+                  {statusCounts[status]}
+                </span>
+              </li>
+            ),
+          )}
+        </ul>
+        <p className="mt-1 flex items-center gap-1 text-[0.56rem] leading-snug text-[#2B1D1A]/75">
+          <Trees className="h-3 w-3 shrink-0 text-[#6B1E2E]" aria-hidden="true" />
+          Hacia el volcán / bosques de la falda · sin norte geográfico
+        </p>
+      </div>
+
       {/* Zoom controls */}
       <div
         className="pointer-events-auto absolute bottom-[98px] right-3 z-20 flex flex-col items-center gap-1 rounded-full border border-[#B5893F]/40 bg-[#2B0D15]/92 p-1.5 text-[#F4EEDF] shadow-[0_18px_40px_rgba(43,13,21,0.32)] backdrop-blur-md md:bottom-7 md:right-5 md:flex-row md:gap-1.5"
@@ -948,18 +983,13 @@ export default function MiravelMasterplan({
       </div>
 
       {/* Desktop hint */}
-      <div className="pointer-events-none absolute bottom-5 left-[84px] z-10 hidden items-center gap-2 md:flex lg:left-[92px]">
+      <div className="pointer-events-none absolute bottom-5 left-[100px] z-10 hidden items-center gap-2 md:flex lg:left-[108px]">
         <Move className="h-3.5 w-3.5 text-[#3F101B]/45" />
         <p className="text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#3F101B]/52">
           Arrastra para mover · rueda o botones para zoom (50%–400%)
         </p>
       </div>
 
-      {/* Subtle Ultea signature seal */}
-      <p className="pointer-events-none absolute bottom-1.5 right-5 z-10 hidden text-[0.54rem] font-medium tracking-[0.09em] text-[#2B1D1A]/48 md:block">
-        Concepto imaginado y tecnología diseñada por{" "}
-        <span className="font-semibold text-[#6B1E2E]/78">Ultea</span>
-      </p>
     </section>
   );
 }
