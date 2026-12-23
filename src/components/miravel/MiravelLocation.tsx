@@ -589,7 +589,10 @@ export default function MiravelLocation({ onNavigate }: MiravelLocationProps) {
                   Popocatépetl; precios y disponibilidad son estimaciones de
                   showroom y no constituyen una oferta vinculante. Concepto
                   imaginado · Tecnología diseñada por{" "}
-                  <span className="mv-seal-mark">ULTEA</span>.
+                  <span className="mv-seal-mark" role="img" aria-label="ULTEA">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/brand/ultea-wordmark.svg" alt="ULTEA" />
+                  </span>.
                 </p>
               </div>
 
