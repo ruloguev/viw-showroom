@@ -86,6 +86,15 @@ export interface Hotspot {
   labelVisibility?: "always" | "hover";
 }
 
+/** Anchored info tag inside a panorama: tap to inspect, not to travel. */
+export interface InfoHotspot {
+  id: string;
+  label: string;
+  /** Small hint above the label, e.g. "Clic o tap". */
+  hint?: string;
+  position: [number, number, number];
+}
+
 export interface Scene360 {
   id: string;
   name: string;
@@ -97,6 +106,7 @@ export interface Scene360 {
   cover?: string;
   initialYaw: number;
   hotspots: Hotspot[];
+  infoHotspots?: InfoHotspot[];
 }
 
 export type POICategory = "park" | "lifestyle" | "transport" | "health";
