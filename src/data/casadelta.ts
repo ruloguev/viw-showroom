@@ -233,8 +233,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "area-comun", yawDeg: 0.5, pitchDeg: -7 },
     ],
     infoTags: [
-      { id: "acceso", label: "Acceso principal", yawDeg: 0, pitchDeg: 6 },
-      { id: "niveles", label: "2 niveles", yawDeg: -40, pitchDeg: 14 },
+      { id: "acceso", label: "Acceso principal", yawDeg: 12.5, pitchDeg: -5 },
+      { id: "niveles", label: "2 niveles", yawDeg: 1.2, pitchDeg: 14.4 },
     ],
   },
   {
@@ -263,7 +263,7 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
   },
   {
     id: "cocina-comedor",
-    order: 3,
+    order: 4,
     name: "Cocina y comedor",
     shortName: "Cocina",
     subtitle: "Planta baja · Cocina y comedor",
@@ -279,13 +279,13 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "jardin", yawDeg: -87, pitchDeg: -10.5 },
     ],
     infoTags: [
-      { id: "isla", label: "Cocina · isla central", yawDeg: 0, pitchDeg: 0 },
-      { id: "comedor", label: "Comedor · ≈34 m²", yawDeg: -60, pitchDeg: 2 },
+      { id: "isla", label: "Cocina · isla central", yawDeg: -180, pitchDeg: -4 },
+      { id: "comedor", label: "Comedor · ≈34 m²", yawDeg: -15.9, pitchDeg: -5.4 },
     ],
   },
   {
     id: "jardin",
-    order: 4,
+    order: 5,
     name: "Jardín y piscina",
     shortName: "Jardín",
     subtitle: "Exterior · Jardín y piscina",
@@ -301,13 +301,13 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "fachada", yawDeg: 177.5, pitchDeg: -4.5 },
     ],
     infoTags: [
-      { id: "piscina", label: "Piscina", yawDeg: 0, pitchDeg: -2 },
-      { id: "jardin", label: "Jardín · ≈85 m²", yawDeg: 70, pitchDeg: 2 },
+      { id: "piscina", label: "Piscina", yawDeg: 0, pitchDeg: -12.5 },
+      { id: "jardin", label: "Jardín · ≈85 m²", yawDeg: -55.5, pitchDeg: -17.5 },
     ],
   },
   {
     id: "recamara",
-    order: 5,
+    order: 3,
     name: "Recámara principal",
     shortName: "Recámara",
     subtitle: "Planta alta · Recámara principal",
@@ -323,9 +323,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "jardin", yawDeg: 96, pitchDeg: -19.5 },
     ],
     infoTags: [
-      { id: "recamara", label: "Recámara · ≈24 m²", yawDeg: 0, pitchDeg: 2 },
-      { id: "terraza", label: "Terraza propia", yawDeg: -70, pitchDeg: 4 },
-      { id: "bano", label: "Baño vestidor", yawDeg: 80, pitchDeg: 4 },
+      { id: "recamara", label: "Recámara · ≈24 m²", yawDeg: -25, pitchDeg: -9 },
+      { id: "terraza", label: "Terraza propia", yawDeg: -91, pitchDeg: -9 },
+      { id: "bano", label: "Baño vestidor", yawDeg: 81.5, pitchDeg: -7.5 },
     ],
   },
 ];
