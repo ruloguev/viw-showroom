@@ -243,9 +243,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/area-comun-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "fachada", yawDeg: 74.5, pitchDeg: -5 },
-      { targetId: "cocina-comedor", yawDeg: -101, pitchDeg: -8 },
-      { targetId: "recamara", yawDeg: 162.5, pitchDeg: 20 },
+      { targetId: "fachada", yawDeg: 76, pitchDeg: -12.5 },
+      { targetId: "cocina-comedor", yawDeg: -101, pitchDeg: -10 },
+      { targetId: "recamara", yawDeg: 151.5, pitchDeg: 20 },
     ],
   },
   {
@@ -260,8 +260,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/cocina-comedor-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "area-comun", yawDeg: 88, pitchDeg: -9 },
-      { targetId: "jardin", yawDeg: -88.5, pitchDeg: -9.5 },
+      { targetId: "area-comun", yawDeg: 88.1, pitchDeg: -11.4 },
+      { targetId: "jardin", yawDeg: -87, pitchDeg: -10.5 },
     ],
   },
   {
@@ -292,8 +292,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/recamara-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "area-comun", yawDeg: 158, pitchDeg: -35 },
-      { targetId: "jardin", yawDeg: 99, pitchDeg: -17 },
+      { targetId: "area-comun", yawDeg: 130, pitchDeg: -35 },
+      { targetId: "jardin", yawDeg: 96, pitchDeg: -19.5 },
     ],
   },
 ];
