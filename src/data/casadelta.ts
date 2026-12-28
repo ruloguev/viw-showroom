@@ -29,6 +29,38 @@ export const CASADELTA_FACADE = {
  */
 export const CASADELTA_COVER_SLIDES: CasaDeltaCoverSlide[] = [
   {
+    id: "jardin",
+    kind: "image",
+    title: "Jardín",
+    subtitle: "El exterior completo, jardín y piscina en una sola vista.",
+    category: "exteriores",
+    src: "/casadelta/renders/jardin.webp",
+  },
+  {
+    id: "terraza-recamara",
+    kind: "image",
+    title: "Terraza de la recámara",
+    subtitle: "Extensión privada de la recámara principal.",
+    category: "exteriores",
+    src: "/casadelta/renders/terraza-recamara.webp",
+  },
+  {
+    id: "bano-vestidor",
+    kind: "image",
+    title: "Baño vestidor",
+    subtitle: "Baño y vestidor en oak gris y herrería negro mate.",
+    category: "interiores",
+    src: "/casadelta/renders/bano-vestidor.webp",
+  },
+  {
+    id: "segundo-nivel",
+    kind: "image",
+    title: "Segundo nivel",
+    subtitle: "Tres recámaras arriba, entendidas en segundos.",
+    category: "interiores",
+    src: "/casadelta/renders/segundo-nivel.webp",
+  },
+  {
     id: "fachada-anim",
     kind: "video",
     label: "Cine",
@@ -193,6 +225,38 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     src: "/casadelta/renders/piscina-2.webp",
   },
   {
+    id: "jardin",
+    kind: "image",
+    title: "Jardín",
+    subtitle: "El exterior completo, jardín y piscina en una sola vista.",
+    category: "exteriores",
+    src: "/casadelta/renders/jardin.webp",
+  },
+  {
+    id: "terraza-recamara",
+    kind: "image",
+    title: "Terraza de la recámara",
+    subtitle: "Extensión privada de la recámara principal.",
+    category: "exteriores",
+    src: "/casadelta/renders/terraza-recamara.webp",
+  },
+  {
+    id: "bano-vestidor",
+    kind: "image",
+    title: "Baño vestidor",
+    subtitle: "Baño y vestidor en oak gris y herrería negro mate.",
+    category: "interiores",
+    src: "/casadelta/renders/bano-vestidor.webp",
+  },
+  {
+    id: "segundo-nivel",
+    kind: "image",
+    title: "Segundo nivel",
+    subtitle: "Tres recámaras arriba, entendidas en segundos.",
+    category: "interiores",
+    src: "/casadelta/renders/segundo-nivel.webp",
+  },
+  {
     id: "fachada-anim",
     kind: "video",
     title: "Fachada en movimiento",
@@ -233,8 +297,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "area-comun", yawDeg: 0.5, pitchDeg: -7 },
     ],
     infoTags: [
-      { id: "acceso", label: "Acceso principal", yawDeg: 12.5, pitchDeg: -5 },
-      { id: "niveles", label: "2 niveles", yawDeg: 1.2, pitchDeg: 14.4 },
+      { id: "acceso", label: "Acceso principal", yawDeg: 12.5, pitchDeg: -5, image: "/casadelta/renders/fachada-dia.webp", title: "Acceso principal", description: "Así entra tu cliente a la casa, desde su teléfono y a cualquier hora.", specs: ["Pórtico de acceso", "Herrería negro mate", "Estacionamiento al frente"] },
+      { id: "niveles", label: "2 niveles", yawDeg: 1.2, pitchDeg: 14.4, image: "/casadelta/renders/segundo-nivel.webp", title: "Segundo nivel", description: "Tres recámaras arriba, vida social abajo. La planta se entiende sin leer un plano técnico.", specs: ["3 recámaras", "Recámara principal con terraza", "Baño vestidor"] },
     ],
   },
   {
@@ -256,9 +320,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "recamara", yawDeg: 151.5, pitchDeg: 20 },
     ],
     infoTags: [
-      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 17, pitchDeg: -3 },
-      { id: "patio", label: "Patio central", yawDeg: -55.4, pitchDeg: -2.6 },
-      { id: "escalera", label: "Escalera", yawDeg: 229, pitchDeg: -5.5 },
+      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 17, pitchDeg: -3, image: "/casadelta/renders/sala.webp", title: "Sala", area: "30.3 m²", description: "Doble altura y ventanal al patio central. El espacio que se entiende en un vistazo.", specs: ["Doble altura", "Maderería en oak gris", "Ventanal al patio"] },
+      { id: "patio", label: "Patio central", yawDeg: -55.4, pitchDeg: -2.6, image: "/casadelta/renders/patio-central.webp", title: "Patio central", area: "≈ 14.5 m²", description: "El corazón de la casa, con su árbol, visible desde sala, comedor y escalera.", specs: ["Árbol central", "Luz natural a la planta baja", "Estancia al aire libre"] },
+      { id: "escalera", label: "Escalera", yawDeg: 229, pitchDeg: -5.5, image: "/casadelta/renders/escalera.webp", title: "Escalera", description: "La firma de la casa: escalones con luz integrada y árbol interior.", specs: ["Luz integrada", "Árbol interior", "Herrería negro mate"] },
     ],
   },
   {
@@ -279,8 +343,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "jardin", yawDeg: -87, pitchDeg: -10.5 },
     ],
     infoTags: [
-      { id: "isla", label: "Cocina · isla central", yawDeg: -180, pitchDeg: -4 },
-      { id: "comedor", label: "Comedor · ≈34 m²", yawDeg: -15.9, pitchDeg: -5.4 },
+      { id: "isla", label: "Cocina · isla central", yawDeg: -180, pitchDeg: -4, image: "/casadelta/renders/cocina.webp", title: "Cocina", description: "Cocina abierta con isla central y alacena abierta, sin esperar visita guiada.", specs: ["Isla central", "Maderería en oak gris", "Alacena abierta"] },
+      { id: "comedor", label: "Comedor · ≈34 m²", yawDeg: -15.9, pitchDeg: -5.4, image: "/casadelta/renders/comedor.webp", title: "Comedor", area: "≈ 34 m² con cocina", description: "Junto al ventanal y con salida al jardín, listo para imaginarse viviendo ahí.", specs: ["Junto al ventanal", "Salida al jardín", "Luz de piso a techo"] },
     ],
   },
   {
@@ -301,8 +365,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "fachada", yawDeg: 177.5, pitchDeg: -4.5 },
     ],
     infoTags: [
-      { id: "piscina", label: "Piscina", yawDeg: 0, pitchDeg: -12.5 },
-      { id: "jardin", label: "Jardín · ≈85 m²", yawDeg: -55.5, pitchDeg: -17.5 },
+      { id: "piscina", label: "Piscina", yawDeg: 0, pitchDeg: -12.5, image: "/casadelta/renders/piscina-1.webp", title: "Piscina", description: "Espejo de agua con muro de piedra y luz rasante al caer la tarde.", specs: ["Muro de piedra", "Luz de tarde", "Vegetación perimetral"] },
+      { id: "jardin", label: "Jardín · ≈85 m²", yawDeg: -55.5, pitchDeg: -17.5, image: "/casadelta/renders/jardin.webp", title: "Jardín", area: "≈ 85 m²", description: "El exterior completo, sin depender del clima ni del horario de visita.", specs: ["Jardín y piscina", "Patio central", "Vegetación que envuelve la casa"] },
     ],
   },
   {
@@ -323,9 +387,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "jardin", yawDeg: 96, pitchDeg: -19.5 },
     ],
     infoTags: [
-      { id: "recamara", label: "Recámara · ≈24 m²", yawDeg: -25, pitchDeg: -9 },
-      { id: "terraza", label: "Terraza propia", yawDeg: -91, pitchDeg: -9 },
-      { id: "bano", label: "Baño vestidor", yawDeg: 81.5, pitchDeg: -7.5 },
+      { id: "recamara", label: "Recámara · ≈24 m²", yawDeg: -25, pitchDeg: -9, image: "/casadelta/renders/recamara.webp", title: "Recámara principal", area: "≈ 24 m²", description: "Planta alta con luz de tarde, terraza propia y baño vestidor.", specs: ["Terraza propia", "Baño vestidor", "Maderería en oak gris"] },
+      { id: "terraza", label: "Terraza propia", yawDeg: -91, pitchDeg: -9, image: "/casadelta/renders/terraza-recamara.webp", title: "Terraza de la recámara", description: "Extensión privada de la recámara principal, sobre el acceso.", specs: ["Salida directa de la recámara", "Herrería negro mate", "Vista al frente"] },
+      { id: "bano", label: "Baño vestidor", yawDeg: 81.5, pitchDeg: -7.5, image: "/casadelta/renders/bano-vestidor.webp", title: "Baño vestidor", description: "Baño y vestidor de la recámara principal, en el mismo lenguaje de materiales.", specs: ["Vestidor integrado", "Maderería en oak gris", "Herrería negro mate"] },
     ],
   },
 ];
