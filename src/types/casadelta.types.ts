@@ -64,6 +64,12 @@ export interface CasaDeltaScene {
     label: string;
     yawDeg: number;
     pitchDeg: number;
+    /** Ficha shown when the tag is tapped. */
+    image?: string;
+    title?: string;
+    area?: string;
+    description?: string;
+    specs?: string[];
   }>;
 }
 
