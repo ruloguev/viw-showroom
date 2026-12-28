@@ -326,9 +326,6 @@ export default function CasaDeltaCover({
         </div>
       </div>
 
-      <p className="pointer-events-none absolute bottom-2 left-1/2 z-20 hidden -translate-x-1/2 text-[0.46rem] uppercase tracking-[0.22em] text-[#F2ECE3]/30 lg:block">
-        Concepto y tecnología · viw by ULTEA
-      </p>
     </section>
   );
 }
