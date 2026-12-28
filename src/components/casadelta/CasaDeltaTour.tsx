@@ -36,7 +36,9 @@ function hotspotPosition(
 function buildCasaDeltaScenes(
   calibrationOverrides?: CalibrationOverrides,
 ): Scene360[] {
-  return CASADELTA_SCENES.map((scene) => {
+  return [...CASADELTA_SCENES]
+    .sort((a, b) => a.order - b.order)
+    .map((scene) => {
     const sceneCalibration = calibrationOverrides?.[scene.id];
     const hotspots: Hotspot[] = scene.links.flatMap(
       (link: CasaDeltaSceneLink) => {
@@ -78,8 +80,8 @@ function buildCasaDeltaScenes(
           sceneCalibration?.[`tag:${tag.id}`]?.pitchDeg ?? tag.pitchDeg,
         ),
       })),
-    } satisfies Scene360;
-  });
+      } satisfies Scene360;
+    });
 }
 
 function round1(value: number) {
