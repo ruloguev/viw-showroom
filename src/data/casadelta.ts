@@ -225,6 +225,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       "Así entra tu cliente: toca un aro y camina la casa.",
     cover: "/casadelta/renders/fachada-dia.webp",
     panorama: "/casadelta/panoramas/fachada-pano.webp",
+    area: "2 niveles",
+    specs: ["Acceso principal con pórtico", "Vista día y noche", "Estacionamiento al frente"],
     initialYawDeg: 0,
     links: [
       { targetId: "jardin", yawDeg: -7.5, pitchDeg: -3 },
@@ -241,6 +243,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       "30.3 m² de sala que se entienden en un vistazo, sin plano en PDF.",
     cover: "/casadelta/renders/sala.webp",
     panorama: "/casadelta/panoramas/area-comun-pano.webp",
+    area: "30.3 m²",
+    specs: ["Sala de doble altura", "Ventanal al patio central", "Estudio junto al acceso"],
     initialYawDeg: 0,
     links: [
       { targetId: "fachada", yawDeg: 76, pitchDeg: -12.5 },
@@ -258,6 +262,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       "Cocina abierta y comedor junto al ventanal, en un solo recorrido.",
     cover: "/casadelta/renders/comedor.webp",
     panorama: "/casadelta/panoramas/cocina-comedor-pano.webp",
+    area: "≈ 34 m²",
+    specs: ["Cocina abierta con isla", "Comedor junto al ventanal", "Salida al jardín"],
     initialYawDeg: 0,
     links: [
       { targetId: "area-comun", yawDeg: 88.1, pitchDeg: -11.4 },
@@ -274,6 +280,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       "El exterior completo, sin depender del clima ni del horario.",
     cover: "/casadelta/renders/piscina-1.webp",
     panorama: "/casadelta/panoramas/jardin-pano.webp",
+    area: "≈ 85 m²",
+    specs: ["Piscina con muro de piedra", "Patio central con árbol", "Vegetación perimetral"],
     initialYawDeg: 0,
     links: [
       { targetId: "cocina-comedor", yawDeg: 174.8, pitchDeg: -8.3 },
@@ -290,6 +298,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       "Luz de tarde y terraza propia, vistos desde arriba.",
     cover: "/casadelta/renders/recamara.webp",
     panorama: "/casadelta/panoramas/recamara-pano.webp",
+    area: "≈ 24 m²",
+    specs: ["Planta alta con terraza", "Luz de tarde", "Vista al vacío de la sala"],
     initialYawDeg: 0,
     links: [
       { targetId: "area-comun", yawDeg: 130, pitchDeg: -35 },
