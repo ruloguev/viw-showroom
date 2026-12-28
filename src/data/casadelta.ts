@@ -8,13 +8,13 @@ import type {
 
 export const CASADELTA_PROJECT = {
   name: "Casa Delta",
-  tagline: "Luz, madera y calma.",
-  descriptor: "Residencia de autor · Showroom interactivo",
+  tagline: "Recorre la casa antes de visitarla.",
+  descriptor: "Showroom interactivo · Así se vende una casa hoy",
   shortLocation: "Casa Delta · Dos niveles",
   whatsappNumber: "525568661831",
   whatsappDisplay: "+52 55 6866 1831",
   email: "hola@ultea.space",
-  developer: "Ultea",
+  developer: "ULTEA",
   developerUrl: "https://ultea.space",
 } as const;
 
@@ -104,7 +104,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Fachada · Día",
     subtitle:
-      "Volumetría de dos niveles con pórtico inclinado, madera y vegetación.",
+      "Tu cliente llega a la casa desde su teléfono, a cualquier hora.",
     category: "exteriores",
     src: "/casadelta/renders/fachada-dia.webp",
     featured: true,
@@ -114,7 +114,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Fachada · Noche",
     subtitle:
-      "La misma casa cuando la luz ámbar toma el protagonismo sobre la piedra.",
+      "De noche también se recorre: la luz vende la llegada.",
     category: "exteriores",
     src: "/casadelta/renders/fachada-noche.webp",
   },
@@ -123,7 +123,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Sala de doble altura",
     subtitle:
-      "Estantería de nogal, iluminación cálida y un ventanal que mira al patio.",
+      "Doble altura y ventanal al patio, en 360° desde cualquier lugar.",
     category: "interiores",
     src: "/casadelta/renders/sala.webp",
     featured: true,
@@ -133,7 +133,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Comedor",
     subtitle:
-      "Luz natural de piso a techo y un plafón enmarcado que ordena el espacio.",
+      "El comedor junto al ventanal, listo para imaginarse viviendo ahí.",
     category: "interiores",
     src: "/casadelta/renders/comedor.webp",
   },
@@ -142,7 +142,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Cocina",
     subtitle:
-      "Isla central en madera oscura con cubierta clara y alacena abierta.",
+      "Isla central y alacena abierta, sin esperar una visita guiada.",
     category: "interiores",
     src: "/casadelta/renders/cocina.webp",
   },
@@ -151,7 +151,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Recámara principal",
     subtitle:
-      "Texturas suaves, cabecera en tono piedra y salida directa a la terraza.",
+      "Planta alta con salida a la terraza, recorrida sin subir un escalón.",
     category: "interiores",
     src: "/casadelta/renders/recamara.webp",
   },
@@ -160,7 +160,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Escalera escultórica",
     subtitle:
-      "Escalones de madera con iluminación integrada y un árbol interior.",
+      "La escalera como firma de la casa, con su árbol interior.",
     category: "interiores",
     src: "/casadelta/renders/escalera.webp",
   },
@@ -169,7 +169,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Patio central",
     subtitle:
-      "Un patio con árbol de flor morada entre la sala, el comedor y la escalera.",
+      "El corazón de la casa, visible desde cada espacio.",
     category: "exteriores",
     src: "/casadelta/renders/patio-central.webp",
   },
@@ -178,7 +178,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Piscina",
     subtitle:
-      "Espejo de agua con muro de piedra y luz rasante al caer la tarde.",
+      "La piscina al atardecer, el cierre que se comparte solo.",
     category: "exteriores",
     src: "/casadelta/renders/piscina-1.webp",
     featured: true,
@@ -188,7 +188,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Piscina · Atardecer",
     subtitle:
-      "Vista desde el jardín: agua, muro iluminado y vegetación perimetral.",
+      "Desde el jardín, como lo vería tu cliente al llegar.",
     category: "exteriores",
     src: "/casadelta/renders/piscina-2.webp",
   },
@@ -197,7 +197,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "video",
     title: "Fachada en movimiento",
     subtitle:
-      "Recorrido cinematográfico por el acceso y la fachada de Casa Delta.",
+      "Video de portada: la primera impresión antes del recorrido.",
     category: "cine",
     src: "/casadelta/renders/fachada-dia.webp",
     videoSrc: "/casadelta/videos/fachada-anim.mp4",
@@ -207,7 +207,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "video",
     title: "Piscina al atardecer",
     subtitle:
-      "La luz cálida sobre el espejo de agua, en un plano en movimiento.",
+      "Movimiento y luz cálida para detener el dedo en el feed.",
     category: "cine",
     src: "/casadelta/renders/piscina-2.webp",
     videoSrc: "/casadelta/videos/piscina-anim.mp4",
@@ -220,9 +220,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     order: 1,
     name: "Fachada",
     shortName: "Fachada",
-    subtitle: "Acceso principal · Arquitectura de dos niveles",
+    subtitle: "Acceso principal · Empieza el recorrido",
     caption:
-      "Pórtico inclinado, piedra y madera: el primer gesto de Casa Delta.",
+      "Así entra tu cliente: toca un aro y camina la casa.",
     cover: "/casadelta/renders/fachada-dia.webp",
     panorama: "/casadelta/panoramas/fachada-pano.webp",
     initialYawDeg: 0,
@@ -236,9 +236,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     order: 2,
     name: "Vestíbulo",
     shortName: "Vestíbulo",
-    subtitle: "Doble altura · Estancia principal",
+    subtitle: "Sala de 30.3 m² · Doble altura",
     caption:
-      "Estantería de nogal, doble altura y un ventanal que conecta con el patio.",
+      "30.3 m² de sala que se entienden en un vistazo, sin plano en PDF.",
     cover: "/casadelta/renders/sala.webp",
     panorama: "/casadelta/panoramas/area-comun-pano.webp",
     initialYawDeg: 0,
@@ -253,9 +253,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     order: 3,
     name: "Cocina y comedor",
     shortName: "Cocina",
-    subtitle: "Planta baja · Cocina abierta y comedor",
+    subtitle: "Planta baja · Cocina y comedor",
     caption:
-      "Isla central de madera, alacena abierta y comedor junto al ventanal.",
+      "Cocina abierta y comedor junto al ventanal, en un solo recorrido.",
     cover: "/casadelta/renders/comedor.webp",
     panorama: "/casadelta/panoramas/cocina-comedor-pano.webp",
     initialYawDeg: 0,
@@ -269,9 +269,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     order: 4,
     name: "Jardín y piscina",
     shortName: "Jardín",
-    subtitle: "Exterior · Piscina y vegetación",
+    subtitle: "Exterior · Jardín y piscina",
     caption:
-      "El jardín envuelve la casa y conduce a la piscina y al patio central.",
+      "El exterior completo, sin depender del clima ni del horario.",
     cover: "/casadelta/renders/piscina-1.webp",
     panorama: "/casadelta/panoramas/jardin-pano.webp",
     initialYawDeg: 0,
@@ -285,9 +285,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     order: 5,
     name: "Recámara principal",
     shortName: "Recámara",
-    subtitle: "Planta alta · Descanso",
+    subtitle: "Planta alta · Recámara principal",
     caption:
-      "Texturas suaves, luz de tarde y salida directa a la terraza de la planta alta.",
+      "Luz de tarde y terraza propia, vistos desde arriba.",
     cover: "/casadelta/renders/recamara.webp",
     panorama: "/casadelta/panoramas/recamara-pano.webp",
     initialYawDeg: 0,
@@ -302,15 +302,15 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
   {
     id: "baja",
     label: "Planta baja",
-    title: "El día empieza aquí.",
+    title: "Planta baja, entendida en segundos.",
     description:
-      "Cocina, comedor y sala se ordenan alrededor del patio central, con el estudio como pieza flexible junto al acceso.",
+      "Tu cliente ubica cada espacio sin leer un plano técnico: sala, cocina, comedor y patio en una sola vista.",
     image: "/casadelta/planos/planta-baja.webp",
     rooms: [
       { name: "Cocina", note: "Isla central y alacena abierta" },
       { name: "Comedor", note: "Junto al ventanal y la terraza" },
       { name: "Patio central", note: "Árbol y estancia al aire libre" },
-      { name: "Escalera", note: "Escalones de madera con luz integrada" },
+      { name: "Escalera", note: "Luz integrada y árbol interior" },
       { name: "Sala", note: "Doble altura y estancia abierta" },
       { name: "Estudio", note: "Espacio flexible en planta baja" },
     ],
@@ -318,9 +318,9 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
   {
     id: "alta",
     label: "Planta alta",
-    title: "El descanso, en calma.",
+    title: "Planta alta, sin subir un escalón.",
     description:
-      "Tres recámaras se distribuyen alrededor del vacío de la sala y del patio central, con la terraza como extensión de la recámara principal.",
+      "Tres recámaras y la terraza de la principal, claras antes de la primera visita.",
     image: "/casadelta/planos/planta-alta.webp",
     rooms: [
       { name: "Recámara principal", note: "Con salida a la terraza" },
@@ -355,7 +355,7 @@ export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
     x: 59.5,
     y: 53,
     description:
-      "Un patio con árbol de flor morada entre la sala, el comedor y la escalera.",
+      "El corazón de la casa, visible desde cada espacio.",
   },
   {
     id: "jardin",
