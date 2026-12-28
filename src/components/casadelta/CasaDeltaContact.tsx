@@ -27,7 +27,7 @@ const EXPERIENCE_LINKS: Array<{
 }> = [
   { view: "recorrido", label: "Recorrido 360° · 5 espacios", icon: Orbit },
   { view: "galeria", label: "Galería de renders y cine", icon: Images },
-  { view: "planos", label: "Planos · Planta baja y alta", icon: Building2 },
+  { view: "planos", label: "Plantas · Baja y alta", icon: Building2 },
   { view: "aereo", label: "Vista aérea del terreno", icon: ArrowUpRight },
 ];
 
@@ -93,7 +93,7 @@ export default function CasaDeltaContact({
 
             <p className="mt-5 text-[0.7rem] leading-relaxed text-[#F2ECE3]/42">
               {CASADELTA_PROJECT.name} es un proyecto conceptual de showroom.
-              Imágenes, planos y recorridos son material ilustrativo.
+              Imágenes, plantas y recorridos son material ilustrativo.
             </p>
           </div>
 
@@ -158,7 +158,7 @@ export default function CasaDeltaContact({
               rel="noreferrer"
               className="text-[#F2ECE3]/66 underline decoration-[#E3A857]/40 underline-offset-4 transition-colors hover:text-[#E3A857]"
             >
-              viw by Ultea
+              viw by ULTEA
             </a>
             .
           </p>
