@@ -1,0 +1,504 @@
+/* Casa Delta theme — every token and rule is scoped under .casadelta-theme. */
+
+.casadelta-theme {
+  --cd-carbon: #1e1a17;
+  --cd-nogal: #4e382c;
+  --cd-piedra: #686158;
+  --cd-ambar: #e3a857;
+  --cd-lino: #f2ece3;
+  --cd-card: #fbf8f3;
+  --casadelta-font-body: var(--font-manrope), "Manrope", ui-sans-serif,
+    system-ui, sans-serif;
+  --casadelta-font-title: var(--font-cormorant), "Cormorant Garamond",
+    Georgia, "Times New Roman", serif;
+  --casadelta-font-mono: var(--font-plex-mono), "IBM Plex Mono", ui-monospace,
+    "SFMono-Regular", Menlo, monospace;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--cd-carbon);
+  color: var(--cd-lino);
+  font-family: var(--casadelta-font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.casadelta-theme *,
+.casadelta-theme *::before,
+.casadelta-theme *::after {
+  box-sizing: border-box;
+}
+
+.casadelta-theme ::selection {
+  background: var(--cd-ambar);
+  color: var(--cd-carbon);
+}
+
+.casadelta-theme :focus-visible {
+  outline: 2px solid var(--cd-ambar);
+  outline-offset: 3px;
+}
+
+.casadelta-theme button,
+.casadelta-theme a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.casadelta-theme * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(227, 168, 87, 0.55) transparent;
+}
+
+.casadelta-theme ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.casadelta-theme ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.casadelta-theme ::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(227, 168, 87, 0.55);
+}
+
+.casadelta-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(227, 168, 87, 0.8);
+}
+
+.cd-title {
+  font-family: var(--casadelta-font-title);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+
+.cd-eyebrow {
+  font-family: var(--casadelta-font-body);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.cd-mono {
+  font-family: var(--casadelta-font-mono);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.cd-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.cd-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(227, 168, 87, 0.55) transparent;
+}
+
+.cd-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.cd-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cd-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(227, 168, 87, 0.55);
+}
+
+/* Hero facade shade: readable copy over both the day and the night render. */
+.cd-hero-shade {
+  transition: background 1.2s ease;
+}
+
+.cd-hero-shade[data-mode="day"] {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(20, 17, 14, 0.86) 0%,
+      rgba(24, 20, 16, 0.62) 32%,
+      rgba(24, 20, 16, 0.16) 64%,
+      rgba(24, 20, 16, 0.04) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(18, 15, 12, 0.9) 0%,
+      rgba(18, 15, 12, 0.24) 34%,
+      rgba(18, 15, 12, 0.08) 58%,
+      rgba(18, 15, 12, 0.46) 100%
+    );
+}
+
+.cd-hero-shade[data-mode="night"] {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(12, 10, 9, 0.92) 0%,
+      rgba(16, 13, 11, 0.68) 34%,
+      rgba(18, 14, 10, 0.24) 66%,
+      rgba(18, 14, 10, 0.08) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(12, 10, 9, 0.94) 0%,
+      rgba(20, 15, 10, 0.34) 36%,
+      rgba(20, 15, 10, 0.1) 58%,
+      rgba(12, 10, 9, 0.5) 100%
+    );
+}
+
+@media (max-width: 1023px) {
+  .cd-hero-shade[data-mode="day"],
+  .cd-hero-shade[data-mode="night"] {
+    background:
+      linear-gradient(
+        0deg,
+        rgba(16, 13, 11, 0.96) 0%,
+        rgba(16, 13, 11, 0.76) 42%,
+        rgba(16, 13, 11, 0.28) 72%,
+        rgba(16, 13, 11, 0.52) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(16, 13, 11, 0.72) 0%,
+        rgba(16, 13, 11, 0.16) 70%,
+        rgba(16, 13, 11, 0.08) 100%
+      );
+  }
+}
+
+/* Portada shade: keeps the title readable over films and bright renders. */
+.cd-cover-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(14, 12, 10, 0.9) 0%,
+      rgba(16, 13, 11, 0.68) 28%,
+      rgba(16, 13, 11, 0.18) 60%,
+      rgba(16, 13, 11, 0.08) 100%
+    ),
+    linear-gradient(
+      0deg,
+      rgba(14, 12, 10, 0.92) 0%,
+      rgba(14, 12, 10, 0.2) 36%,
+      rgba(14, 12, 10, 0.06) 58%,
+      rgba(14, 12, 10, 0.5) 100%
+    );
+}
+
+@media (max-width: 1023px) {
+  .cd-cover-shade {
+    background:
+      linear-gradient(
+        0deg,
+        rgba(14, 12, 10, 0.96) 0%,
+        rgba(14, 12, 10, 0.74) 40%,
+        rgba(14, 12, 10, 0.3) 72%,
+        rgba(14, 12, 10, 0.55) 100%
+      ),
+      linear-gradient(
+        90deg,
+        rgba(14, 12, 10, 0.7) 0%,
+        rgba(14, 12, 10, 0.16) 70%,
+        rgba(14, 12, 10, 0.08) 100%
+      );
+  }
+}
+
+@keyframes cd-cover-kenburns {
+  from {
+    transform: scale(1.035);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+.cd-cover-kenburns {
+  animation: cd-cover-kenburns 9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+/* Facade lobby reveal: the facade unfolds from the center on arrival. */
+@keyframes cd-facade-unfold {
+  0% {
+    clip-path: inset(0 49.6% 0 49.6%);
+    transform: scale(1.07);
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+}
+
+.cd-facade-unfold {
+  animation: cd-facade-unfold 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: clip-path, transform;
+}
+
+@keyframes cd-facade-seam {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.35);
+  }
+  22% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+
+.cd-facade-seam {
+  animation: cd-facade-seam 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shared viewer primitives scoped to the Casa Delta palette and typography. */
+.casadelta-theme .font-display {
+  font-family: var(--casadelta-font-title);
+}
+
+.casadelta-theme .viw-glass {
+  border-color: rgba(227, 168, 87, 0.32);
+  background: rgba(30, 26, 23, 0.76);
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(242, 236, 227, 0.06);
+}
+
+/*
+ * globals.css declares the accent utilities with @theme inline, so Tailwind
+ * compiles them to literal cyan values instead of reading the CSS variable.
+ * Re-map the accent utilities used by the shared 360° viewer to the Casa Delta
+ * amber passed through the viewer's `accent` prop.
+ */
+.casadelta-theme .bg-viw-accent {
+  background-color: var(--color-viw-accent, #e3a857);
+}
+
+.casadelta-theme .bg-viw-accent\/70 {
+  background-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 70%,
+    transparent
+  );
+}
+
+.casadelta-theme .bg-viw-accent\/\[0\.08\] {
+  background-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 8%,
+    transparent
+  );
+}
+
+.casadelta-theme .text-viw-accent {
+  color: var(--color-viw-accent, #e3a857);
+}
+
+.casadelta-theme .text-viw-accent\/85 {
+  color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 85%,
+    transparent
+  );
+}
+
+.casadelta-theme .text-viw-accent\/60 {
+  color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 60%,
+    transparent
+  );
+}
+
+.casadelta-theme .border-viw-accent\/30 {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 30%,
+    transparent
+  );
+}
+
+.casadelta-theme .border-viw-accent\/35 {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 35%,
+    transparent
+  );
+}
+
+.casadelta-theme .border-viw-accent\/25 {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 25%,
+    transparent
+  );
+}
+
+.casadelta-theme .hover\:border-viw-accent\/30:hover {
+  border-color: color-mix(
+    in srgb,
+    var(--color-viw-accent, #e3a857) 30%,
+    transparent
+  );
+}
+
+.casadelta-theme .hover\:text-viw-accent:hover {
+  color: var(--color-viw-accent, #e3a857);
+}
+
+.casadelta-theme [class*="shadow-[0_0_8px_rgba(92,225,230"] {
+  box-shadow: 0 0 8px rgba(227, 168, 87, 0.9);
+}
+
+.casadelta-theme [class*="shadow-[0_0_16px_rgba(92,225,230"] {
+  box-shadow: 0 0 16px rgba(227, 168, 87, 0.8);
+}
+
+.cd-pin-pulse::before,
+.cd-pin-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(227, 168, 87, 0.8);
+  animation: cd-pin-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.cd-pin-pulse::after {
+  animation-delay: 1.2s;
+}
+
+@keyframes cd-pin-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes cd-fade-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cd-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cd-modal-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cd-animate-rise {
+  animation: cd-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cd-animate-fade {
+  animation: cd-fade-in 0.35s ease both;
+}
+
+.cd-animate-modal {
+  animation: cd-modal-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cd-delay-1 {
+  animation-delay: 0.1s;
+}
+
+.cd-delay-2 {
+  animation-delay: 0.2s;
+}
+
+.cd-delay-3 {
+  animation-delay: 0.32s;
+}
+
+.cd-delay-4 {
+  animation-delay: 0.46s;
+}
+
+/* Scrollable view shell used by Galería, Planos, Aéreo and Contacto. */
+.cd-view {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.cd-view-inner {
+  position: relative;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1520px;
+  padding: 96px 1rem 7.5rem;
+}
+
+@media (min-width: 640px) {
+  .cd-view-inner {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .cd-view-inner {
+    /* Clears the labeled side rail (left-4 + ~72px wide) with breathing room
+       so its always-visible short labels never sit over view text. */
+    padding: 104px 1.5rem 3.5rem 116px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cd-view-inner {
+    padding-left: 132px;
+    padding-right: 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casadelta-theme *,
+  .casadelta-theme *::before,
+  .casadelta-theme *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

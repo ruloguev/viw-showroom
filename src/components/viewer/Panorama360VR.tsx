@@ -67,6 +67,16 @@ interface Panorama360VRProps {
    * gold-glow treatment; "dark" keeps the neutral shared look.
    */
   loadingTheme?: "wine" | "dark";
+  /**
+   * Ring travel style. "warp" is Miravel's luminous magic teleport;
+   * "walk" is a sober architectural push: camera advances toward the
+   * ring, a thin accent veil holds while the next panorama loads,
+   * and arrival lands facing the direction of travel. No streaks,
+   * no flash.
+   */
+  travelStyle?: "warp" | "walk";
+  /** Called when an anchored info tag is tapped. */
+  onInfoHotspot?: (sceneId: string, infoId: string) => void;
 }
 
 const BASE_FOV = 78;
@@ -86,6 +96,12 @@ const TRAVEL_WARP_MS = 750;
 const TRAVEL_ARRIVAL_MS = 650;
 /** Show a minimal indicator only if the warp hold lasts this long. */
 const TRAVEL_SLOW_INDICATOR_MS = 1400;
+/** Walk: gentler FOV push and longer advance, like crossing a doorway. */
+const WALK_FOV = 82;
+const WALK_HOLD_FOV = 84;
+const WALK_ARRIVAL_FOV = 80;
+const WALK_MS = 1100;
+const WALK_ARRIVAL_MS = 800;
 
 function shortestAngleDelta(from: number, to: number) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -279,6 +295,25 @@ function MagicWarpOverlay({
   );
 }
 
+/**
+ * Walk veil: a thin accent-tinted wash that deepens while the camera
+ * advances and lifts on arrival. Sober and futuristic — it buys load
+ * time without streaks, flash, or a cover card.
+ */
+function WalkVeil({ phase, accent }: { phase: "warp" | "flash"; accent: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-40 transition-opacity duration-500 ease-in-out"
+      style={{
+        opacity: phase === "warp" ? 0.92 : 0,
+        background:
+          "radial-gradient(ellipse at center, rgba(23,20,17,0.88) 0%, rgba(23,20,17,0.97) 100%)",
+      }}
+    />
+  );
+}
+
 export default function Panorama360VR({
   scenes,
   activeSceneId,
@@ -293,6 +328,8 @@ export default function Panorama360VR({
   scrollableRail = false,
   showVRButton = true,
   loadingTheme = "dark",
+  travelStyle = "warp",
+  onInfoHotspot,
 }: Panorama360VRProps) {
   const accentStyle = accent
     ? ({ "--color-viw-accent": accent } as React.CSSProperties)
@@ -524,27 +561,34 @@ export default function Panorama360VR({
           const [bx, , bz] = backRing.position;
           arrivalYawRef.current = Math.atan2(bx, -bz) + Math.PI;
         }
-        fovTarget.current = TRAVEL_ARRIVAL_FOV;
+        fovTarget.current =
+          travelStyle === "walk" ? WALK_ARRIVAL_FOV : TRAVEL_ARRIVAL_FOV;
       }
       onSceneChange(sceneId);
       if (travel) {
         // Land directly: golden flash dissipates, FOV settles home.
         setTravelWarp({ phase: "flash", slow: false });
         const start = performance.now();
+        const arrivalFov =
+          travelStyle === "walk" ? WALK_ARRIVAL_FOV : TRAVEL_ARRIVAL_FOV;
+        const arrivalMs =
+          travelStyle === "walk" ? WALK_ARRIVAL_MS : TRAVEL_ARRIVAL_MS;
         const reopen = (now: number) => {
-          const t = Math.min(1, (now - start) / TRAVEL_ARRIVAL_MS);
+          const t = Math.min(1, (now - start) / arrivalMs);
           fovTarget.current =
-            TRAVEL_ARRIVAL_FOV +
-            (BASE_FOV - TRAVEL_ARRIVAL_FOV) * easeInOutCubic(t);
+            arrivalFov + (BASE_FOV - arrivalFov) * easeInOutCubic(t);
           if (t < 1) {
             transitionRaf.current = requestAnimationFrame(reopen);
           }
         };
         transitionRaf.current = requestAnimationFrame(reopen);
-        later(TRAVEL_ARRIVAL_MS, () => {
-          setTravelWarp(null);
-          transitioningRef.current = false;
-        });
+        later(
+          travelStyle === "walk" ? WALK_ARRIVAL_MS : TRAVEL_ARRIVAL_MS,
+          () => {
+            setTravelWarp(null);
+            transitioningRef.current = false;
+          },
+        );
       } else {
         setTransitionCover({ scene: destination, visible: false });
         later(420, () => {
@@ -609,17 +653,24 @@ export default function Panorama360VR({
       }
     });
 
+    const walk = travelStyle === "walk";
+    const pushMs = walk ? WALK_MS : TRAVEL_WARP_MS;
+    const pushFov = walk ? WALK_FOV : TRAVEL_WARP_FOV;
+    const holdFov = walk ? WALK_HOLD_FOV : TRAVEL_HOLD_FOV;
     const pushIn = (now: number) => {
       const elapsed = now - start;
-      const t = Math.min(1, elapsed / TRAVEL_WARP_MS);
+      const t = Math.min(1, elapsed / pushMs);
       const eased = easeInOutCubic(t);
       rotationTarget.current = {
         yaw: fromYaw + yawDelta * eased,
-        pitch: fromPitch + (ringPitch - fromPitch) * eased,
+        // Walk keeps the camera level: pitching toward the ring read
+        // as a strange turn. Warp keeps its dive toward the ring.
+        pitch: walk
+          ? fromPitch + (0 - fromPitch) * eased
+          : fromPitch + (ringPitch - fromPitch) * eased,
       };
       if (t < 1) {
-        fovTarget.current =
-          BASE_FOV + (TRAVEL_WARP_FOV - BASE_FOV) * eased;
+        fovTarget.current = BASE_FOV + (pushFov - BASE_FOV) * eased;
         transitionRaf.current = requestAnimationFrame(pushIn);
         return;
       }
@@ -632,8 +683,7 @@ export default function Panorama360VR({
           if (landed) return;
           const holdT = Math.min(1, (holdNow - holdStart) / 2400);
           fovTarget.current =
-            TRAVEL_WARP_FOV +
-            (TRAVEL_HOLD_FOV - TRAVEL_WARP_FOV) * easeInOutCubic(holdT);
+            pushFov + (holdFov - pushFov) * easeInOutCubic(holdT);
           if (holdT < 1) {
             transitionRaf.current = requestAnimationFrame(hold);
           }
@@ -732,6 +782,7 @@ export default function Panorama360VR({
               onReady={handleReady}
               accent={accent}
               focusedHotspotId={focusedHotspotId}
+              onInfoHotspot={onInfoHotspot}
             />
           </Suspense>
         </Canvas>
@@ -958,11 +1009,15 @@ export default function Panorama360VR({
           the clicked ring, then a brief cream-gold arrival flash. No
           dark vignette, no destination cover. */}
       {travelWarp ? (
-        <MagicWarpOverlay
-          phase={travelWarp.phase}
-          slow={travelWarp.slow}
-          accent={glowAccent}
-        />
+        travelStyle === "walk" ? (
+          <WalkVeil phase={travelWarp.phase} accent={glowAccent} />
+        ) : (
+          <MagicWarpOverlay
+            phase={travelWarp.phase}
+            slow={travelWarp.slow}
+            accent={glowAccent}
+          />
+        )
       ) : null}
 
       {/* Transition cover: destination still crossfades over the panorama
@@ -1192,6 +1247,7 @@ function PanoramaScene({
   onReady,
   accent,
   focusedHotspotId,
+  onInfoHotspot,
 }: {
   scenes: Scene360[];
   activeIndex: number;
@@ -1202,6 +1258,7 @@ function PanoramaScene({
   onReady: () => void;
   accent?: string;
   focusedHotspotId?: string | null;
+  onInfoHotspot?: (sceneId: string, infoId: string) => void;
 }) {
   const desktopGroup = useRef<THREE.Group>(null);
   const immersiveSphere = useRef<THREE.Mesh>(null);
@@ -1303,6 +1360,16 @@ function PanoramaScene({
             siblings={activeScene.hotspots}
           />
         ))}
+
+        {(activeScene.infoHotspots ?? []).map((info) => (
+          <InfoTag
+            key={`${activeScene.id}-${info.id}`}
+            info={info}
+            accent={accent ?? "#E3A857"}
+            dragDistance={dragDistance}
+            onSelect={() => onInfoHotspot?.(activeScene.id, info.id)}
+          />
+        ))}
       </group>
 
       <mesh
@@ -1322,6 +1389,109 @@ function PanoramaScene({
         />
       </mesh>
     </>
+  );
+}
+
+/**
+ * Anchored info tag ("hot tag"): a small floating pill fixed to a
+ * visible spot in the space, distinct from the floor aureole used to
+ * walk. Hint line on top ("Clic o tap"), label below; tap inspects.
+ */
+function InfoTag({
+  info,
+  accent,
+  dragDistance,
+  onSelect,
+}: {
+  info: { id: string; label: string; hint?: string; position: [number, number, number] };
+  accent: string;
+  dragDistance: { current: number };
+  onSelect: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const spriteRef = useRef<THREE.Sprite>(null);
+  useFrame(({ clock }) => {
+    if (!spriteRef.current) return;
+    // HUD sign breathing: gentle pulse so the tag catches the eye
+    // without radar effects; hover steadies it larger.
+    const pulse = hovered ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2) * 0.045;
+    const base = hovered ? 3.35 : 3.15;
+    spriteRef.current.scale.set(base * pulse, base * 0.375 * pulse, 1);
+  });
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, 640, 192);
+      // pill
+      const x = 40, y = 44, w = 560, h = 104, r = 52;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fillStyle = "rgba(23,19,16,0.82)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      // i badge
+      ctx.beginPath();
+      ctx.arc(x + 52, y + h / 2, 30, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.fillStyle = "#1E1A17";
+      ctx.font = "900 40px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("i", x + 52, y + h / 2 + 2);
+      // hint + label
+      ctx.textAlign = "left";
+      ctx.fillStyle = accent;
+      ctx.font = "700 25px sans-serif";
+      ctx.fillText((info.hint ?? "Clic o tap").toUpperCase(), x + 102, y + 36);
+      ctx.fillStyle = "#F2ECE3";
+      let fontSize = 38;
+      ctx.font = `700 ${fontSize}px sans-serif`;
+      while (ctx.measureText(info.label).width > w - 130 && fontSize > 24) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px sans-serif`;
+      }
+      ctx.fillText(info.label, x + 102, y + 76);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [info.label, info.hint, accent]);
+
+  return (
+    <sprite
+      ref={spriteRef}
+      position={info.position}
+      scale={[3.15, 0.95, 1]}
+      renderOrder={5}
+      onPointerMove={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (dragDistance.current > 8) return;
+        onSelect();
+      }}
+    >
+      <spriteMaterial
+        map={texture}
+        transparent
+        depthTest={false}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </sprite>
   );
 }
 
@@ -1799,7 +1969,7 @@ function createLabelTexture(
   const height = 84;
 
   if (!ctx) {
-    canvas.width = 512;
+    canvas.width = 640;
     canvas.height = height * dpr;
     return {
       texture: new THREE.CanvasTexture(canvas),
