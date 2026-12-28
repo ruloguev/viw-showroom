@@ -276,8 +276,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/jardin-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "cocina-comedor", yawDeg: 173, pitchDeg: -7.5 },
-      { targetId: "fachada", yawDeg: 177.5, pitchDeg: -0.5 },
+      { targetId: "cocina-comedor", yawDeg: 174.8, pitchDeg: -8.3 },
+      { targetId: "fachada", yawDeg: 177.5, pitchDeg: -4.5 },
     ],
   },
   {
