@@ -51,7 +51,7 @@ function buildCasaDeltaScenes(
             link.yawDeg + (sceneCalibration?.[link.targetId]?.yawOffsetDeg ?? 0),
             sceneCalibration?.[link.targetId]?.pitchDeg ?? link.pitchDeg,
           ),
-          labelVisibility: "always",
+          labelVisibility: "hover",
         };
         return [hotspot];
       },
