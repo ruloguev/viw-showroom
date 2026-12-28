@@ -111,15 +111,14 @@ export function CasaDeltaAudioProvider({
   useEffect(() => {
     wantsAudioRef.current = readStoredPreference();
 
-    const audio = new Audio(CASADELTA_AUDIO_SRC);
+    const audio = new Audio();
     audio.loop = true;
-    audio.preload = "auto";
+    // Defer loading the soundtrack until the first touch: preload="none"
+    // keeps the file off the initial page load and plays on the first gesture.
+    audio.preload = "none";
     audio.volume = 0;
+    audio.src = CASADELTA_AUDIO_SRC;
     audioRef.current = audio;
-
-    if (wantsAudioRef.current) {
-      playAudio(audio);
-    }
 
     function handlePointerDown(event: PointerEvent) {
       const target = event.target instanceof Element ? event.target : null;
