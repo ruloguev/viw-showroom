@@ -139,7 +139,7 @@ export default function CasaDeltaContact({
                 onClick={onOpenLobby}
                 className="inline-flex items-center gap-2 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#E3A857] transition-colors hover:text-[#F2ECE3]"
               >
-                Volver a la portada
+                Volver al inicio
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <span className="cd-mono text-[0.54rem] uppercase tracking-[0.14em] text-[#F2ECE3]/38">

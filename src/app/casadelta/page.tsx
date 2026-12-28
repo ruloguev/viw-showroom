@@ -5,14 +5,15 @@ import { LoaderCircle } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import CasaDeltaAerial from "@/components/casadelta/CasaDeltaAerial";
 import CasaDeltaContact from "@/components/casadelta/CasaDeltaContact";
+import CasaDeltaCover from "@/components/casadelta/CasaDeltaCover";
 import CasaDeltaGallery from "@/components/casadelta/CasaDeltaGallery";
-import CasaDeltaHero from "@/components/casadelta/CasaDeltaHero";
 import CasaDeltaInfoModal from "@/components/casadelta/CasaDeltaInfoModal";
+import CasaDeltaLobby from "@/components/casadelta/CasaDeltaLobby";
 import CasaDeltaPlans from "@/components/casadelta/CasaDeltaPlans";
 import CasaDeltaSideRail from "@/components/casadelta/CasaDeltaSideRail";
 import CasaDeltaTopBar from "@/components/casadelta/CasaDeltaTopBar";
 import { CASADELTA_SCENES } from "@/data/casadelta";
-import type { CasaDeltaView } from "@/types/casadelta.types";
+import type { CasaDeltaStage, CasaDeltaView } from "@/types/casadelta.types";
 
 const INFO_STORAGE_KEY = "casadelta:info:v1";
 
@@ -44,6 +45,16 @@ const VIEW_FROM_PARAM: Record<string, CasaDeltaView> = {
   contact: "contacto",
   informes: "contacto",
 };
+
+const LOBBY_PARAMS = new Set([
+  "fachada",
+  "inicio",
+  "lobby",
+  "recepcion",
+  "reception",
+]);
+
+const COVER_PARAMS = new Set(["portada", "cover"]);
 
 function fold(value: string) {
   return value
@@ -99,8 +110,10 @@ const TourViewer = dynamic(
   },
 );
 
+type UrlTarget = CasaDeltaView | "fachada" | null;
+
 export default function CasaDeltaPage() {
-  const [showLobby, setShowLobby] = useState(true);
+  const [stage, setStage] = useState<CasaDeltaStage>("cover");
   const [view, setView] = useState<CasaDeltaView>("galeria");
   const [activeSceneId, setActiveSceneId] = useState(
     CASADELTA_SCENES[0]?.id ?? "fachada",
@@ -109,30 +122,30 @@ export default function CasaDeltaPage() {
   const didReadDeepLink = useRef(false);
   const didCheckInfo = useRef(false);
 
-  const syncUrl = useCallback(
-    (nextView: CasaDeltaView | null, sceneId?: string) => {
-      if (typeof window === "undefined") return;
-      const url = new URL(window.location.href);
-      if (!nextView) {
-        url.searchParams.delete("vista");
-        url.searchParams.delete("escena");
+  const syncUrl = useCallback((target: UrlTarget, sceneId?: string) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (!target) {
+      url.searchParams.delete("vista");
+      url.searchParams.delete("escena");
+    } else if (target === "fachada") {
+      url.searchParams.set("vista", "fachada");
+      url.searchParams.delete("escena");
+    } else {
+      url.searchParams.set("vista", VIEW_PARAMS[target]);
+      if (target === "recorrido" && sceneId) {
+        url.searchParams.set("escena", sceneId);
       } else {
-        url.searchParams.set("vista", VIEW_PARAMS[nextView]);
-        if (nextView === "recorrido" && sceneId) {
-          url.searchParams.set("escena", sceneId);
-        } else {
-          url.searchParams.delete("escena");
-        }
+        url.searchParams.delete("escena");
       }
-      const search = url.searchParams.toString();
-      window.history.replaceState(
-        null,
-        "",
-        `${url.pathname}${search ? `?${search}` : ""}`,
-      );
-    },
-    [],
-  );
+    }
+    const search = url.searchParams.toString();
+    window.history.replaceState(
+      null,
+      "",
+      `${url.pathname}${search ? `?${search}` : ""}`,
+    );
+  }, []);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -140,7 +153,7 @@ export default function CasaDeltaPage() {
     didReadDeepLink.current = true;
 
     const params = new URLSearchParams(window.location.search);
-    const viewParam = (params.get("vista") ?? "").trim().toLowerCase();
+    const viewParam = fold((params.get("vista") ?? "").trim());
     const mappedView = VIEW_FROM_PARAM[viewParam];
     const sceneParam = params.get("escena");
     const linkedScene = sceneParam ? normalizeScene(sceneParam) : null;
@@ -149,10 +162,14 @@ export default function CasaDeltaPage() {
 
     if (mappedView) {
       setView(mappedView);
-      setShowLobby(false);
+      setStage("view");
     } else if (linkedScene) {
       setView("recorrido");
-      setShowLobby(false);
+      setStage("view");
+    } else if (LOBBY_PARAMS.has(viewParam)) {
+      setStage("lobby");
+    } else if (COVER_PARAMS.has(viewParam)) {
+      setStage("cover");
     }
   }, []);
 
@@ -170,6 +187,10 @@ export default function CasaDeltaPage() {
   }, []);
   /* eslint-enable react-hooks/set-state-in-effect */
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [stage]);
+
   const handleCloseInfo = useCallback(() => {
     setInfoOpen(false);
     try {
@@ -179,29 +200,36 @@ export default function CasaDeltaPage() {
     }
   }, []);
 
+  /** Enter the facade lobby ("Inicio") from the cover or any module. */
+  const handleOpenLobby = useCallback(() => {
+    setStage("lobby");
+    syncUrl("fachada");
+  }, [syncUrl]);
+
+  /** Step back to the main door (portada). */
+  const handleOpenCover = useCallback(() => {
+    setStage("cover");
+    syncUrl(null);
+  }, [syncUrl]);
+
   const handleNavigate = useCallback(
     (nextView: CasaDeltaView) => {
-      setShowLobby(false);
       setView(nextView);
+      setStage("view");
       syncUrl(nextView, nextView === "recorrido" ? activeSceneId : undefined);
     },
     [activeSceneId, syncUrl],
   );
 
-  const handleOpenLobby = useCallback(() => {
-    setShowLobby(true);
-    syncUrl(null);
-  }, [syncUrl]);
-
   const handleStartTour = useCallback(() => {
-    setShowLobby(false);
     setView("recorrido");
+    setStage("view");
     syncUrl("recorrido", activeSceneId);
   }, [activeSceneId, syncUrl]);
 
   const handleExploreGallery = useCallback(() => {
-    setShowLobby(false);
     setView("galeria");
+    setStage("view");
     syncUrl("galeria");
   }, [syncUrl]);
 
@@ -217,13 +245,28 @@ export default function CasaDeltaPage() {
     <CasaDeltaInfoModal open={infoOpen} onClose={handleCloseInfo} />
   );
 
-  if (showLobby) {
+  if (stage === "cover") {
+    return (
+      <div className="relative min-h-dvh bg-[#12100E] text-[#F2ECE3]">
+        <CasaDeltaCover
+          onEnter={handleOpenLobby}
+          onStartTour={handleStartTour}
+          onOpenInfo={() => setInfoOpen(true)}
+          paused={infoOpen}
+        />
+        {infoModal}
+      </div>
+    );
+  }
+
+  if (stage === "lobby") {
     return (
       <div className="relative min-h-dvh bg-[#1E1A17] text-[#F2ECE3]">
-        <CasaDeltaHero
+        <CasaDeltaLobby
           onStartTour={handleStartTour}
           onExploreGallery={handleExploreGallery}
           onNavigate={handleNavigate}
+          onOpenCover={handleOpenCover}
           onOpenInfo={() => setInfoOpen(true)}
         />
         {infoModal}

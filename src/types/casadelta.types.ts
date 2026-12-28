@@ -5,9 +5,23 @@ export type CasaDeltaView =
   | "aereo"
   | "contacto";
 
+/** Portada (main door) → Fachada lobby ("Inicio") → showroom modules. */
+export type CasaDeltaStage = "cover" | "lobby" | "view";
+
 export type CasaDeltaTimeOfDay = "day" | "night";
 
 export type CasaDeltaMediaCategory = "exteriores" | "interiores" | "cine";
+
+export interface CasaDeltaCoverSlide {
+  id: string;
+  kind: "image" | "video";
+  label: string;
+  title: string;
+  /** Image source, or video source when `kind === "video"`. */
+  src: string;
+  /** Poster frame shown while a cover video loads. */
+  poster?: string;
+}
 
 export interface CasaDeltaMediaItem {
   id: string;
