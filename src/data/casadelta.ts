@@ -227,8 +227,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/fachada-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "jardin", yawDeg: -62 },
-      { targetId: "area-comun", yawDeg: 62 },
+      { targetId: "jardin", yawDeg: -7.5, pitchDeg: -3 },
+      { targetId: "area-comun", yawDeg: 0.5, pitchDeg: -7 },
     ],
   },
   {
@@ -243,9 +243,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/area-comun-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "fachada", yawDeg: -128 },
-      { targetId: "cocina-comedor", yawDeg: 58 },
-      { targetId: "recamara", yawDeg: 132 },
+      { targetId: "fachada", yawDeg: 74.5, pitchDeg: -5 },
+      { targetId: "cocina-comedor", yawDeg: -101, pitchDeg: -8 },
+      { targetId: "recamara", yawDeg: 162.5, pitchDeg: 20 },
     ],
   },
   {
@@ -260,8 +260,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/cocina-comedor-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "area-comun", yawDeg: -64 },
-      { targetId: "jardin", yawDeg: 76 },
+      { targetId: "area-comun", yawDeg: 88, pitchDeg: -9 },
+      { targetId: "jardin", yawDeg: -88.5, pitchDeg: -9.5 },
     ],
   },
   {
@@ -276,8 +276,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/jardin-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "cocina-comedor", yawDeg: -78 },
-      { targetId: "fachada", yawDeg: 62 },
+      { targetId: "cocina-comedor", yawDeg: 173, pitchDeg: -7.5 },
+      { targetId: "fachada", yawDeg: 177.5, pitchDeg: -0.5 },
     ],
   },
   {
@@ -292,8 +292,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     panorama: "/casadelta/panoramas/recamara-pano.webp",
     initialYawDeg: 0,
     links: [
-      { targetId: "area-comun", yawDeg: -132 },
-      { targetId: "jardin", yawDeg: 120 },
+      { targetId: "area-comun", yawDeg: 158, pitchDeg: -35 },
+      { targetId: "jardin", yawDeg: 99, pitchDeg: -17 },
     ],
   },
 ];
