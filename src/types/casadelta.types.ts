@@ -52,6 +52,10 @@ export interface CasaDeltaScene {
   caption: string;
   cover: string;
   panorama: string;
+  /** Approx. area label for the info card, e.g. "30.3 m²". */
+  area?: string;
+  /** Short spec lines shown in the scene info card. */
+  specs?: string[];
   initialYawDeg: number;
   links: CasaDeltaSceneLink[];
 }
