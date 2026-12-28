@@ -170,6 +170,7 @@ export default function CasaDeltaTour({
         heading="360°"
         scrollableRail
         loadingTheme="dark"
+        travelStyle="walk"
       />
 
       {IS_DEV ? (
