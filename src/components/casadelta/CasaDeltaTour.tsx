@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
 import Panorama360VR from "@/components/viewer/Panorama360VR";
 import { CASADELTA_SCENES } from "@/data/casadelta";
@@ -83,6 +84,7 @@ export default function CasaDeltaTour({
     useState<CalibrationOverrides>({});
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
+  const [infoOpen, setInfoOpen] = useState(false);
 
   const scenes = useMemo(
     () => buildCasaDeltaScenes(IS_DEV ? calibrationOverrides : undefined),
@@ -172,6 +174,89 @@ export default function CasaDeltaTour({
         loadingTheme="dark"
         travelStyle="walk"
       />
+
+      {/* Scene info: inspect the space, game-style */}
+      <button
+        type="button"
+        data-ui="true"
+        onClick={() => setInfoOpen(true)}
+        className="absolute right-4 top-24 z-40 inline-flex items-center gap-2 rounded-full border border-[#E3A857]/45 bg-[#171310]/72 px-4 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#F2ECE3] backdrop-blur-xl transition-colors hover:border-[#E3A857] hover:text-[#E3A857] md:top-28"
+        aria-label={`Ver información de ${activeScene.name}`}
+      >
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3A857] text-[0.7rem] font-black text-[#1E1A17]">
+          i
+        </span>
+        {activeScene.shortName}
+        {activeScene.area ? (
+          <span className="text-[#E3A857]">{activeScene.area}</span>
+        ) : null}
+      </button>
+
+      {infoOpen ? (
+        <div
+          data-ui="true"
+          className="cd-animate-fade absolute inset-0 z-50 flex items-center justify-center bg-[#0E0C0A]/72 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Información de ${activeScene.name}`}
+          onClick={() => setInfoOpen(false)}
+        >
+          <div
+            className="w-full max-w-[560px] overflow-hidden rounded-[24px] border border-[#E3A857]/30 bg-[#1E1A17] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.9)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="relative aspect-[16/9] w-full">
+              <Image
+                src={activeScene.cover}
+                alt={activeScene.name}
+                fill
+                sizes="560px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#12100E]/72 via-transparent to-transparent" />
+              <button
+                type="button"
+                onClick={() => setInfoOpen(false)}
+                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-[#F2ECE3]/25 bg-[#12100E]/55 text-[#F2ECE3] backdrop-blur-md transition-colors hover:border-[#E3A857]/70 hover:text-[#E3A857]"
+                aria-label="Cerrar información"
+              >
+                ✕
+              </button>
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
+                <h2 className="cd-title text-[1.9rem] leading-none text-[#F2ECE3]">
+                  {activeScene.name}
+                </h2>
+                {activeScene.area ? (
+                  <span className="cd-mono shrink-0 rounded-full bg-[#E3A857] px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.08em] text-[#1E1A17]">
+                    {activeScene.area}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+            <div className="p-5">
+              <p className="text-[0.9rem] leading-[1.65] text-[#F2ECE3]/78">
+                {activeScene.caption}
+              </p>
+              {activeScene.specs ? (
+                <ul className="mt-4 flex flex-col gap-2">
+                  {activeScene.specs.map((spec) => (
+                    <li
+                      key={spec}
+                      className="flex items-center gap-2.5 text-[0.84rem] text-[#F2ECE3]/86"
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#E3A857]" />
+                      {spec}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <p className="mt-4 text-[0.66rem] uppercase tracking-[0.14em] text-[#F2ECE3]/42">
+                Medidas aproximadas del concepto
+              </p>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {IS_DEV ? (
         <div
