@@ -1409,6 +1409,15 @@ function InfoTag({
   onSelect: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const spriteRef = useRef<THREE.Sprite>(null);
+  useFrame(({ clock }) => {
+    if (!spriteRef.current) return;
+    // HUD sign breathing: gentle pulse so the tag catches the eye
+    // without radar effects; hover steadies it larger.
+    const pulse = hovered ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2) * 0.045;
+    const base = hovered ? 3.0 : 2.8;
+    spriteRef.current.scale.set(base * pulse, base * 0.375 * pulse, 1);
+  });
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 512;
@@ -1451,8 +1460,9 @@ function InfoTag({
 
   return (
     <sprite
+      ref={spriteRef}
       position={info.position}
-      scale={[hovered ? 2.15 : 2.0, hovered ? 0.81 : 0.75, 1]}
+      scale={[2.8, 1.05, 1]}
       renderOrder={5}
       onPointerMove={(event) => {
         event.stopPropagation();
