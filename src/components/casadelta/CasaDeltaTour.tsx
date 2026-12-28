@@ -19,7 +19,7 @@ const REFERENCE_HORIZONTAL_RADIUS =
   12 * Math.cos((DEFAULT_PITCH_DEG * Math.PI) / 180);
 
 type Calibration = { yawOffsetDeg: number; pitchDeg: number };
-type CalibrationOverrides = Record<string, Calibration>;
+type CalibrationOverrides = Record<string, Record<string, Calibration>>;
 
 function hotspotPosition(
   yawDeg: number,
@@ -36,7 +36,7 @@ function buildCasaDeltaScenes(
   calibrationOverrides?: CalibrationOverrides,
 ): Scene360[] {
   return CASADELTA_SCENES.map((scene) => {
-    const calibration = calibrationOverrides?.[scene.id];
+    const sceneCalibration = calibrationOverrides?.[scene.id];
     const hotspots: Hotspot[] = scene.links.flatMap(
       (link: CasaDeltaSceneLink) => {
         const destination = CASADELTA_SCENES.find(
@@ -48,8 +48,8 @@ function buildCasaDeltaScenes(
           label: destination.shortName,
           targetSceneId: destination.id,
           position: hotspotPosition(
-            link.yawDeg + (calibration?.yawOffsetDeg ?? 0),
-            calibration?.pitchDeg ?? link.pitchDeg,
+            link.yawDeg + (sceneCalibration?.[link.targetId]?.yawOffsetDeg ?? 0),
+            sceneCalibration?.[link.targetId]?.pitchDeg ?? link.pitchDeg,
           ),
           labelVisibility: "always",
         };
@@ -81,6 +81,7 @@ export default function CasaDeltaTour({
   const [calibrationOverrides, setCalibrationOverrides] =
     useState<CalibrationOverrides>({});
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
 
   const scenes = useMemo(
     () => buildCasaDeltaScenes(IS_DEV ? calibrationOverrides : undefined),
@@ -93,16 +94,23 @@ export default function CasaDeltaTour({
   const activeScene =
     CASADELTA_SCENES.find((scene) => scene.id === safeSceneId) ??
     CASADELTA_SCENES[0];
-  const activeCalibration: Calibration = calibrationOverrides[safeSceneId] ?? {
-    yawOffsetDeg: 0,
-    pitchDeg: DEFAULT_PITCH_DEG,
-  };
+  const targetId =
+    selectedTargetId &&
+    activeScene.links.some((link) => link.targetId === selectedTargetId)
+      ? selectedTargetId
+      : (activeScene.links[0]?.targetId ?? "");
+  const activeCalibration: Calibration = calibrationOverrides[safeSceneId]?.[
+    targetId
+  ] ?? { yawOffsetDeg: 0, pitchDeg: DEFAULT_PITCH_DEG };
 
   function updateCalibration(patch: Partial<Calibration>) {
     setCopyStatus(null);
     setCalibrationOverrides((current) => ({
       ...current,
-      [safeSceneId]: { ...activeCalibration, ...patch },
+      [safeSceneId]: {
+        ...current[safeSceneId],
+        [targetId]: { ...activeCalibration, ...patch },
+      },
     }));
   }
 
@@ -110,14 +118,18 @@ export default function CasaDeltaTour({
     setCopyStatus(null);
     setCalibrationOverrides((current) => {
       const next = { ...current };
-      delete next[safeSceneId];
+      if (next[safeSceneId]) {
+        const sceneNext = { ...next[safeSceneId] };
+        delete sceneNext[targetId];
+        next[safeSceneId] = sceneNext;
+      }
       return next;
     });
   }
 
   async function copyCalibration() {
     const snippet = [
-      `// ${activeScene.id} (${activeScene.shortName})`,
+      `// ${activeScene.id} -> ${targetId} (${activeScene.shortName})`,
       `yawOffsetDeg: ${round1(activeCalibration.yawOffsetDeg)},`,
       `pitchDeg: ${round1(activeCalibration.pitchDeg)},`,
     ].join("\n");
@@ -171,6 +183,28 @@ export default function CasaDeltaTour({
             {String(activeScene.order).padStart(2, "0")} ·{" "}
             {activeScene.shortName}
           </p>
+
+          <div className="mt-2 flex flex-wrap gap-1">
+            {activeScene.links.map((link) => {
+              const dest = CASADELTA_SCENES.find(
+                (item) => item.id === link.targetId,
+              );
+              return (
+                <button
+                  key={link.targetId}
+                  type="button"
+                  onClick={() => setSelectedTargetId(link.targetId)}
+                  className={`rounded-full px-2 py-1 text-[0.58rem] font-bold uppercase tracking-[0.08em] ${
+                    targetId === link.targetId
+                      ? "bg-[#E3A857] text-[#241207]"
+                      : "border border-[#F2ECE3]/25 text-[#F2ECE3]/80"
+                  }`}
+                >
+                  {dest?.shortName ?? link.targetId}
+                </button>
+              );
+            })}
+          </div>
 
           <label className="mt-3 block text-[0.6rem] uppercase tracking-[0.12em] text-[#F2ECE3]/70">
             yawOffset · {round1(activeCalibration.yawOffsetDeg)}°
