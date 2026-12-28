@@ -147,7 +147,7 @@ export default function CasaDeltaLobby({
       </header>
 
       {/* Lobby content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-end px-4 pb-8 pt-28 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32 lg:pt-32">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-end px-4 pb-8 pt-28 sm:px-6 sm:pb-36 lg:px-10 lg:pb-40 lg:pt-32">
         <div className="max-w-[760px]">
           <div className="cd-animate-rise flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="hidden h-px w-8 bg-[#E3A857] sm:block" />
@@ -168,8 +168,8 @@ export default function CasaDeltaLobby({
 
           <p className="cd-animate-rise cd-delay-2 mt-4 max-w-[560px] text-[0.96rem] leading-[1.72] text-[#F2ECE3]/86 [text-shadow:0_1px_14px_rgba(10,8,6,0.55)] sm:text-[1.04rem]">
             Estás en la recepción de Casa Delta. Cambia la fachada entre día y
-            noche y observa cómo la piedra y la madera cambian de carácter;
-            desde aquí puedes entrar al recorrido 360°, la galería o los planos.
+            noche y mira cómo cambia su carácter; desde aquí tu cliente entra
+            al recorrido 360°, la galería o las plantas.
           </p>
 
           <div className="cd-animate-rise cd-delay-3 mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -256,9 +256,6 @@ export default function CasaDeltaLobby({
         </div>
       </div>
 
-      <p className="pointer-events-none absolute bottom-2 left-1/2 z-20 hidden -translate-x-1/2 text-[0.46rem] uppercase tracking-[0.22em] text-[#F2ECE3]/30 lg:block">
-        Concepto y tecnología · viw by Ultea
-      </p>
     </section>
   );
 }
