@@ -252,9 +252,9 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "recamara", yawDeg: 151.5, pitchDeg: 20 },
     ],
     infoTags: [
-      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 20, pitchDeg: 2 },
-      { id: "patio", label: "Patio central", yawDeg: -45, pitchDeg: 4 },
-      { id: "escalera", label: "Escalera", yawDeg: 120, pitchDeg: 8 },
+      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 17, pitchDeg: -3 },
+      { id: "patio", label: "Patio central", yawDeg: -55.4, pitchDeg: -2.6 },
+      { id: "escalera", label: "Escalera", yawDeg: 229, pitchDeg: -5.5 },
     ],
   },
   {
