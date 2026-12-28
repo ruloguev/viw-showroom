@@ -214,15 +214,15 @@ export default function CasaDeltaCover({
             </div>
 
             <h1 className="cd-title cd-animate-rise cd-delay-1 mt-4 text-[clamp(3rem,8.4vw,6.8rem)] leading-[0.92] text-[#F2ECE3] [text-shadow:0_2px_26px_rgba(10,8,6,0.55)] lg:text-[clamp(3.4rem,min(6.8vw,11vh),6.6rem)]">
-              Luz, madera
+              Recorre la casa
               <br />
-              <span className="text-[#E3A857]">y calma.</span>
+              <span className="text-[#E3A857]">antes de visitarla.</span>
             </h1>
 
             <p className="cd-animate-rise cd-delay-2 mt-5 max-w-[540px] text-[0.98rem] leading-[1.72] text-[#F2ECE3]/88 [text-shadow:0_1px_14px_rgba(10,8,6,0.6)] sm:text-[1.05rem]">
-              Una residencia de dos niveles donde la piedra, la madera y la luz
-              ámbar conviven en cada espacio. Entra a su fachada de día y de
-              noche, recorre la casa en 360° y conoce cada nivel.
+              Así conoce tu cliente una casa hoy: entra por la fachada,
+              camina cada espacio en 360° y llega a la visita ya ubicado,
+              sin depender de un PDF ni de un horario.
             </p>
 
             <div className="cd-animate-rise cd-delay-3 mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -327,7 +327,7 @@ export default function CasaDeltaCover({
       </div>
 
       <p className="pointer-events-none absolute bottom-2 left-1/2 z-20 hidden -translate-x-1/2 text-[0.46rem] uppercase tracking-[0.22em] text-[#F2ECE3]/30 lg:block">
-        Concepto y tecnología · viw by Ultea
+        Concepto y tecnología · viw by ULTEA
       </p>
     </section>
   );
