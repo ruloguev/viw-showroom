@@ -58,6 +58,13 @@ export interface CasaDeltaScene {
   specs?: string[];
   initialYawDeg: number;
   links: CasaDeltaSceneLink[];
+  /** Anchored info tags fixed to visible spots in this scene. */
+  infoTags?: Array<{
+    id: string;
+    label: string;
+    yawDeg: number;
+    pitchDeg: number;
+  }>;
 }
 
 export interface CasaDeltaLevel {
