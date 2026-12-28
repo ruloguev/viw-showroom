@@ -320,7 +320,7 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "recamara", yawDeg: 151.5, pitchDeg: 20 },
     ],
     infoTags: [
-      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 17, pitchDeg: -3, image: "/casadelta/renders/sala.webp", title: "Sala", area: "30.3 m²", description: "Doble altura y ventanal al patio central. El espacio que se entiende en un vistazo.", specs: ["Doble altura", "Maderería en oak gris", "Ventanal al patio"] },
+      { id: "sala", label: "Sala · 30.3 m²", yawDeg: 17, pitchDeg: -3, image: "/casadelta/renders/sala.webp", title: "Sala", area: "30.3 m²", description: "Doble altura y ventanal al patio central. El espacio que se entiende en un vistazo.", specs: ["Doble altura", "Pisos Magnolia Tile 2:1", "Ventanal al patio"] },
       { id: "patio", label: "Patio central", yawDeg: -55.4, pitchDeg: -2.6, image: "/casadelta/renders/patio-central.webp", title: "Patio central", area: "≈ 14.5 m²", description: "El corazón de la casa, con su árbol, visible desde sala, comedor y escalera.", specs: ["Árbol central", "Luz natural a la planta baja", "Estancia al aire libre"] },
       { id: "escalera", label: "Escalera", yawDeg: 229, pitchDeg: -5.5, image: "/casadelta/renders/escalera.webp", title: "Escalera", description: "La firma de la casa: escalones con luz integrada y árbol interior.", specs: ["Luz integrada", "Árbol interior", "Herrería negro mate"] },
     ],
@@ -343,7 +343,7 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
       { targetId: "jardin", yawDeg: -87, pitchDeg: -10.5 },
     ],
     infoTags: [
-      { id: "isla", label: "Cocina · isla central", yawDeg: -180, pitchDeg: -4, image: "/casadelta/renders/cocina.webp", title: "Cocina", description: "Cocina abierta con isla central y alacena abierta, sin esperar visita guiada.", specs: ["Isla central", "Maderería en oak gris", "Alacena abierta"] },
+      { id: "isla", label: "Cocina · isla central", yawDeg: -180, pitchDeg: -4, image: "/casadelta/renders/cocina.webp", title: "Cocina", description: "Cocina abierta con isla central y alacena abierta, sin esperar visita guiada.", specs: ["Isla con cubierta de mármol perla blanca", "Maderería en oak gris", "Pisos Magnolia Tile 2:1"] },
       { id: "comedor", label: "Comedor · ≈34 m²", yawDeg: -15.9, pitchDeg: -5.4, image: "/casadelta/renders/comedor.webp", title: "Comedor", area: "≈ 34 m² con cocina", description: "Junto al ventanal y con salida al jardín, listo para imaginarse viviendo ahí.", specs: ["Junto al ventanal", "Salida al jardín", "Luz de piso a techo"] },
     ],
   },
