@@ -75,6 +75,8 @@ interface Panorama360VRProps {
    * no flash.
    */
   travelStyle?: "warp" | "walk";
+  /** Called when an anchored info tag is tapped. */
+  onInfoHotspot?: (sceneId: string, infoId: string) => void;
 }
 
 const BASE_FOV = 78;
@@ -327,6 +329,7 @@ export default function Panorama360VR({
   showVRButton = true,
   loadingTheme = "dark",
   travelStyle = "warp",
+  onInfoHotspot,
 }: Panorama360VRProps) {
   const accentStyle = accent
     ? ({ "--color-viw-accent": accent } as React.CSSProperties)
@@ -779,6 +782,7 @@ export default function Panorama360VR({
               onReady={handleReady}
               accent={accent}
               focusedHotspotId={focusedHotspotId}
+              onInfoHotspot={onInfoHotspot}
             />
           </Suspense>
         </Canvas>
@@ -1243,6 +1247,7 @@ function PanoramaScene({
   onReady,
   accent,
   focusedHotspotId,
+  onInfoHotspot,
 }: {
   scenes: Scene360[];
   activeIndex: number;
@@ -1253,6 +1258,7 @@ function PanoramaScene({
   onReady: () => void;
   accent?: string;
   focusedHotspotId?: string | null;
+  onInfoHotspot?: (sceneId: string, infoId: string) => void;
 }) {
   const desktopGroup = useRef<THREE.Group>(null);
   const immersiveSphere = useRef<THREE.Mesh>(null);
@@ -1354,6 +1360,16 @@ function PanoramaScene({
             siblings={activeScene.hotspots}
           />
         ))}
+
+        {(activeScene.infoHotspots ?? []).map((info) => (
+          <InfoTag
+            key={`${activeScene.id}-${info.id}`}
+            info={info}
+            accent={accent ?? "#E3A857"}
+            dragDistance={dragDistance}
+            onSelect={() => onInfoHotspot?.(activeScene.id, info.id)}
+          />
+        ))}
       </group>
 
       <mesh
@@ -1373,6 +1389,94 @@ function PanoramaScene({
         />
       </mesh>
     </>
+  );
+}
+
+/**
+ * Anchored info tag ("hot tag"): a small floating pill fixed to a
+ * visible spot in the space, distinct from the floor aureole used to
+ * walk. Hint line on top ("Clic o tap"), label below; tap inspects.
+ */
+function InfoTag({
+  info,
+  accent,
+  dragDistance,
+  onSelect,
+}: {
+  info: { id: string; label: string; hint?: string; position: [number, number, number] };
+  accent: string;
+  dragDistance: { current: number };
+  onSelect: () => void;
+}) {
+  const [hovered, setHovered] = useState(false);
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, 512, 192);
+      // pill
+      const x = 56, y = 44, w = 400, h = 104, r = 52;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fillStyle = "rgba(23,19,16,0.82)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = accent;
+      ctx.stroke();
+      // i badge
+      ctx.beginPath();
+      ctx.arc(x + 52, y + h / 2, 30, 0, Math.PI * 2);
+      ctx.fillStyle = accent;
+      ctx.fill();
+      ctx.fillStyle = "#1E1A17";
+      ctx.font = "900 40px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("i", x + 52, y + h / 2 + 2);
+      // hint + label
+      ctx.textAlign = "left";
+      ctx.fillStyle = accent;
+      ctx.font = "700 25px sans-serif";
+      ctx.fillText((info.hint ?? "Clic o tap").toUpperCase(), x + 102, y + 36);
+      ctx.fillStyle = "#F2ECE3";
+      ctx.font = "700 38px sans-serif";
+      ctx.fillText(info.label, x + 102, y + 76);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, [info.label, info.hint, accent]);
+
+  return (
+    <sprite
+      position={info.position}
+      scale={[hovered ? 2.15 : 2.0, hovered ? 0.81 : 0.75, 1]}
+      renderOrder={5}
+      onPointerMove={(event) => {
+        event.stopPropagation();
+        setHovered(true);
+        document.body.style.cursor = "pointer";
+      }}
+      onPointerOut={() => {
+        setHovered(false);
+        document.body.style.cursor = "";
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (dragDistance.current > 8) return;
+        onSelect();
+      }}
+    >
+      <spriteMaterial
+        map={texture}
+        transparent
+        depthTest={false}
+        depthWrite={false}
+        toneMapped={false}
+      />
+    </sprite>
   );
 }
 
