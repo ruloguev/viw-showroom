@@ -68,6 +68,12 @@ function buildCasaDeltaScenes(
       cover: scene.cover,
       initialYaw: (scene.initialYawDeg * Math.PI) / 180,
       hotspots,
+      infoHotspots: (scene.infoTags ?? []).map((tag) => ({
+        id: tag.id,
+        label: tag.label,
+        hint: "Clic o tap",
+        position: hotspotPosition(tag.yawDeg, tag.pitchDeg),
+      })),
     } satisfies Scene360;
   });
 }
@@ -173,6 +179,7 @@ export default function CasaDeltaTour({
         scrollableRail
         loadingTheme="dark"
         travelStyle="walk"
+        onInfoHotspot={() => setInfoOpen(true)}
       />
 
       {/* Scene info: inspect the space, game-style */}
