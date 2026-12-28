@@ -106,12 +106,12 @@ export default function CasaDeltaSideRail({
           type="button"
           onClick={onOpenLobby}
           className="relative flex w-[60px] flex-col items-center gap-1 rounded-[18px] px-1 py-2 text-[#F2ECE3]/52 transition-colors hover:bg-[#F2ECE3]/10 hover:text-[#E3A857]"
-          aria-label="Volver a la portada"
-          title="Portada"
+          aria-label="Volver al inicio"
+          title="Inicio"
         >
           <Home className="h-3.5 w-3.5 stroke-[1.5]" aria-hidden="true" />
           <span className="whitespace-nowrap text-[0.5rem] font-bold uppercase leading-none tracking-[0.04em]">
-            Portada
+            Inicio
           </span>
         </button>
       </nav>

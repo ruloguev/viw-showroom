@@ -4,7 +4,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Building2,
+  DoorOpen,
   Images,
+  Info,
   Moon,
   Sun,
 } from "lucide-react";
@@ -13,37 +15,44 @@ import { useState } from "react";
 import CasaDeltaAudioToggle from "@/components/casadelta/CasaDeltaAudioToggle";
 import CasaDeltaLogo from "@/components/casadelta/CasaDeltaLogo";
 import { CASADELTA_NAV_ITEMS } from "@/components/casadelta/CasaDeltaSideRail";
-import { CASADELTA_HERO, CASADELTA_STATS } from "@/data/casadelta";
+import { CASADELTA_FACADE, CASADELTA_STATS } from "@/data/casadelta";
 import { whatsappLink } from "@/lib/casadelta";
 import type {
   CasaDeltaTimeOfDay,
   CasaDeltaView,
 } from "@/types/casadelta.types";
 
-interface CasaDeltaHeroProps {
+interface CasaDeltaLobbyProps {
   onStartTour: () => void;
   onExploreGallery: () => void;
   onNavigate: (view: CasaDeltaView) => void;
+  onOpenCover: () => void;
   onOpenInfo: () => void;
 }
 
-export default function CasaDeltaHero({
+export default function CasaDeltaLobby({
   onStartTour,
   onExploreGallery,
   onNavigate,
+  onOpenCover,
   onOpenInfo,
-}: CasaDeltaHeroProps) {
+}: CasaDeltaLobbyProps) {
   const [timeOfDay, setTimeOfDay] = useState<CasaDeltaTimeOfDay>("day");
   const isDay = timeOfDay === "day";
 
   return (
     <section
       id="inicio"
+      aria-label="Inicio · Fachada de Casa Delta"
       className="relative flex min-h-dvh flex-col overflow-hidden bg-[#1E1A17] text-[#F2ECE3] lg:h-dvh lg:min-h-[640px]"
     >
-      <div className="absolute inset-0" aria-hidden="true">
+      {/* The facade unfolds from the center when the visitor arrives at Inicio */}
+      <div
+        className="cd-facade-unfold absolute inset-0"
+        aria-hidden="true"
+      >
         <Image
-          src={CASADELTA_HERO.day}
+          src={CASADELTA_FACADE.day}
           alt=""
           fill
           preload
@@ -53,7 +62,7 @@ export default function CasaDeltaHero({
           }`}
         />
         <Image
-          src={CASADELTA_HERO.night}
+          src={CASADELTA_FACADE.night}
           alt=""
           fill
           loading="eager"
@@ -65,8 +74,12 @@ export default function CasaDeltaHero({
         <div className="cd-hero-shade absolute inset-0" data-mode={timeOfDay} />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#12100E] via-[#12100E]/55 to-transparent" />
       </div>
+      <div
+        className="cd-facade-seam pointer-events-none absolute inset-y-0 left-1/2 z-[5] w-px bg-[#E3A857]/70"
+        aria-hidden="true"
+      />
 
-      {/* Top bar over the facade */}
+      {/* Top bar over the facade lobby */}
       <header className="absolute inset-x-0 top-0 z-30 px-4 pt-4 sm:px-6 sm:pt-5 lg:px-10">
         <div className="mx-auto flex max-w-[1520px] items-center justify-between gap-3">
           <CasaDeltaLogo variant="lino" height={30} responsive />
@@ -80,6 +93,7 @@ export default function CasaDeltaHero({
               <button
                 type="button"
                 onClick={() => setTimeOfDay("day")}
+                aria-label="Ver fachada de día"
                 aria-pressed={isDay}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 sm:px-3 ${
                   isDay
@@ -88,11 +102,12 @@ export default function CasaDeltaHero({
                 }`}
               >
                 <Sun className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-                Día
+                <span className="hidden sm:inline">Día</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTimeOfDay("night")}
+                aria-label="Ver fachada de noche"
                 aria-pressed={!isDay}
                 className={`inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] transition-all duration-300 sm:px-3 ${
                   !isDay
@@ -101,7 +116,7 @@ export default function CasaDeltaHero({
                 }`}
               >
                 <Moon className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
-                Noche
+                <span className="hidden sm:inline">Noche</span>
               </button>
             </div>
 
@@ -109,22 +124,35 @@ export default function CasaDeltaHero({
 
             <button
               type="button"
-              onClick={onOpenInfo}
-              className="hidden h-10 items-center rounded-full border border-[#F2ECE3]/22 bg-[#12100E]/40 px-3.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#F2ECE3]/70 backdrop-blur-xl transition-colors hover:border-[#E3A857]/60 hover:text-[#E3A857] lg:inline-flex"
+              onClick={onOpenCover}
+              aria-label="Volver a la portada"
+              title="Portada"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#F2ECE3]/22 bg-[#12100E]/40 px-3 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#F2ECE3]/70 backdrop-blur-xl transition-colors hover:border-[#E3A857]/60 hover:text-[#E3A857]"
             >
-              Aviso
+              <DoorOpen className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden sm:inline">Portada</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenInfo}
+              aria-label="Aviso importante"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#F2ECE3]/22 bg-[#12100E]/40 px-3 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#F2ECE3]/70 backdrop-blur-xl transition-colors hover:border-[#E3A857]/60 hover:text-[#E3A857] sm:px-3.5"
+            >
+              <Info className="h-3.5 w-3.5" strokeWidth={1.8} aria-hidden="true" />
+              <span className="hidden sm:inline">Aviso</span>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Main hero content */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-end px-4 pb-24 pt-28 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32 lg:pt-32">
+      {/* Lobby content */}
+      <div className="relative z-10 mx-auto flex w-full max-w-[1520px] flex-1 flex-col justify-end px-4 pb-8 pt-28 sm:px-6 sm:pb-28 lg:px-10 lg:pb-32 lg:pt-32">
         <div className="max-w-[760px]">
           <div className="cd-animate-rise flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <span className="hidden h-px w-8 bg-[#E3A857] sm:block" />
             <p className="cd-eyebrow text-[0.62rem] text-[#E3A857]">
-              Casa Delta · Showroom interactivo
+              Casa Delta · Recepción
             </p>
             <span className="hidden h-1 w-1 rounded-full bg-[#E3A857]/70 sm:block" />
             <p className="cd-mono text-[0.62rem] uppercase tracking-[0.16em] text-[#F2ECE3]/66">
@@ -133,15 +161,15 @@ export default function CasaDeltaHero({
           </div>
 
           <h1 className="cd-title cd-animate-rise cd-delay-1 mt-4 text-[clamp(2.9rem,7.4vw,6.1rem)] leading-[0.94] text-[#F2ECE3] [text-shadow:0_2px_22px_rgba(10,8,6,0.45)]">
-            Luz, madera
+            La casa
             <br />
-            <span className="text-[#E3A857]">y calma.</span>
+            <span className="text-[#E3A857]">te recibe.</span>
           </h1>
 
-          <p className="cd-animate-rise cd-delay-2 mt-4 max-w-[550px] text-[0.96rem] leading-[1.72] text-[#F2ECE3]/86 [text-shadow:0_1px_14px_rgba(10,8,6,0.55)] sm:text-[1.04rem]">
-            Una residencia de dos niveles donde la piedra, la madera y la luz
-            ámbar conviven en cada espacio. Descubre su fachada de día y de
-            noche, recorre la casa en 360° y conoce cada nivel.
+          <p className="cd-animate-rise cd-delay-2 mt-4 max-w-[560px] text-[0.96rem] leading-[1.72] text-[#F2ECE3]/86 [text-shadow:0_1px_14px_rgba(10,8,6,0.55)] sm:text-[1.04rem]">
+            Estás en la recepción de Casa Delta. Cambia la fachada entre día y
+            noche y observa cómo la piedra y la madera cambian de carácter;
+            desde aquí puedes entrar al recorrido 360°, la galería o los planos.
           </p>
 
           <div className="cd-animate-rise cd-delay-3 mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -181,9 +209,9 @@ export default function CasaDeltaHero({
 
           <dl className="cd-animate-rise cd-delay-4 mt-7 grid max-w-[560px] grid-cols-2 gap-x-6 gap-y-4 border-t border-[#F2ECE3]/20 pt-4 [text-shadow:0_1px_12px_rgba(10,8,6,0.55)] sm:grid-cols-4">
             {CASADELTA_STATS.map((stat) => (
-              <HeroStat key={stat.label} value={stat.value} label={stat.label} />
+              <LobbyStat key={stat.label} value={stat.value} label={stat.label} />
             ))}
-            <HeroStat
+            <LobbyStat
               value={isDay ? "Día" : "Noche"}
               label="vista de fachada"
               accent
@@ -192,17 +220,18 @@ export default function CasaDeltaHero({
         </div>
       </div>
 
-      {/* Bottom module dock */}
-      <div className="absolute inset-x-0 bottom-4 z-30 px-3 sm:bottom-6 sm:px-6">
+      {/* Lobby module dock: in normal flow on mobile so it never sits below the fold */}
+      <div className="relative z-30 mt-auto px-3 pb-4 sm:absolute sm:inset-x-0 sm:bottom-6 sm:px-6 sm:pb-0">
         <div className="mx-auto flex max-w-[720px] items-center justify-center gap-1 rounded-[22px] border border-[#F2ECE3]/16 bg-[#12100E]/64 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.42)] backdrop-blur-2xl">
           <button
             type="button"
             aria-current="page"
+            title="Inicio · Fachada"
             className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-[16px] bg-[#F2ECE3] px-1 py-2 text-[#1E1A17] sm:flex-none sm:px-3.5"
           >
             <Building2 className="h-[15px] w-[15px] stroke-[1.5]" aria-hidden="true" />
             <span className="cd-mono max-w-full truncate text-[0.44rem] uppercase tracking-[0.08em] sm:text-[0.5rem] sm:tracking-[0.12em]">
-              Fachada
+              Inicio
             </span>
           </button>
 
@@ -234,7 +263,7 @@ export default function CasaDeltaHero({
   );
 }
 
-function HeroStat({
+function LobbyStat({
   value,
   label,
   accent = false,

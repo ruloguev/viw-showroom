@@ -1,5 +1,6 @@
 import type {
   CasaDeltaAerialPin,
+  CasaDeltaCoverSlide,
   CasaDeltaLevel,
   CasaDeltaMediaItem,
   CasaDeltaScene,
@@ -17,10 +18,75 @@ export const CASADELTA_PROJECT = {
   developerUrl: "https://ultea.space",
 } as const;
 
-export const CASADELTA_HERO = {
+export const CASADELTA_FACADE = {
   day: "/casadelta/renders/fachada-dia.webp",
   night: "/casadelta/renders/fachada-noche.webp",
 } as const;
+
+/**
+ * Portada playlist: the two films and a selection of gallery renders that
+ * crossfade like a title sequence before the visitor enters the facade lobby.
+ */
+export const CASADELTA_COVER_SLIDES: CasaDeltaCoverSlide[] = [
+  {
+    id: "fachada-anim",
+    kind: "video",
+    label: "Cine",
+    title: "Fachada en movimiento",
+    src: "/casadelta/videos/fachada-anim.mp4",
+    poster: "/casadelta/renders/fachada-dia.webp",
+  },
+  {
+    id: "sala",
+    kind: "image",
+    label: "Interiores",
+    title: "Sala de doble altura",
+    src: "/casadelta/renders/sala.webp",
+  },
+  {
+    id: "patio-central",
+    kind: "image",
+    label: "Exteriores",
+    title: "Patio central",
+    src: "/casadelta/renders/patio-central.webp",
+  },
+  {
+    id: "piscina-anim",
+    kind: "video",
+    label: "Cine",
+    title: "Piscina al atardecer",
+    src: "/casadelta/videos/piscina-anim.mp4",
+    poster: "/casadelta/renders/piscina-1.webp",
+  },
+  {
+    id: "comedor",
+    kind: "image",
+    label: "Interiores",
+    title: "Comedor",
+    src: "/casadelta/renders/comedor.webp",
+  },
+  {
+    id: "escalera",
+    kind: "image",
+    label: "Interiores",
+    title: "Escalera escultórica",
+    src: "/casadelta/renders/escalera.webp",
+  },
+  {
+    id: "fachada-noche",
+    kind: "image",
+    label: "Exteriores",
+    title: "Fachada · Noche",
+    src: "/casadelta/renders/fachada-noche.webp",
+  },
+  {
+    id: "recamara",
+    kind: "image",
+    label: "Interiores",
+    title: "Recámara principal",
+    src: "/casadelta/renders/recamara.webp",
+  },
+];
 
 export const CASADELTA_STATS = [
   { value: "2", label: "niveles" },
