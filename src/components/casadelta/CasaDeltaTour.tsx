@@ -97,6 +97,7 @@ export default function CasaDeltaTour({
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [selectedTargetId, setSelectedTargetId] = useState<string | null>(null);
   const [infoOpen, setInfoOpen] = useState(false);
+  const [activeTagId, setActiveTagId] = useState<string | null>(null);
 
   const scenes = useMemo(
     () => buildCasaDeltaScenes(IS_DEV ? calibrationOverrides : undefined),
@@ -109,6 +110,24 @@ export default function CasaDeltaTour({
   const activeScene =
     CASADELTA_SCENES.find((scene) => scene.id === safeSceneId) ??
     CASADELTA_SCENES[0];
+  const activeTag =
+    (activeScene.infoTags ?? []).find((tag) => tag.id === activeTagId) ??
+    null;
+  const ficha = activeTag
+    ? {
+        image: activeTag.image ?? activeScene.cover,
+        title: activeTag.title ?? activeTag.label,
+        area: activeTag.area,
+        description: activeTag.description ?? activeScene.caption,
+        specs: activeTag.specs,
+      }
+    : {
+        image: activeScene.cover,
+        title: activeScene.name,
+        area: activeScene.area,
+        description: activeScene.caption,
+        specs: activeScene.specs,
+      };
   const targetId =
     selectedTargetId &&
     (activeScene.links.some((link) => link.targetId === selectedTargetId) ||
@@ -188,14 +207,20 @@ export default function CasaDeltaTour({
         scrollableRail
         loadingTheme="dark"
         travelStyle="walk"
-        onInfoHotspot={() => setInfoOpen(true)}
+        onInfoHotspot={(_sceneId, infoId) => {
+          setActiveTagId(infoId);
+          setInfoOpen(true);
+        }}
       />
 
       {/* Scene info: inspect the space, game-style */}
       <button
         type="button"
         data-ui="true"
-        onClick={() => setInfoOpen(true)}
+        onClick={() => {
+          setActiveTagId(null);
+          setInfoOpen(true);
+        }}
         className="absolute right-4 top-24 z-40 inline-flex items-center gap-2 rounded-full border border-[#E3A857]/45 bg-[#171310]/72 px-4 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#F2ECE3] backdrop-blur-xl transition-colors hover:border-[#E3A857] hover:text-[#E3A857] md:top-28"
         aria-label={`Ver información de ${activeScene.name}`}
       >
@@ -223,8 +248,8 @@ export default function CasaDeltaTour({
           >
             <div className="relative aspect-[16/9] w-full">
               <Image
-                src={activeScene.cover}
-                alt={activeScene.name}
+                src={ficha.image}
+                alt={ficha.title}
                 fill
                 sizes="560px"
                 className="object-cover"
@@ -240,22 +265,22 @@ export default function CasaDeltaTour({
               </button>
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-5">
                 <h2 className="cd-title text-[1.9rem] leading-none text-[#F2ECE3]">
-                  {activeScene.name}
+                  {ficha.title}
                 </h2>
-                {activeScene.area ? (
+                {ficha.area ? (
                   <span className="cd-mono shrink-0 rounded-full bg-[#E3A857] px-3 py-1.5 text-[0.72rem] font-bold tracking-[0.08em] text-[#1E1A17]">
-                    {activeScene.area}
+                    {ficha.area}
                   </span>
                 ) : null}
               </div>
             </div>
             <div className="p-5">
               <p className="text-[0.9rem] leading-[1.65] text-[#F2ECE3]/78">
-                {activeScene.caption}
+                {ficha.description}
               </p>
-              {activeScene.specs ? (
+              {ficha.specs ? (
                 <ul className="mt-4 flex flex-col gap-2">
-                  {activeScene.specs.map((spec) => (
+                  {ficha.specs.map((spec) => (
                     <li
                       key={spec}
                       className="flex items-center gap-2.5 text-[0.84rem] text-[#F2ECE3]/86"
