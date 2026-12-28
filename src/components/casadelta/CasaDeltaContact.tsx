@@ -58,14 +58,14 @@ export default function CasaDeltaContact({
               <p className="cd-eyebrow text-[#E3A857]">05 · Contacto</p>
             </div>
             <h1 className="cd-title mt-4 text-[clamp(2.7rem,5.8vw,5.1rem)] leading-[0.95] text-[#F2ECE3]">
-              La casa se disfruta
+              ¿Quieres esto para
               <br />
-              <span className="text-[#E3A857]">en persona.</span>
+              <span className="text-[#E3A857]">tus casas?</span>
             </h1>
             <p className="mt-5 max-w-[540px] text-[0.98rem] leading-[1.75] text-[#F2ECE3]/70">
-              Agenda una visita, solicita más información o vuelve a recorrer
-              Casa Delta desde la fachada. La experiencia está disponible en
-              cualquier pantalla.
+              Casa Delta es un concepto de showroom de ULTEA. Si construyes o
+              vendes casas, así las recorre tu cliente antes de visitarlas.
+              Escríbenos y lo armamos para tu proyecto.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
@@ -76,7 +76,7 @@ export default function CasaDeltaContact({
                 className="group inline-flex items-center gap-2.5 rounded-full bg-[#F2ECE3] px-6 py-3.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-[#1E1A17] transition-colors hover:bg-[#E3A857]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                Solicitar información
+                Quiero un showroom así
                 <ArrowUpRight
                   className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   aria-hidden="true"
