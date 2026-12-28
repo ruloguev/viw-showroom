@@ -21,26 +21,23 @@ export default function CasaDeltaAerial({ onOpenTour }: CasaDeltaAerialProps) {
   return (
     <section
       id="aereo"
-      className="cd-view bg-[#EFE8DD] text-[#1E1A17]"
+      className="relative flex h-full w-full flex-col overflow-hidden bg-[#EFE8DD] text-[#1E1A17]"
       aria-label="Vista aérea de Casa Delta"
     >
-      <div className="cd-view-inner">
-        <header className="max-w-[760px] border-b border-[#1E1A17]/10 pb-7">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-5 sm:px-8">
+        <header className="shrink-0">
           <div className="flex items-center gap-3">
             <span className="h-px w-7 bg-[#E3A857]" />
             <p className="cd-eyebrow text-[#686158]">04 · Vista aérea</p>
           </div>
-          <h1 className="cd-title mt-3 text-[clamp(2.5rem,5.2vw,4.4rem)] leading-[0.98]">
+          <h1 className="cd-title mt-2 text-[clamp(1.9rem,4vw,3rem)] leading-none">
             La casa y su entorno.
           </h1>
-          <p className="mt-4 max-w-[580px] text-[0.96rem] leading-[1.72] text-[#686158]">
-            Una lectura cenital del terreno: la casa al centro, la piscina al
-            fondo, el patio central como bisagra y el jardín envolviendo todo.
-          </p>
+
         </header>
 
-        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-start lg:gap-10">
-          <div className="relative mx-auto aspect-square w-full max-w-[760px] overflow-hidden rounded-[28px] border border-[#1E1A17]/10 bg-[#D9D0C3] shadow-[0_34px_90px_-46px_rgba(30,26,23,0.55)]">
+        <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+          <div className="relative min-h-0 w-full overflow-hidden rounded-[24px] border border-[#1E1A17]/10 bg-[#D9D0C3] shadow-[0_34px_90px_-46px_rgba(30,26,23,0.55)]">
             <Image
               src="/casadelta/aereo/aereo.webp"
               alt="Vista aérea del terreno y la casa de Casa Delta"
@@ -94,7 +91,7 @@ export default function CasaDeltaAerial({ onOpenTour }: CasaDeltaAerialProps) {
             })}
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <div className="rounded-[24px] border border-[#1E1A17]/10 bg-[#FBF8F3] p-5 shadow-[0_22px_60px_-40px_rgba(30,26,23,0.45)] sm:p-6">
               <p className="cd-mono text-[0.54rem] uppercase tracking-[0.18em] text-[#E3A857]">
                 Punto seleccionado
