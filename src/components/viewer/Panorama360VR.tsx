@@ -1000,11 +1000,15 @@ export default function Panorama360VR({
           the clicked ring, then a brief cream-gold arrival flash. No
           dark vignette, no destination cover. */}
       {travelWarp ? (
-        <MagicWarpOverlay
-          phase={travelWarp.phase}
-          slow={travelWarp.slow}
-          accent={glowAccent}
-        />
+        travelStyle === "walk" ? (
+          <WalkVeil phase={travelWarp.phase} accent={glowAccent} />
+        ) : (
+          <MagicWarpOverlay
+            phase={travelWarp.phase}
+            slow={travelWarp.slow}
+            accent={glowAccent}
+          />
+        )
       ) : null}
 
       {/* Transition cover: destination still crossfades over the panorama
