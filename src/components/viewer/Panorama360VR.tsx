@@ -67,6 +67,14 @@ interface Panorama360VRProps {
    * gold-glow treatment; "dark" keeps the neutral shared look.
    */
   loadingTheme?: "wine" | "dark";
+  /**
+   * Ring travel style. "warp" is Miravel's luminous magic teleport;
+   * "walk" is a sober architectural push: camera advances toward the
+   * ring, a thin accent veil holds while the next panorama loads,
+   * and arrival lands facing the direction of travel. No streaks,
+   * no flash.
+   */
+  travelStyle?: "warp" | "walk";
 }
 
 const BASE_FOV = 78;
@@ -86,6 +94,12 @@ const TRAVEL_WARP_MS = 750;
 const TRAVEL_ARRIVAL_MS = 650;
 /** Show a minimal indicator only if the warp hold lasts this long. */
 const TRAVEL_SLOW_INDICATOR_MS = 1400;
+/** Walk: gentler FOV push and longer advance, like crossing a doorway. */
+const WALK_FOV = 86;
+const WALK_HOLD_FOV = 90;
+const WALK_ARRIVAL_FOV = 82;
+const WALK_MS = 1100;
+const WALK_ARRIVAL_MS = 800;
 
 function shortestAngleDelta(from: number, to: number) {
   return Math.atan2(Math.sin(to - from), Math.cos(to - from));
@@ -279,6 +293,24 @@ function MagicWarpOverlay({
   );
 }
 
+/**
+ * Walk veil: a thin accent-tinted wash that deepens while the camera
+ * advances and lifts on arrival. Sober and futuristic — it buys load
+ * time without streaks, flash, or a cover card.
+ */
+function WalkVeil({ phase, accent }: { phase: "warp" | "flash"; accent: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-40 transition-opacity duration-700 ease-out"
+      style={{
+        opacity: phase === "warp" ? 1 : 0,
+        background: `radial-gradient(ellipse at center, transparent 42%, ${accent}14 78%, ${accent}2e 100%)`,
+      }}
+    />
+  );
+}
+
 export default function Panorama360VR({
   scenes,
   activeSceneId,
@@ -293,6 +325,7 @@ export default function Panorama360VR({
   scrollableRail = false,
   showVRButton = true,
   loadingTheme = "dark",
+  travelStyle = "warp",
 }: Panorama360VRProps) {
   const accentStyle = accent
     ? ({ "--color-viw-accent": accent } as React.CSSProperties)
@@ -524,27 +557,34 @@ export default function Panorama360VR({
           const [bx, , bz] = backRing.position;
           arrivalYawRef.current = Math.atan2(bx, -bz) + Math.PI;
         }
-        fovTarget.current = TRAVEL_ARRIVAL_FOV;
+        fovTarget.current =
+          travelStyle === "walk" ? WALK_ARRIVAL_FOV : TRAVEL_ARRIVAL_FOV;
       }
       onSceneChange(sceneId);
       if (travel) {
         // Land directly: golden flash dissipates, FOV settles home.
         setTravelWarp({ phase: "flash", slow: false });
         const start = performance.now();
+        const arrivalFov =
+          travelStyle === "walk" ? WALK_ARRIVAL_FOV : TRAVEL_ARRIVAL_FOV;
+        const arrivalMs =
+          travelStyle === "walk" ? WALK_ARRIVAL_MS : TRAVEL_ARRIVAL_MS;
         const reopen = (now: number) => {
-          const t = Math.min(1, (now - start) / TRAVEL_ARRIVAL_MS);
+          const t = Math.min(1, (now - start) / arrivalMs);
           fovTarget.current =
-            TRAVEL_ARRIVAL_FOV +
-            (BASE_FOV - TRAVEL_ARRIVAL_FOV) * easeInOutCubic(t);
+            arrivalFov + (BASE_FOV - arrivalFov) * easeInOutCubic(t);
           if (t < 1) {
             transitionRaf.current = requestAnimationFrame(reopen);
           }
         };
         transitionRaf.current = requestAnimationFrame(reopen);
-        later(TRAVEL_ARRIVAL_MS, () => {
-          setTravelWarp(null);
-          transitioningRef.current = false;
-        });
+        later(
+          travelStyle === "walk" ? WALK_ARRIVAL_MS : TRAVEL_ARRIVAL_MS,
+          () => {
+            setTravelWarp(null);
+            transitioningRef.current = false;
+          },
+        );
       } else {
         setTransitionCover({ scene: destination, visible: false });
         later(420, () => {
@@ -609,17 +649,20 @@ export default function Panorama360VR({
       }
     });
 
+    const walk = travelStyle === "walk";
+    const pushMs = walk ? WALK_MS : TRAVEL_WARP_MS;
+    const pushFov = walk ? WALK_FOV : TRAVEL_WARP_FOV;
+    const holdFov = walk ? WALK_HOLD_FOV : TRAVEL_HOLD_FOV;
     const pushIn = (now: number) => {
       const elapsed = now - start;
-      const t = Math.min(1, elapsed / TRAVEL_WARP_MS);
+      const t = Math.min(1, elapsed / pushMs);
       const eased = easeInOutCubic(t);
       rotationTarget.current = {
         yaw: fromYaw + yawDelta * eased,
         pitch: fromPitch + (ringPitch - fromPitch) * eased,
       };
       if (t < 1) {
-        fovTarget.current =
-          BASE_FOV + (TRAVEL_WARP_FOV - BASE_FOV) * eased;
+        fovTarget.current = BASE_FOV + (pushFov - BASE_FOV) * eased;
         transitionRaf.current = requestAnimationFrame(pushIn);
         return;
       }
@@ -632,8 +675,7 @@ export default function Panorama360VR({
           if (landed) return;
           const holdT = Math.min(1, (holdNow - holdStart) / 2400);
           fovTarget.current =
-            TRAVEL_WARP_FOV +
-            (TRAVEL_HOLD_FOV - TRAVEL_WARP_FOV) * easeInOutCubic(holdT);
+            pushFov + (holdFov - pushFov) * easeInOutCubic(holdT);
           if (holdT < 1) {
             transitionRaf.current = requestAnimationFrame(hold);
           }
