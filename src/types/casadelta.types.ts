@@ -79,7 +79,12 @@ export interface CasaDeltaLevel {
   title: string;
   description: string;
   image: string;
-  rooms: Array<{ name: string; note: string }>;
+  rooms: Array<{
+    name: string;
+    note: string;
+    /** Highlight zone over the plan image, in % of the image box. */
+    zone?: { x: number; y: number; w: number; h: number };
+  }>;
 }
 
 export interface CasaDeltaAerialPin {
