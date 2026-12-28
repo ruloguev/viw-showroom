@@ -12,6 +12,7 @@ import CasaDeltaLobby from "@/components/casadelta/CasaDeltaLobby";
 import CasaDeltaPlans from "@/components/casadelta/CasaDeltaPlans";
 import CasaDeltaSideRail from "@/components/casadelta/CasaDeltaSideRail";
 import CasaDeltaTopBar from "@/components/casadelta/CasaDeltaTopBar";
+import CasaDeltaUlteaBadge from "@/components/casadelta/CasaDeltaUlteaBadge";
 import { CASADELTA_SCENES } from "@/data/casadelta";
 import type { CasaDeltaStage, CasaDeltaView } from "@/types/casadelta.types";
 
@@ -254,6 +255,7 @@ export default function CasaDeltaPage() {
           onOpenInfo={() => setInfoOpen(true)}
           paused={infoOpen}
         />
+        <CasaDeltaUlteaBadge />
         {infoModal}
       </div>
     );
@@ -269,6 +271,7 @@ export default function CasaDeltaPage() {
           onOpenCover={handleOpenCover}
           onOpenInfo={() => setInfoOpen(true)}
         />
+        <CasaDeltaUlteaBadge />
         {infoModal}
       </div>
     );
@@ -317,6 +320,7 @@ export default function CasaDeltaPage() {
         </div>
       </main>
 
+      <CasaDeltaUlteaBadge />
       {infoModal}
     </div>
   );
