@@ -234,8 +234,8 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
   {
     id: "area-comun",
     order: 2,
-    name: "Sala y área común",
-    shortName: "Área común",
+    name: "Vestíbulo",
+    shortName: "Vestíbulo",
     subtitle: "Doble altura · Estancia principal",
     caption:
       "Estantería de nogal, doble altura y un ventanal que conecta con el patio.",
