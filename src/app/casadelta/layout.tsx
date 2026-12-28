@@ -32,25 +32,25 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://viw-showroom.vercel.app"),
   title: {
-    default: "Casa Delta — Luz, madera y calma",
+    default: "Casa Delta — Recorre la casa antes de visitarla",
     template: "%s — Casa Delta",
   },
   description:
-    "Casa Delta es una residencia de autor de dos niveles: fachada de día y de noche, recorrido virtual 360°, galería de renders, planos interactivos y vista aérea del terreno.",
+    "Showroom interactivo de una casa de dos niveles: recorrido 360° caminable, galería, plantas y vista aérea. Así se presenta una casa hoy, por ULTEA.",
   applicationName: "Casa Delta — Showroom interactivo",
   keywords: [
     "Casa Delta",
     "residencia de autor",
     "showroom interactivo",
     "recorrido virtual 360",
-    "planos de casa",
+    "plantas de casa",
     "renders arquitectónicos",
-    "Ultea",
+    "ULTEA",
   ],
   openGraph: {
-    title: "Casa Delta — Luz, madera y calma",
+    title: "Casa Delta — Recorre la casa antes de visitarla",
     description:
-      "Descubre Casa Delta: fachada de día y de noche, recorrido virtual 360°, planos de dos niveles y vista aérea.",
+      "Recorre Casa Delta en 360°: fachada, vestíbulo, cocina, jardín y recámara, con plantas y vista aérea.",
     siteName: "Casa Delta",
     type: "website",
     locale: "es_MX",
@@ -65,9 +65,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Casa Delta — Luz, madera y calma",
+    title: "Casa Delta — Recorre la casa antes de visitarla",
     description:
-      "Showroom interactivo de Casa Delta: fachada día y noche, recorrido 360°, planos y vista aérea.",
+      "Showroom interactivo de Casa Delta: recorrido 360° caminable, plantas y vista aérea, por ULTEA.",
     images: ["/casadelta/renders/fachada-dia.webp"],
   },
   icons: {
