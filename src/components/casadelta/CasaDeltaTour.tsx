@@ -72,7 +72,11 @@ function buildCasaDeltaScenes(
         id: tag.id,
         label: tag.label,
         hint: "Clic o tap",
-        position: hotspotPosition(tag.yawDeg, tag.pitchDeg),
+        position: hotspotPosition(
+          tag.yawDeg +
+            (sceneCalibration?.[`tag:${tag.id}`]?.yawOffsetDeg ?? 0),
+          sceneCalibration?.[`tag:${tag.id}`]?.pitchDeg ?? tag.pitchDeg,
+        ),
       })),
     } satisfies Scene360;
   });
@@ -105,7 +109,10 @@ export default function CasaDeltaTour({
     CASADELTA_SCENES[0];
   const targetId =
     selectedTargetId &&
-    activeScene.links.some((link) => link.targetId === selectedTargetId)
+    (activeScene.links.some((link) => link.targetId === selectedTargetId) ||
+      (activeScene.infoTags ?? []).some(
+        (tag) => `tag:${tag.id}` === selectedTargetId,
+      ))
       ? selectedTargetId
       : (activeScene.links[0]?.targetId ?? "");
   const activeCalibration: Calibration = calibrationOverrides[safeSceneId]?.[
@@ -298,6 +305,20 @@ export default function CasaDeltaTour({
                 </button>
               );
             })}
+            {(activeScene.infoTags ?? []).map((tag) => (
+              <button
+                key={tag.id}
+                type="button"
+                onClick={() => setSelectedTargetId(`tag:${tag.id}`)}
+                className={`rounded-full px-2 py-1 text-[0.58rem] font-bold uppercase tracking-[0.08em] ${
+                  targetId === `tag:${tag.id}`
+                    ? "bg-[#F2ECE3] text-[#241207]"
+                    : "border border-[#E3A857]/50 text-[#E3A857]"
+                }`}
+              >
+                i · {tag.label}
+              </button>
+            ))}
           </div>
 
           <label className="mt-3 block text-[0.6rem] uppercase tracking-[0.12em] text-[#F2ECE3]/70">
