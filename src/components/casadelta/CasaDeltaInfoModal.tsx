@@ -11,10 +11,10 @@ interface CasaDeltaInfoModalProps {
 const NOTES = [
   {
     title: "Proyecto conceptual:",
-    body: "Casa Delta es un ejercicio de showroom. Las imágenes, planos y recorridos son material ilustrativo del concepto arquitectónico y no corresponden a un levantamiento en sitio.",
+    body: "Casa Delta es un ejercicio de showroom. Las imágenes, plantas y recorridos son material ilustrativo del concepto arquitectónico y no corresponden a un levantamiento en sitio.",
   },
   {
-    title: "Medios y planos:",
+    title: "Medios y plantas:",
     body: "Los renders, panorámicas 360°, plantas y videos son representaciones digitales. Las distribuciones y acabados pueden ajustarse durante el desarrollo del proyecto.",
   },
   {
