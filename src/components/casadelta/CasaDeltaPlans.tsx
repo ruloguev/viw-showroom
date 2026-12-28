@@ -17,6 +17,7 @@ type LevelId = CasaDeltaLevel["id"];
 export default function CasaDeltaPlans() {
   const [levelId, setLevelId] = useState<LevelId>("baja");
   const [zoomOpen, setZoomOpen] = useState(false);
+  const [activeRoom, setActiveRoom] = useState<string | null>(null);
 
   const activeLevel =
     CASADELTA_LEVELS.find((level) => level.id === levelId) ??
@@ -60,7 +61,10 @@ export default function CasaDeltaPlans() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setLevelId(level.id)}
+                onClick={() => {
+                    setLevelId(level.id);
+                    setActiveRoom(null);
+                  }}
                 className={`rounded-full px-4 py-2 text-[0.62rem] font-bold uppercase tracking-[0.14em] transition-all ${
                   active
                     ? "bg-[#1E1A17] text-[#F2ECE3]"
@@ -87,9 +91,18 @@ export default function CasaDeltaPlans() {
           </p>
           <ul className="mt-4 flex min-h-0 flex-col gap-1.5 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {activeLevel.rooms.map((room, index) => (
-              <li
-                key={room.name}
-                className="flex shrink-0 items-start gap-3 rounded-[12px] border border-[#1E1A17]/8 bg-[#FBF8F3]/75 px-3.5 py-2"
+              <li key={room.name} className="shrink-0">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveRoom(activeRoom === room.name ? null : room.name)
+                }
+                aria-pressed={activeRoom === room.name}
+                className={`flex w-full items-start gap-3 rounded-[12px] border px-3.5 py-2 text-left transition-all ${
+                  activeRoom === room.name
+                    ? "border-[#E3A857] bg-[#E3A857]/16"
+                    : "border-[#1E1A17]/8 bg-[#FBF8F3]/75 hover:border-[#E3A857]/60"
+                }`}
               >
                 <span className="cd-mono mt-0.5 w-5 shrink-0 text-[0.56rem] tracking-[0.12em] text-[#B97F2E]">
                   {String(index + 1).padStart(2, "0")}
@@ -102,6 +115,7 @@ export default function CasaDeltaPlans() {
                     {room.note}
                   </span>
                 </span>
+              </button>
               </li>
             ))}
           </ul>
@@ -122,6 +136,21 @@ export default function CasaDeltaPlans() {
             className="cd-animate-fade object-contain p-2"
             priority
           />
+          {activeLevel.rooms
+            .filter((room) => room.name === activeRoom && room.zone)
+            .map((room) => (
+              <span
+                key={room.name}
+                aria-hidden="true"
+                className="cd-animate-fade pointer-events-none absolute rounded-[10px] border-2 border-[#E3A857] bg-[#E3A857]/28 shadow-[0_0_34px_rgba(227,168,87,0.55)]"
+                style={{
+                  left: `${room.zone!.x}%`,
+                  top: `${room.zone!.y}%`,
+                  width: `${room.zone!.w}%`,
+                  height: `${room.zone!.h}%`,
+                }}
+              />
+            ))}
           <span className="absolute right-4 top-4 flex items-center gap-2 rounded-full border border-[#1E1A17]/12 bg-[#FBF8F3]/85 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md">
             Toca para ampliar
             <Maximize2 className="h-3 w-3 text-[#B97F2E]" aria-hidden="true" />
