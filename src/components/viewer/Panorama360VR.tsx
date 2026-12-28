@@ -1415,18 +1415,18 @@ function InfoTag({
     // HUD sign breathing: gentle pulse so the tag catches the eye
     // without radar effects; hover steadies it larger.
     const pulse = hovered ? 1 : 1 + Math.sin(clock.elapsedTime * 2.2) * 0.045;
-    const base = hovered ? 3.0 : 2.8;
+    const base = hovered ? 3.35 : 3.15;
     spriteRef.current.scale.set(base * pulse, base * 0.375 * pulse, 1);
   });
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 512;
+    canvas.width = 640;
     canvas.height = 192;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.clearRect(0, 0, 512, 192);
+      ctx.clearRect(0, 0, 640, 192);
       // pill
-      const x = 56, y = 44, w = 400, h = 104, r = 52;
+      const x = 40, y = 44, w = 560, h = 104, r = 52;
       ctx.beginPath();
       ctx.roundRect(x, y, w, h, r);
       ctx.fillStyle = "rgba(23,19,16,0.82)";
@@ -1450,7 +1450,12 @@ function InfoTag({
       ctx.font = "700 25px sans-serif";
       ctx.fillText((info.hint ?? "Clic o tap").toUpperCase(), x + 102, y + 36);
       ctx.fillStyle = "#F2ECE3";
-      ctx.font = "700 38px sans-serif";
+      let fontSize = 38;
+      ctx.font = `700 ${fontSize}px sans-serif`;
+      while (ctx.measureText(info.label).width > w - 130 && fontSize > 24) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px sans-serif`;
+      }
       ctx.fillText(info.label, x + 102, y + 76);
     }
     const tex = new THREE.CanvasTexture(canvas);
@@ -1462,7 +1467,7 @@ function InfoTag({
     <sprite
       ref={spriteRef}
       position={info.position}
-      scale={[2.8, 1.05, 1]}
+      scale={[3.15, 0.95, 1]}
       renderOrder={5}
       onPointerMove={(event) => {
         event.stopPropagation();
@@ -1964,7 +1969,7 @@ function createLabelTexture(
   const height = 84;
 
   if (!ctx) {
-    canvas.width = 512;
+    canvas.width = 640;
     canvas.height = height * dpr;
     return {
       texture: new THREE.CanvasTexture(canvas),
