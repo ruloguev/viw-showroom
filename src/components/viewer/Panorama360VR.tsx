@@ -95,9 +95,9 @@ const TRAVEL_ARRIVAL_MS = 650;
 /** Show a minimal indicator only if the warp hold lasts this long. */
 const TRAVEL_SLOW_INDICATOR_MS = 1400;
 /** Walk: gentler FOV push and longer advance, like crossing a doorway. */
-const WALK_FOV = 86;
-const WALK_HOLD_FOV = 90;
-const WALK_ARRIVAL_FOV = 82;
+const WALK_FOV = 82;
+const WALK_HOLD_FOV = 84;
+const WALK_ARRIVAL_FOV = 80;
 const WALK_MS = 1100;
 const WALK_ARRIVAL_MS = 800;
 
@@ -302,10 +302,11 @@ function WalkVeil({ phase, accent }: { phase: "warp" | "flash"; accent: string }
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-40 transition-opacity duration-700 ease-out"
+      className="pointer-events-none absolute inset-0 z-40 transition-opacity duration-500 ease-in-out"
       style={{
-        opacity: phase === "warp" ? 1 : 0,
-        background: `radial-gradient(ellipse at center, transparent 42%, ${accent}14 78%, ${accent}2e 100%)`,
+        opacity: phase === "warp" ? 0.92 : 0,
+        background:
+          "radial-gradient(ellipse at center, rgba(23,20,17,0.88) 0%, rgba(23,20,17,0.97) 100%)",
       }}
     />
   );
@@ -659,7 +660,11 @@ export default function Panorama360VR({
       const eased = easeInOutCubic(t);
       rotationTarget.current = {
         yaw: fromYaw + yawDelta * eased,
-        pitch: fromPitch + (ringPitch - fromPitch) * eased,
+        // Walk keeps the camera level: pitching toward the ring read
+        // as a strange turn. Warp keeps its dive toward the ring.
+        pitch: walk
+          ? fromPitch + (0 - fromPitch) * eased
+          : fromPitch + (ringPitch - fromPitch) * eased,
       };
       if (t < 1) {
         fovTarget.current = BASE_FOV + (pushFov - BASE_FOV) * eased;
