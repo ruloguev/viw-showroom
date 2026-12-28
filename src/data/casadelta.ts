@@ -299,7 +299,7 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     cover: "/casadelta/renders/recamara.webp",
     panorama: "/casadelta/panoramas/recamara-pano.webp",
     area: "≈ 24 m²",
-    specs: ["Planta alta con terraza", "Luz de tarde", "Vista al vacío de la sala"],
+    specs: ["Planta alta con terraza propia", "Baño vestidor", "Luz de tarde"],
     initialYawDeg: 0,
     links: [
       { targetId: "area-comun", yawDeg: 130, pitchDeg: -35 },
