@@ -36,7 +36,7 @@ export default function CasaDeltaAerial({ onOpenTour }: CasaDeltaAerialProps) {
 
         </header>
 
-        <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+        <div className="mt-4 grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1.2fr)_minmax(0,1fr)] gap-3 pb-20 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:grid-rows-1 lg:pb-0">
           <div className="relative min-h-0 w-full overflow-hidden rounded-[24px] border border-[#1E1A17]/10 bg-[#D9D0C3] shadow-[0_34px_90px_-46px_rgba(30,26,23,0.55)]">
             <Image
               src="/casadelta/aereo/aereo.webp"
