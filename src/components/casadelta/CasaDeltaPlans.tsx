@@ -89,36 +89,37 @@ export default function CasaDeltaPlans() {
           <p className="mt-2 hidden text-[0.86rem] leading-[1.6] text-[#686158] lg:block">
             {activeLevel.description}
           </p>
-          <ul className="mt-4 flex min-h-0 flex-col gap-1.5 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul className="mt-4 grid min-h-0 grid-cols-2 content-start gap-1.5 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {activeLevel.rooms.map((room, index) => (
               <li key={room.name} className="shrink-0">
-              <button
-                type="button"
-                onClick={() =>
-                  setActiveRoom(activeRoom === room.name ? null : room.name)
-                }
-                aria-pressed={activeRoom === room.name}
-                className={`flex w-full items-start gap-3 rounded-[12px] border px-3.5 py-2 text-left transition-all ${
-                  activeRoom === room.name
-                    ? "border-[#E3A857] bg-[#E3A857]/16"
-                    : "border-[#1E1A17]/8 bg-[#FBF8F3]/75 hover:border-[#E3A857]/60"
-                }`}
-              >
-                <span className="cd-mono mt-0.5 w-5 shrink-0 text-[0.56rem] tracking-[0.12em] text-[#B97F2E]">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0">
-                  <span className="block text-[0.82rem] font-semibold leading-tight">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveRoom(activeRoom === room.name ? null : room.name)
+                  }
+                  aria-pressed={activeRoom === room.name}
+                  className={`flex w-full items-center gap-2 rounded-full border px-3 py-1.5 text-left transition-all ${
+                    activeRoom === room.name
+                      ? "border-[#B97F2E] bg-[#E3A857]/25 shadow-[0_0_16px_rgba(227,168,87,0.45)]"
+                      : "border-[#1E1A17]/10 bg-[#FBF8F3]/80 hover:border-[#E3A857]/70"
+                  }`}
+                >
+                  <span className="cd-mono shrink-0 text-[0.52rem] tracking-[0.1em] text-[#B97F2E]">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className="min-w-0 truncate text-[0.76rem] font-semibold leading-tight">
                     {room.name}
                   </span>
-                  <span className="mt-0.5 block text-[0.7rem] leading-snug text-[#686158]">
-                    {room.note}
-                  </span>
-                </span>
-              </button>
+                </button>
               </li>
             ))}
           </ul>
+          {activeRoom ? (
+            <p className="mt-3 shrink-0 rounded-[12px] border border-[#E3A857]/50 bg-[#FBF8F3] px-3.5 py-2.5 text-[0.78rem] leading-snug text-[#686158]">
+              <span className="font-semibold text-[#1E1A17]">{activeRoom}. </span>
+              {activeLevel.rooms.find((room) => room.name === activeRoom)?.note}
+            </p>
+          ) : null}
         </aside>
 
         <button
@@ -148,8 +149,8 @@ export default function CasaDeltaPlans() {
                       aria-hidden="true"
                       className={`pointer-events-none absolute z-10 rounded-[8px] transition-all duration-300 ${
                         selected
-                          ? "border-[3px] border-[#E3A857] bg-[#E3A857]/45 shadow-[0_0_44px_rgba(227,168,87,0.85)]"
-                          : "border border-[#1E1A17]/30 bg-transparent"
+                          ? "border-[3px] border-[#9A6414] bg-[#E3A857]/50 shadow-[0_0_0_2px_rgba(242,236,227,0.85),0_0_44px_rgba(227,168,87,0.9),inset_0_0_28px_rgba(227,168,87,0.55)]"
+                          : "border border-[#1E1A17]/35 bg-[#F2ECE3]/10"
                       }`}
                       style={{
                         left: `${room.zone!.x}%`,
