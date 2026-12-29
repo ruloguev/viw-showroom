@@ -202,7 +202,7 @@ export default function CasaDeltaGallery() {
         <button
           type="button"
           onClick={() => step(-1)}
-          className="absolute bottom-2 left-[12%] z-20 flex h-14 w-14 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
+          className="absolute bottom-2 left-3 z-20 flex h-11 w-11 opacity-80 lg:left-[6%] lg:h-14 lg:w-14 lg:opacity-100 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
           aria-label="Anterior"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -210,7 +210,7 @@ export default function CasaDeltaGallery() {
         <button
           type="button"
           onClick={() => step(1)}
-          className="absolute bottom-2 right-[12%] z-20 flex h-14 w-14 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
+          className="absolute bottom-2 right-3 z-20 flex h-11 w-11 opacity-80 lg:right-[6%] lg:h-14 lg:w-14 lg:opacity-100 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
           aria-label="Siguiente"
         >
           <ArrowRight className="h-5 w-5" />

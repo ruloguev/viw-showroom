@@ -214,24 +214,7 @@ export default function CasaDeltaTour({
       />
 
       {/* Scene info: inspect the space, game-style */}
-      <button
-        type="button"
-        data-ui="true"
-        onClick={() => {
-          setActiveTagId(null);
-          setInfoOpen(true);
-        }}
-        className="absolute right-4 top-24 z-40 inline-flex items-center gap-2 rounded-full border border-[#E3A857]/45 bg-[#171310]/72 px-4 py-2.5 text-[0.62rem] font-bold uppercase tracking-[0.16em] text-[#F2ECE3] backdrop-blur-xl transition-colors hover:border-[#E3A857] hover:text-[#E3A857] md:top-28"
-        aria-label={`Ver información de ${activeScene.name}`}
-      >
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#E3A857] text-[0.7rem] font-black text-[#1E1A17]">
-          i
-        </span>
-        {activeScene.shortName}
-        {activeScene.area ? (
-          <span className="text-[#E3A857]">{activeScene.area}</span>
-        ) : null}
-      </button>
+      
 
       {infoOpen ? (
         <div
