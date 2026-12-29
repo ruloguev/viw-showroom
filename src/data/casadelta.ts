@@ -398,17 +398,9 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
 
 export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
   {
-    id: "casa",
-    label: "Casa Delta",
-    x: 18,
-    y: 12,
-    description:
-      "Dos niveles, una sola calma: la casa al centro del terreno, envuelta en vegetación.",
-  },
-  {
     id: "jardin-piscina",
     label: "Jardín y piscina",
-    x: 52,
+    x: 55,
     y: 17.5,
     description:
       "Espejo de agua al fondo y jardín que envuelve la casa, sin depender del clima ni del horario de visita.",
@@ -416,7 +408,7 @@ export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
   {
     id: "patio",
     label: "Patio central",
-    x: 59.5,
+    x: 62.5,
     y: 49.5,
     description:
       "El corazón de la casa, con su árbol, visible desde sala, comedor y escalera.",
@@ -424,7 +416,7 @@ export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
   {
     id: "acceso",
     label: "Acceso",
-    x: 51.5,
+    x: 54.5,
     y: 73.5,
     description:
       "Llegada desde la calle al acceso principal, así entra tu cliente a cualquier hora.",
@@ -432,7 +424,7 @@ export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
   {
     id: "estacionamiento",
     label: "Estacionamiento",
-    x: 41,
+    x: 44,
     y: 81.5,
     description:
       "Estacionamiento de piedra al frente, integrado al acceso y a la fachada.",
