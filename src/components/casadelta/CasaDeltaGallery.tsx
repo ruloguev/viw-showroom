@@ -124,71 +124,97 @@ export default function CasaDeltaGallery() {
         </div>
       </header>
 
-      {/* Stage */}
-      <div className="relative min-h-0 flex-1 px-5 sm:px-8 lg:pl-32">
-        <div className="relative h-full w-full overflow-hidden rounded-[22px] border border-[#F2ECE3]/10 bg-black/60">
-          {selected.kind === "video" ? (
-            <video
-              key={selected.id}
-              src={selected.videoSrc}
-              poster={selected.src}
-              controls
-              autoPlay
-              muted
-              loop
-              playsInline
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <Image
-              key={selected.id}
-              src={selected.src}
-              alt={selected.title}
-              fill
-              sizes="92vw"
-              className="cd-animate-fade object-cover"
-              priority
-            />
-          )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12100E]/72 via-transparent to-[#12100E]/18" />
-
-          <span className="cd-mono absolute left-4 top-4 rounded-full border border-[#F2ECE3]/20 bg-[#12100E]/55 px-2.5 py-1 text-[0.5rem] uppercase tracking-[0.14em] text-[#F2ECE3]/86 backdrop-blur-md">
-            {CATEGORY_LABEL[selected.category]}
-            {selected.kind === "video" ? " · Video" : ""}
-          </span>
-          <span className="cd-mono absolute right-4 top-4 text-[0.64rem] uppercase tracking-[0.14em] text-[#F2ECE3]/70">
-            {String(selectedIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
-          </span>
-
-          <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
-            <div className="max-w-[620px]">
-              <h2 className="cd-title text-[1.8rem] leading-none sm:text-[2.3rem]">
-                {selected.title}
-              </h2>
-              <p className="mt-2 text-[0.86rem] leading-[1.6] text-[#F2ECE3]/78">
-                {selected.subtitle}
-              </p>
-            </div>
-            <div className="flex shrink-0 gap-2">
+      {/* Stage: film-reel carousel, neighbours peek at the sides */}
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        {items.map((item, index) => {
+          let offset = index - selectedIndex;
+          if (offset > items.length / 2) offset -= items.length;
+          if (offset < -items.length / 2) offset += items.length;
+          const abs = Math.abs(offset);
+          if (abs > 2) return null;
+          const active = offset === 0;
+          return (
+            <div
+              key={item.id}
+              className="absolute top-1/2 h-[92%] w-[min(72%,980px)] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                left: "50%",
+                transform: `translate(-50%, -50%) translateX(${offset * 82}%) scale(${active ? 1 : 0.82})`,
+                opacity: active ? 1 : 0.55,
+                zIndex: 10 - abs,
+                filter: active ? "none" : "brightness(0.75)",
+              }}
+            >
               <button
                 type="button"
-                onClick={() => step(-1)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F2ECE3]/22 bg-[#12100E]/55 text-[#F2ECE3] backdrop-blur-md transition-colors hover:border-[#E3A857]/70 hover:text-[#E3A857]"
-                aria-label="Anterior"
+                onClick={() => setSelectedId(item.id)}
+                aria-label={`Ver ${item.title}`}
+                className={`relative block h-full w-full overflow-hidden rounded-[22px] border bg-black/60 text-left ${
+                  active ? "border-[#E3A857]/50" : "border-[#F2ECE3]/10"
+                }`}
               >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => step(1)}
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#F2ECE3]/22 bg-[#12100E]/55 text-[#F2ECE3] backdrop-blur-md transition-colors hover:border-[#E3A857]/70 hover:text-[#E3A857]"
-                aria-label="Siguiente"
-              >
-                <ArrowRight className="h-4 w-4" />
+                {active && item.kind === "video" ? (
+                  <video
+                    key={item.id}
+                    src={item.videoSrc}
+                    poster={item.src}
+                    controls
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <Image
+                    src={item.src}
+                    alt={item.title}
+                    fill
+                    sizes="72vw"
+                    className="object-cover"
+                    priority={active}
+                  />
+                )}
+                {active ? (
+                  <>
+                    <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#12100E]/72 via-transparent to-[#12100E]/18" />
+                    <span className="cd-mono absolute left-4 top-4 rounded-full border border-[#F2ECE3]/20 bg-[#12100E]/55 px-2.5 py-1 text-[0.5rem] uppercase tracking-[0.14em] text-[#F2ECE3]/86 backdrop-blur-md">
+                      {CATEGORY_LABEL[item.category]}
+                      {item.kind === "video" ? " · Video" : ""}
+                    </span>
+                    <span className="cd-mono absolute right-4 top-4 text-[0.64rem] uppercase tracking-[0.14em] text-[#F2ECE3]/70">
+                      {String(selectedIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
+                    </span>
+                    <span className="absolute inset-x-0 bottom-0 block p-5 sm:p-6">
+                      <span className="cd-title block text-[1.8rem] leading-none sm:text-[2.3rem]">
+                        {item.title}
+                      </span>
+                      <span className="mt-2 block max-w-[620px] text-[0.86rem] leading-[1.6] text-[#F2ECE3]/78">
+                        {item.subtitle}
+                      </span>
+                    </span>
+                  </>
+                ) : null}
               </button>
             </div>
-          </div>
-        </div>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          className="absolute bottom-2 left-[12%] z-20 flex h-14 w-14 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
+          aria-label="Anterior"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          className="absolute bottom-2 right-[12%] z-20 flex h-14 w-14 items-center justify-center rounded-full border border-[#E3A857]/70 bg-[#12100E]/55 text-[#E3A857] backdrop-blur-md transition-colors hover:bg-[#E3A857] hover:text-[#1E1A17]"
+          aria-label="Siguiente"
+        >
+          <ArrowRight className="h-5 w-5" />
+        </button>
       </div>
 
       {/* Inventory strip: pick what plays on stage */}
