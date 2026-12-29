@@ -78,15 +78,15 @@ export default function CasaDeltaPlans() {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 px-5 pb-5 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
-        <aside key={activeLevel.id} className="cd-animate-fade flex min-h-0 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 px-5 pb-24 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-1 lg:pb-5">
+        <aside key={activeLevel.id} className="cd-animate-fade order-2 flex min-h-0 flex-col lg:order-1">
           <p className="cd-mono text-[0.58rem] uppercase tracking-[0.18em] text-[#B97F2E]">
             {activeLevel.label}
           </p>
-          <h2 className="cd-title mt-1.5 text-[1.7rem] leading-[1.02]">
+          <h2 className="cd-title mt-1.5 hidden text-[1.7rem] leading-[1.02] lg:block">
             {activeLevel.title}
           </h2>
-          <p className="mt-2 text-[0.86rem] leading-[1.6] text-[#686158]">
+          <p className="mt-2 hidden text-[0.86rem] leading-[1.6] text-[#686158] lg:block">
             {activeLevel.description}
           </p>
           <ul className="mt-4 flex min-h-0 flex-col gap-1.5 overflow-y-auto pr-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -125,7 +125,7 @@ export default function CasaDeltaPlans() {
           type="button"
           onClick={() => setZoomOpen(true)}
           aria-label={`Ampliar ${activeLevel.label} de Casa Delta`}
-          className="group relative min-h-0 w-full overflow-hidden rounded-[24px] border border-[#1E1A17]/10 bg-[#FBF8F3] text-left shadow-[0_30px_80px_-40px_rgba(30,26,23,0.5)] transition-colors hover:border-[#E3A857]/60"
+          className="group relative order-1 min-h-0 w-full overflow-hidden rounded-[24px] lg:order-2 border border-[#1E1A17]/10 bg-[#FBF8F3] text-left shadow-[0_30px_80px_-40px_rgba(30,26,23,0.5)] transition-colors hover:border-[#E3A857]/60"
         >
           <Image
             key={activeLevel.image}
@@ -137,20 +137,27 @@ export default function CasaDeltaPlans() {
             priority
           />
           {activeLevel.rooms
-            .filter((room) => room.name === activeRoom && room.zone)
-            .map((room) => (
-              <span
-                key={room.name}
-                aria-hidden="true"
-                className="cd-animate-fade pointer-events-none absolute rounded-[10px] border-2 border-[#E3A857] bg-[#E3A857]/28 shadow-[0_0_34px_rgba(227,168,87,0.55)]"
-                style={{
-                  left: `${room.zone!.x}%`,
-                  top: `${room.zone!.y}%`,
-                  width: `${room.zone!.w}%`,
-                  height: `${room.zone!.h}%`,
-                }}
-              />
-            ))}
+            .filter((room) => room.zone)
+            .map((room) => {
+              const selected = room.name === activeRoom;
+              return (
+                <span
+                  key={room.name}
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute rounded-[8px] transition-all duration-300 ${
+                    selected
+                      ? "border-2 border-[#E3A857] bg-[#E3A857]/34 shadow-[0_0_38px_rgba(227,168,87,0.65)]"
+                      : "border border-[#1E1A17]/22 bg-[#F2ECE3]/10"
+                  }`}
+                  style={{
+                    left: `${room.zone!.x}%`,
+                    top: `${room.zone!.y}%`,
+                    width: `${room.zone!.w}%`,
+                    height: `${room.zone!.h}%`,
+                  }}
+                />
+              );
+            })}
           <span className="absolute right-4 top-4 flex items-center gap-2 rounded-full border border-[#1E1A17]/12 bg-[#FBF8F3]/85 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md">
             Toca para ampliar
             <Maximize2 className="h-3 w-3 text-[#B97F2E]" aria-hidden="true" />

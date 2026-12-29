@@ -34,8 +34,8 @@ export const CASADELTA_NAV_ITEMS: CasaDeltaNavItem[] = [
   },
   {
     id: "planos",
-    label: "Planos",
-    shortLabel: "Planos",
+    label: "Plantas",
+    shortLabel: "Plantas",
     index: "03",
     icon: Layers,
   },
