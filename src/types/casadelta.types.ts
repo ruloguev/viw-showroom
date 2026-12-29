@@ -21,6 +21,7 @@ export interface CasaDeltaCoverSlide {
   src: string;
   /** Poster frame shown while a cover video loads. */
   poster?: string;
+  subtitle?: string;
 }
 
 export interface CasaDeltaMediaItem {
