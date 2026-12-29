@@ -95,7 +95,7 @@ export default function CasaDeltaContact({
       }}
     >
       <div
-        className="flex h-full w-[200%] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        className="flex h-full w-[200%] transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
         style={{ transform: `translateX(${panel === 0 ? 0 : -50}%)` }}
       >
         {/* Panel 1: dark, what is included */}
@@ -201,7 +201,13 @@ export default function CasaDeltaContact({
         <div className="relative h-full w-1/2 shrink-0 overflow-hidden bg-[#F2ECE3] text-[#1E1A17]">
           <div className="flex h-full flex-col justify-center overflow-y-auto px-5 pb-24 pt-24 sm:px-8 lg:pl-32 lg:pr-16 lg:pt-28 lg:pb-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-              <div>
+              <div
+                className="transition-all delay-200 duration-700 ease-out"
+                style={{
+                  opacity: panel === 1 ? 1 : 0,
+                  transform: panel === 1 ? "translateY(0)" : "translateY(26px)",
+                }}
+              >
                 <div className="flex items-center gap-3">
                   <span className="h-px w-7 bg-[#B97F2E]" />
                   <p className="cd-eyebrow text-[#686158]">05 · Contacto</p>
@@ -224,7 +230,13 @@ export default function CasaDeltaContact({
                 </button>
               </div>
 
-              <div className="rounded-[28px] border border-[#1E1A17]/10 bg-[#FBF8F3] p-6 shadow-[0_32px_90px_-40px_rgba(30,26,23,0.45)] sm:p-7">
+              <div
+                className="rounded-[28px] border border-[#1E1A17]/10 bg-[#FBF8F3] p-6 shadow-[0_32px_90px_-40px_rgba(30,26,23,0.45)] transition-all delay-[350ms] duration-700 ease-out sm:p-7"
+                style={{
+                  opacity: panel === 1 ? 1 : 0,
+                  transform: panel === 1 ? "translateY(0) scale(1)" : "translateY(34px) scale(0.985)",
+                }}
+              >
                 <h3 className="cd-title text-[1.6rem] leading-none">
                   Conozcamos tu proyecto
                 </h3>
