@@ -24,7 +24,7 @@ export default function CasaDeltaAerial({ onOpenTour }: CasaDeltaAerialProps) {
       className="relative flex h-full w-full flex-col overflow-hidden bg-[#EFE8DD] text-[#1E1A17]"
       aria-label="Vista aérea de Casa Delta"
     >
-      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-5 sm:px-8">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pb-5 pt-24 sm:px-8 lg:pl-32 lg:pt-28">
         <header className="shrink-0">
           <div className="flex items-center gap-3">
             <span className="h-px w-7 bg-[#E3A857]" />
