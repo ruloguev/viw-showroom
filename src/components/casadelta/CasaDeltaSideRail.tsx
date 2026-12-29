@@ -3,6 +3,7 @@ import {
   Home,
   Images,
   Layers,
+  MapPin,
   MessageCircle,
   Orbit,
   type LucideIcon,
@@ -47,10 +48,17 @@ export const CASADELTA_NAV_ITEMS: CasaDeltaNavItem[] = [
     icon: Compass,
   },
   {
+    id: "ubicacion",
+    label: "Ubicación",
+    shortLabel: "Ubicación",
+    index: "05",
+    icon: MapPin,
+  },
+  {
     id: "contacto",
     label: "Contacto",
     shortLabel: "Contacto",
-    index: "05",
+    index: "06",
     icon: MessageCircle,
   },
 ];

@@ -7,6 +7,7 @@ import CasaDeltaAerial from "@/components/casadelta/CasaDeltaAerial";
 import CasaDeltaContact from "@/components/casadelta/CasaDeltaContact";
 import CasaDeltaCover from "@/components/casadelta/CasaDeltaCover";
 import CasaDeltaGallery from "@/components/casadelta/CasaDeltaGallery";
+import CasaDeltaLocation from "@/components/casadelta/CasaDeltaLocation";
 import CasaDeltaInfoModal from "@/components/casadelta/CasaDeltaInfoModal";
 import CasaDeltaLobby from "@/components/casadelta/CasaDeltaLobby";
 import CasaDeltaPlans from "@/components/casadelta/CasaDeltaPlans";
@@ -23,6 +24,7 @@ const VIEW_PARAMS: Record<CasaDeltaView, string> = {
   recorrido: "recorrido",
   planos: "planos",
   aereo: "aereo",
+  ubicacion: "ubicacion",
   contacto: "contacto",
 };
 
@@ -311,6 +313,7 @@ export default function CasaDeltaPage() {
             />
           ) : null}
 
+          {view === "ubicacion" ? <CasaDeltaLocation /> : null}
           {view === "contacto" ? (
             <CasaDeltaContact
               onOpenLobby={handleOpenLobby}
