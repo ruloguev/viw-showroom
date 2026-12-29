@@ -230,7 +230,7 @@ export default function CasaDeltaContact({
                 style={{
                   opacity: panel === 1 ? 1 : 0,
                   transform:
-                    panel === 1 ? "translateX(0)" : "translateX(-32vw)",
+                    panel === 1 ? "translateX(0)" : "translateX(32vw)",
                 }}
               >
                 <div className="flex items-center gap-3">
@@ -262,7 +262,7 @@ export default function CasaDeltaContact({
                   transform:
                     panel === 1
                       ? "translateX(0) scale(1)"
-                      : "translateX(-26vw) scale(0.985)",
+                      : "translateX(26vw) scale(0.985)",
                 }}
               >
                 <h3 className="cd-title text-[1.6rem] leading-none">
