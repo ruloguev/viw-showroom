@@ -92,7 +92,7 @@ export default function CasaDeltaGallery() {
       }}
     >
       {/* Header: title + menu tabs, compact so the stage owns the screen */}
-      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 px-5 pb-3 pt-5 sm:px-8">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 px-5 pb-3 pt-24 sm:px-8 lg:pl-32 lg:pt-28">
         <div>
           <div className="flex items-center gap-3">
             <span className="h-px w-7 bg-[#E3A857]" />
@@ -125,7 +125,7 @@ export default function CasaDeltaGallery() {
       </header>
 
       {/* Stage */}
-      <div className="relative min-h-0 flex-1 px-5 sm:px-8">
+      <div className="relative min-h-0 flex-1 px-5 sm:px-8 lg:pl-32">
         <div className="relative h-full w-full overflow-hidden rounded-[22px] border border-[#F2ECE3]/10 bg-black/60">
           {selected.kind === "video" ? (
             <video
@@ -192,7 +192,7 @@ export default function CasaDeltaGallery() {
       </div>
 
       {/* Inventory strip: pick what plays on stage */}
-      <div className="shrink-0 px-5 pb-5 pt-3 sm:px-8">
+      <div className="shrink-0 px-5 pb-24 pt-3 sm:px-8 lg:pb-5 lg:pl-32">
         <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map((item) => {
             const active = item.id === selected.id;
