@@ -107,12 +107,64 @@ export default function CasaDeltaLocation() {
             <path d="M52 54 C 58 70, 60 80, 62 92" stroke="#FBF8F3" strokeWidth="2.4" fill="none" strokeLinecap="round" />
             <path d="M52 54 C 44 46, 36 38, 28 31" stroke="#FBF8F3" strokeWidth="2.4" fill="none" strokeLinecap="round" />
             <circle cx="52" cy="54" r="9" fill="none" stroke="#B97F2E" strokeWidth="0.5" strokeDasharray="1.6 1.4" />
+            {active.id !== "casa" ? (
+              <path
+                key={active.id}
+                d={`M52 54 Q ${(52 + active.x) / 2} ${Math.min(54, active.y) - 10} ${active.x} ${active.y}`}
+                fill="none"
+                stroke="#B97F2E"
+                strokeWidth="0.7"
+                strokeLinecap="round"
+                strokeDasharray="0.1 2.2"
+              >
+                <animate
+                  attributeName="stroke-dashoffset"
+                  from="46"
+                  to="0"
+                  dur="2.4s"
+                  repeatCount="indefinite"
+                />
+              </path>
+            ) : null}
           </svg>
           <span className="cd-mono absolute left-4 top-4 rounded-full border border-[#1E1A17]/10 bg-[#FBF8F3]/85 px-3 py-1.5 text-[0.54rem] uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md">
             Residencial Piedras Blancas · Mapa ilustrativo
           </span>
           {POINTS.map((point) => {
             const isActive = point.id === activeId;
+            if (point.id === "casa") {
+              return (
+                <button
+                  key={point.id}
+                  type="button"
+                  onClick={() => setActiveId(point.id)}
+                  aria-pressed={isActive}
+                  aria-label="Casa Delta"
+                  className="group absolute z-10 -translate-x-1/2 -translate-y-1/2"
+                  style={{ left: `${point.x}%`, top: `${point.y}%` }}
+                >
+                  <span
+                    className={`flex items-center rounded-full border px-4 py-2 backdrop-blur-md transition-all duration-300 ${
+                      isActive
+                        ? "border-[#B97F2E] bg-[#1E1A17] shadow-[0_0_26px_rgba(227,168,87,0.6)]"
+                        : "border-[#1E1A17]/20 bg-[#FBF8F3]/95 hover:border-[#B97F2E]"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={
+                        isActive
+                          ? "/casadelta/brand/logo-horizontal-lino.svg"
+                          : "/casadelta/brand/logo-horizontal-carbon.svg"
+                      }
+                      alt="Casa Delta"
+                      draggable={false}
+                      style={{ height: 18, width: "auto" }}
+                    />
+                  </span>
+                </button>
+              );
+            }
             return (
               <button
                 key={point.id}
