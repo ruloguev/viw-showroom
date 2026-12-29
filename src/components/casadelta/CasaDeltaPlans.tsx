@@ -38,7 +38,7 @@ export default function CasaDeltaPlans() {
       className="relative flex h-full w-full flex-col overflow-hidden bg-[#F2ECE3] text-[#1E1A17]"
       aria-label="Plantas de Casa Delta"
     >
-      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 px-5 pb-3 pt-5 sm:px-8">
+      <header className="flex shrink-0 flex-wrap items-end justify-between gap-3 px-5 pb-3 pt-24 sm:px-8 lg:pl-32 lg:pt-28">
         <div>
           <div className="flex items-center gap-3">
             <span className="h-px w-7 bg-[#E3A857]" />
@@ -78,7 +78,7 @@ export default function CasaDeltaPlans() {
         </div>
       </header>
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 px-5 pb-24 sm:px-8 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-1 lg:pb-5">
+      <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 px-5 pb-24 sm:px-8 lg:pl-32 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:grid-rows-1 lg:pb-5">
         <aside key={activeLevel.id} className="cd-animate-fade order-2 flex min-h-0 flex-col lg:order-1">
           <p className="cd-mono text-[0.58rem] uppercase tracking-[0.18em] text-[#B97F2E]">
             {activeLevel.label}
