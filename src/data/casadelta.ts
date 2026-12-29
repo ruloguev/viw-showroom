@@ -266,7 +266,7 @@ export const CASADELTA_SCENES: CasaDeltaScene[] = [
     ],
     infoTags: [
       { id: "acceso", label: "Acceso principal", yawDeg: 12.5, pitchDeg: -5, image: "/casadelta/renders/fachada-dia.webp", title: "Acceso principal", description: "Así entra tu cliente a la casa, desde su teléfono y a cualquier hora.", specs: ["Pórtico de acceso", "Herrería negro mate", "Estacionamiento al frente"] },
-      { id: "niveles", label: "2 niveles", yawDeg: 1.2, pitchDeg: 14.4, image: "/casadelta/renders/segundo-nivel.webp", title: "Segundo nivel", description: "Tres recámaras arriba, vida social abajo. La planta se entiende sin leer un plano técnico.", specs: ["3 recámaras", "Recámara principal con terraza", "Baño vestidor"] },
+      { id: "niveles", label: "2 niveles", yawDeg: 1.2, pitchDeg: 14.4, image: "/casadelta/renders/segundo-nivel.webp", title: "Segundo nivel", description: "Tres recámaras arriba, vida social abajo. La planta se entiende en segundos, sin lecturas técnicas.", specs: ["3 recámaras", "Recámara principal con terraza", "Baño vestidor"] },
     ],
   },
   {
@@ -368,7 +368,7 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
     label: "Planta baja",
     title: "Planta baja, entendida en segundos.",
     description:
-      "Tu cliente ubica cada espacio sin leer un plano técnico: sala, cocina, comedor y patio en una sola vista.",
+      "Tu cliente ubica cada espacio sin lecturas técnicas: sala, cocina, comedor y patio en una sola vista.",
     image: "/casadelta/planos/planta-baja.webp",
     rooms: [
       { name: "Cocina", note: "Isla central y alacena abierta" },
