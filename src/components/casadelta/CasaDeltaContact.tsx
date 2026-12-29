@@ -109,7 +109,7 @@ export default function CasaDeltaContact({
               <div className="max-w-[760px]">
                 <div className="flex items-center gap-3">
                   <span className="h-px w-7 bg-[#E3A857]" />
-                  <p className="cd-eyebrow text-[#E3A857]">05 · Contacto</p>
+                  <p className="cd-eyebrow text-[#E3A857]">06 · Contacto</p>
                 </div>
                 <h1 className="cd-title mt-4 text-[clamp(2.4rem,5.4vw,4.6rem)] leading-[0.95]">
                   ¿Quieres esto para
@@ -210,7 +210,7 @@ export default function CasaDeltaContact({
               >
                 <div className="flex items-center gap-3">
                   <span className="h-px w-7 bg-[#B97F2E]" />
-                  <p className="cd-eyebrow text-[#686158]">05 · Contacto</p>
+                  <p className="cd-eyebrow text-[#686158]">06 · Contacto</p>
                 </div>
                 <h2 className="cd-title mt-4 text-[clamp(2.6rem,5.6vw,4.8rem)] leading-[0.95]">
                   Consigue <span className="text-[#B97F2E]">el sí.</span>
