@@ -3,6 +3,7 @@ export type CasaDeltaView =
   | "recorrido"
   | "planos"
   | "aereo"
+  | "ubicacion"
   | "contacto";
 
 /** Portada (main door) → Fachada lobby ("Inicio") → showroom modules. */
