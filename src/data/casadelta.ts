@@ -197,7 +197,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Jardín",
     subtitle: "El exterior completo, jardín y piscina en una sola vista.",
-    label: "Exteriores",
+    category: "exteriores",
     src: "/casadelta/renders/jardin.webp",
   },
   {
@@ -205,7 +205,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Terraza de la recámara",
     subtitle: "Extensión privada de la recámara principal.",
-    label: "Exteriores",
+    category: "exteriores",
     src: "/casadelta/renders/terraza-recamara.webp",
   },
   {
@@ -213,7 +213,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Baño vestidor",
     subtitle: "Baño y vestidor en oak gris y herrería negro mate.",
-    label: "Interiores",
+    category: "interiores",
     src: "/casadelta/renders/bano-vestidor.webp",
   },
   {
@@ -221,7 +221,7 @@ export const CASADELTA_MEDIA: CasaDeltaMediaItem[] = [
     kind: "image",
     title: "Segundo nivel",
     subtitle: "Tres recámaras arriba, entendidas en segundos.",
-    label: "Interiores",
+    category: "interiores",
     src: "/casadelta/renders/segundo-nivel.webp",
   },
   {
@@ -371,12 +371,12 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
       "Tu cliente ubica cada espacio sin leer un plano técnico: sala, cocina, comedor y patio en una sola vista.",
     image: "/casadelta/planos/planta-baja.webp",
     rooms: [
-      { name: "Cocina", note: "Isla central y alacena abierta", zone: { x: 52, y: 62, w: 30, h: 22 } },
-      { name: "Comedor", note: "Junto al ventanal y la terraza", zone: { x: 52, y: 40, w: 30, h: 20 } },
-      { name: "Patio central", note: "Árbol y estancia al aire libre", zone: { x: 38, y: 42, w: 16, h: 24 } },
-      { name: "Escalera", note: "Luz integrada y árbol interior", zone: { x: 30, y: 46, w: 10, h: 18 } },
-      { name: "Sala", note: "Doble altura y estancia abierta", zone: { x: 16, y: 58, w: 24, h: 28 } },
-      { name: "Estudio", note: "Espacio flexible en planta baja", zone: { x: 16, y: 34, w: 18, h: 20 } },
+      { name: "Cocina", note: "Isla central y alacena abierta" },
+      { name: "Comedor", note: "Junto al ventanal y la terraza" },
+      { name: "Patio central", note: "Árbol y estancia al aire libre" },
+      { name: "Escalera", note: "Luz integrada y árbol interior" },
+      { name: "Sala", note: "Doble altura y estancia abierta" },
+      { name: "Estudio", note: "Espacio flexible en planta baja" },
     ],
   },
   {
@@ -387,11 +387,11 @@ export const CASADELTA_LEVELS: CasaDeltaLevel[] = [
       "Tres recámaras y la terraza de la principal, claras antes de la primera visita.",
     image: "/casadelta/planos/planta-alta.webp",
     rooms: [
-      { name: "Recámara principal", note: "Con salida a la terraza", zone: { x: 14, y: 56, w: 28, h: 30 } },
-      { name: "Recámara 2", note: "Orientada al jardín", zone: { x: 56, y: 34, w: 24, h: 22 } },
-      { name: "Recámara 3", note: "En el extremo opuesto del nivel", zone: { x: 56, y: 60, w: 24, h: 24 } },
-      { name: "Sala", note: "Doble altura vista desde arriba", zone: { x: 16, y: 58, w: 24, h: 28 } },
-      { name: "Patio central", note: "Vacío y vegetación", zone: { x: 38, y: 42, w: 16, h: 24 } },
+      { name: "Recámara principal", note: "Con salida a la terraza" },
+      { name: "Recámara 2", note: "Orientada al jardín" },
+      { name: "Recámara 3", note: "En el extremo opuesto del nivel" },
+      { name: "Sala", note: "Doble altura vista desde arriba" },
+      { name: "Patio central", note: "Vacío y vegetación" },
     ],
   },
 ];
