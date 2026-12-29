@@ -76,7 +76,8 @@ export default function CasaDeltaContact({
   return (
     <section
       id="contacto"
-      className="relative h-full w-full overflow-hidden bg-[#1E1A17] text-[#F2ECE3]"
+      className="relative h-full w-full overflow-hidden text-[#F2ECE3] transition-colors duration-[1300ms] ease-in-out"
+      style={{ backgroundColor: panel === 0 ? "#1E1A17" : "#F2ECE3" }}
       aria-label="Contacto de Casa Delta"
       onTouchStart={(event) => {
         touchX.current = event.touches[0]?.clientX ?? null;
@@ -94,19 +95,29 @@ export default function CasaDeltaContact({
         if (event.deltaY < -24 && panel === 1) setPanel(0);
       }}
     >
-      <div
-        className="flex h-full w-[200%] transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-        style={{ transform: `translateX(${panel === 0 ? 0 : -50}%)` }}
-      >
+      <div className="relative h-full w-full">
         {/* Panel 1: dark, what is included */}
-        <div className="relative h-full w-1/2 shrink-0 overflow-hidden">
+        <div
+          className="absolute inset-0 overflow-hidden transition-opacity duration-500"
+          style={{
+            opacity: panel === 0 ? 1 : 0,
+            pointerEvents: panel === 0 ? "auto" : "none",
+          }}
+        >
           <div
             className="pointer-events-none absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-[#E3A857]/12 blur-[120px]"
             aria-hidden="true"
           />
           <div className="flex h-full flex-col justify-center px-5 pb-24 pt-24 sm:px-8 lg:pl-32 lg:pr-16 lg:pt-28 lg:pb-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <div className="max-w-[760px]">
+              <div
+                className="max-w-[760px] transition-all duration-[900ms] ease-[cubic-bezier(0.55,0,0.85,0.36)]"
+                style={{
+                  opacity: panel === 0 ? 1 : 0,
+                  transform:
+                    panel === 0 ? "translateX(0)" : "translateX(-38vw)",
+                }}
+              >
                 <div className="flex items-center gap-3">
                   <span className="h-px w-7 bg-[#E3A857]" />
                   <p className="cd-eyebrow text-[#E3A857]">06 · Contacto</p>
@@ -149,7 +160,14 @@ export default function CasaDeltaContact({
                 </p>
               </div>
 
-              <div className="hidden rounded-[28px] border border-[#E3A857]/28 bg-[#24201C]/86 p-6 shadow-[0_32px_90px_-36px_rgba(0,0,0,0.8)] backdrop-blur-xl lg:block">
+              <div
+                className="hidden rounded-[28px] border border-[#E3A857]/28 bg-[#24201C]/86 p-6 shadow-[0_32px_90px_-36px_rgba(0,0,0,0.8)] backdrop-blur-xl transition-all delay-150 duration-[900ms] ease-[cubic-bezier(0.55,0,0.85,0.36)] lg:block"
+                style={{
+                  opacity: panel === 0 ? 1 : 0,
+                  transform:
+                    panel === 0 ? "translateX(0)" : "translateX(-30vw)",
+                }}
+              >
                 <CasaDeltaLogo variant="lino" height={30} onClick={onOpenLobby} />
                 <div className="mt-5 flex items-center gap-2 border-t border-[#E3A857]/20 pt-5">
                   <Sun className="h-3.5 w-3.5 text-[#E3A857]" aria-hidden="true" />
@@ -198,14 +216,21 @@ export default function CasaDeltaContact({
         </div>
 
         {/* Panel 2: light, Consigue el sí + form */}
-        <div className="relative h-full w-1/2 shrink-0 overflow-hidden bg-[#F2ECE3] text-[#1E1A17]">
+        <div
+          className="absolute inset-0 overflow-hidden text-[#1E1A17] transition-opacity duration-500"
+          style={{
+            opacity: panel === 1 ? 1 : 0,
+            pointerEvents: panel === 1 ? "auto" : "none",
+          }}
+        >
           <div className="flex h-full flex-col justify-center overflow-y-auto px-5 pb-24 pt-24 sm:px-8 lg:pl-32 lg:pr-16 lg:pt-28 lg:pb-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div
-                className="transition-all delay-200 duration-700 ease-out"
+                className="transition-all delay-[450ms] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
                 style={{
                   opacity: panel === 1 ? 1 : 0,
-                  transform: panel === 1 ? "translateY(0)" : "translateY(26px)",
+                  transform:
+                    panel === 1 ? "translateX(0)" : "translateX(-32vw)",
                 }}
               >
                 <div className="flex items-center gap-3">
@@ -231,10 +256,13 @@ export default function CasaDeltaContact({
               </div>
 
               <div
-                className="rounded-[28px] border border-[#1E1A17]/10 bg-[#FBF8F3] p-6 shadow-[0_32px_90px_-40px_rgba(30,26,23,0.45)] transition-all delay-[350ms] duration-700 ease-out sm:p-7"
+                className="rounded-[28px] border border-[#1E1A17]/10 bg-[#FBF8F3] p-6 shadow-[0_32px_90px_-40px_rgba(30,26,23,0.45)] transition-all delay-[600ms] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] sm:p-7"
                 style={{
                   opacity: panel === 1 ? 1 : 0,
-                  transform: panel === 1 ? "translateY(0) scale(1)" : "translateY(34px) scale(0.985)",
+                  transform:
+                    panel === 1
+                      ? "translateX(0) scale(1)"
+                      : "translateX(-26vw) scale(0.985)",
                 }}
               >
                 <h3 className="cd-title text-[1.6rem] leading-none">
