@@ -63,6 +63,7 @@ export default function CasaDeltaContact({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [name, setName] = useState("");
   const touchX = useRef<number | null>(null);
+  const touchY = useRef(0);
 
   const message = [
     `Hola, soy ${name.trim() || "…"}. Quiero un showroom así para mi proyecto.`,
@@ -81,13 +82,20 @@ export default function CasaDeltaContact({
       aria-label="Contacto de Casa Delta"
       onTouchStart={(event) => {
         touchX.current = event.touches[0]?.clientX ?? null;
+        touchY.current = event.touches[0]?.clientY ?? 0;
       }}
       onTouchEnd={(event) => {
         if (touchX.current === null) return;
-        const dx =
-          (event.changedTouches[0]?.clientX ?? touchX.current) - touchX.current;
-        if (dx < -56 && panel === 0) setPanel(1);
-        if (dx > 56 && panel === 1) setPanel(0);
+        const touch = event.changedTouches[0];
+        const dx = (touch?.clientX ?? touchX.current) - touchX.current;
+        const dy = (touch?.clientY ?? touchY.current) - touchY.current;
+        if (Math.abs(dy) > Math.abs(dx)) {
+          if (dy < -56 && panel === 0) setPanel(1);
+          if (dy > 56 && panel === 1) setPanel(0);
+        } else {
+          if (dx < -56 && panel === 0) setPanel(1);
+          if (dx > 56 && panel === 1) setPanel(0);
+        }
         touchX.current = null;
       }}
       onWheel={(event) => {
@@ -210,7 +218,7 @@ export default function CasaDeltaContact({
               </div>
             </div>
             <p className="cd-mono mt-8 text-[0.58rem] uppercase tracking-[0.16em] text-[#F2ECE3]/45">
-              Desliza para conocer tu proyecto →
+              Desliza para continuar ↓
             </p>
           </div>
         </div>
@@ -223,7 +231,7 @@ export default function CasaDeltaContact({
             pointerEvents: panel === 1 ? "auto" : "none",
           }}
         >
-          <div className="flex h-full flex-col justify-center overflow-y-auto px-5 pb-24 pt-24 sm:px-8 lg:pl-32 lg:pr-16 lg:pt-28 lg:pb-10">
+          <div className="flex h-full flex-col justify-start overflow-y-auto px-5 pb-28 pt-24 sm:px-8 lg:justify-center lg:pl-32 lg:pr-16 lg:pt-28 lg:pb-10">
             <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
               <div
                 className="transition-all delay-[450ms] duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
