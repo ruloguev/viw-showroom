@@ -17,7 +17,7 @@ type LevelId = CasaDeltaLevel["id"];
 export default function CasaDeltaPlans() {
   const [levelId, setLevelId] = useState<LevelId>("baja");
   const [zoomOpen, setZoomOpen] = useState(false);
-  const [activeRoom, setActiveRoom] = useState<string | null>(null);
+  const [activeRoom, setActiveRoom] = useState<string | null>("Sala");
 
   const activeLevel =
     CASADELTA_LEVELS.find((level) => level.id === levelId) ??
@@ -146,10 +146,10 @@ export default function CasaDeltaPlans() {
                     <span
                       key={room.name}
                       aria-hidden="true"
-                      className={`pointer-events-none absolute rounded-[8px] transition-all duration-300 ${
+                      className={`pointer-events-none absolute z-10 rounded-[8px] transition-all duration-300 ${
                         selected
-                          ? "border-2 border-[#E3A857] bg-[#E3A857]/40 shadow-[0_0_38px_rgba(227,168,87,0.7)]"
-                          : "border border-[#1E1A17]/25 bg-[#F2ECE3]/12"
+                          ? "border-[3px] border-[#E3A857] bg-[#E3A857]/45 shadow-[0_0_44px_rgba(227,168,87,0.85)]"
+                          : "border border-[#1E1A17]/30 bg-transparent"
                       }`}
                       style={{
                         left: `${room.zone!.x}%`,
