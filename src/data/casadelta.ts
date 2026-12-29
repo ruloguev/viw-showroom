@@ -400,40 +400,40 @@ export const CASADELTA_AERIAL_PINS: CasaDeltaAerialPin[] = [
   {
     id: "casa",
     label: "Casa Delta",
-    x: 50,
-    y: 48,
+    x: 45,
+    y: 42,
     description:
       "La casa ocupa el centro del terreno: dos niveles, cubierta inclinada y ventanales de piso a techo.",
   },
   {
     id: "piscina",
     label: "Piscina",
-    x: 49,
-    y: 7.5,
+    x: 45,
+    y: 24,
     description:
       "Espejo de agua al fondo del terreno, con muro iluminado y vegetación de borde.",
   },
   {
     id: "patio",
     label: "Patio central",
-    x: 59.5,
-    y: 53,
+    x: 54,
+    y: 50,
     description:
       "El corazón de la casa, visible desde cada espacio.",
   },
   {
     id: "jardin",
     label: "Jardín",
-    x: 22,
-    y: 40,
+    x: 70,
+    y: 62,
     description:
       "Área verde perimetral que envuelve la casa y separa las vistas del entorno.",
   },
   {
     id: "acceso",
     label: "Acceso",
-    x: 50,
-    y: 92,
+    x: 45,
+    y: 86,
     description:
       "Llegada desde la calle y estacionamiento de piedra frente al acceso principal.",
   },

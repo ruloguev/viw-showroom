@@ -127,37 +127,41 @@ export default function CasaDeltaPlans() {
           aria-label={`Ampliar ${activeLevel.label} de Casa Delta`}
           className="group relative order-1 min-h-0 w-full overflow-hidden rounded-[24px] lg:order-2 border border-[#1E1A17]/10 bg-[#FBF8F3] text-left shadow-[0_30px_80px_-40px_rgba(30,26,23,0.5)] transition-colors hover:border-[#E3A857]/60"
         >
-          <Image
-            key={activeLevel.image}
-            src={activeLevel.image}
-            alt={`${activeLevel.label} de Casa Delta`}
-            fill
-            sizes="(min-width: 1024px) 62vw, 92vw"
-            className="cd-animate-fade object-contain p-2"
-            priority
-          />
-          {activeLevel.rooms
-            .filter((room) => room.zone)
-            .map((room) => {
-              const selected = room.name === activeRoom;
-              return (
-                <span
-                  key={room.name}
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute rounded-[8px] transition-all duration-300 ${
-                    selected
-                      ? "border-2 border-[#E3A857] bg-[#E3A857]/34 shadow-[0_0_38px_rgba(227,168,87,0.65)]"
-                      : "border border-[#1E1A17]/22 bg-[#F2ECE3]/10"
-                  }`}
-                  style={{
-                    left: `${room.zone!.x}%`,
-                    top: `${room.zone!.y}%`,
-                    width: `${room.zone!.w}%`,
-                    height: `${room.zone!.h}%`,
-                  }}
-                />
-              );
-            })}
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="relative aspect-square h-full max-w-full">
+              <Image
+                key={activeLevel.image}
+                src={activeLevel.image}
+                alt={`${activeLevel.label} de Casa Delta`}
+                fill
+                sizes="(min-width: 1024px) 62vw, 92vw"
+                className="cd-animate-fade object-contain p-2"
+                priority
+              />
+              {activeLevel.rooms
+                .filter((room) => room.zone)
+                .map((room) => {
+                  const selected = room.name === activeRoom;
+                  return (
+                    <span
+                      key={room.name}
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute rounded-[8px] transition-all duration-300 ${
+                        selected
+                          ? "border-2 border-[#E3A857] bg-[#E3A857]/40 shadow-[0_0_38px_rgba(227,168,87,0.7)]"
+                          : "border border-[#1E1A17]/25 bg-[#F2ECE3]/12"
+                      }`}
+                      style={{
+                        left: `${room.zone!.x}%`,
+                        top: `${room.zone!.y}%`,
+                        width: `${room.zone!.w}%`,
+                        height: `${room.zone!.h}%`,
+                      }}
+                    />
+                  );
+                })}
+            </span>
+          </span>
           <span className="absolute right-4 top-4 flex items-center gap-2 rounded-full border border-[#1E1A17]/12 bg-[#FBF8F3]/85 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md">
             Toca para ampliar
             <Maximize2 className="h-3 w-3 text-[#B97F2E]" aria-hidden="true" />
