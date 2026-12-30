@@ -8,7 +8,7 @@ import type {
 
 export const CASADELTA_PROJECT = {
   name: "Casa Delta",
-  tagline: "Recorre la casa antes de visitarla.",
+  tagline: "Recorre la casa antes de que exista.",
   descriptor: "Showroom interactivo · Así se vende una casa hoy",
   shortLocation: "Casa Delta · Dos niveles",
   whatsappNumber: "525568661831",

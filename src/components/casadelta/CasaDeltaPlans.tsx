@@ -163,9 +163,9 @@ export default function CasaDeltaPlans() {
                 })}
             </span>
           </span>
-          <span className="absolute right-4 top-4 flex items-center gap-2 rounded-full border border-[#1E1A17]/12 bg-[#FBF8F3]/85 px-3 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md">
-            Toca para ampliar
-            <Maximize2 className="h-3 w-3 text-[#B97F2E]" aria-hidden="true" />
+          <span className="absolute right-3 top-3 flex items-center gap-2 rounded-full border border-[#1E1A17]/12 bg-[#FBF8F3]/85 px-2 py-1.5 text-[0.58rem] font-bold uppercase tracking-[0.14em] text-[#686158] backdrop-blur-md sm:right-4 sm:top-4 sm:px-3">
+            <span className="hidden sm:inline">Toca para ampliar</span>
+            <Maximize2 className="h-3.5 w-3.5 text-[#B97F2E] sm:h-3 sm:w-3" aria-hidden="true" />
           </span>
         </button>
       </div>

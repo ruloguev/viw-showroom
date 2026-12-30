@@ -216,12 +216,12 @@ export default function CasaDeltaCover({
             <h1 className="cd-title cd-animate-rise cd-delay-1 mt-4 text-[clamp(3rem,8.4vw,6.8rem)] leading-[0.92] text-[#F2ECE3] [text-shadow:0_2px_26px_rgba(10,8,6,0.55)] lg:text-[clamp(3.4rem,min(6.8vw,11vh),6.6rem)]">
               Recorre la casa
               <br />
-              <span className="text-[#E3A857]">antes de visitarla.</span>
+              <span className="text-[#E3A857]">antes de que exista.</span>
             </h1>
 
             <p className="cd-animate-rise cd-delay-2 mt-5 max-w-[540px] text-[0.98rem] leading-[1.72] text-[#F2ECE3]/88 [text-shadow:0_1px_14px_rgba(10,8,6,0.6)] sm:text-[1.05rem]">
               Así conoce tu cliente una casa hoy: entra por la fachada,
-              camina cada espacio en 360° y llega a la visita ya ubicado,
+              camina cada espacio en 360° y se ubica en la casa,
               sin depender de un PDF ni de un horario.
             </p>
 
