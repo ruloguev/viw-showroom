@@ -32,7 +32,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL("https://viw-showroom.vercel.app"),
   title: {
-    default: "Casa Delta — Recorre la casa antes de visitarla",
+    default: "Casa Delta — Recorre la casa antes de que exista",
     template: "%s — Casa Delta",
   },
   description:
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     "ULTEA",
   ],
   openGraph: {
-    title: "Casa Delta — Recorre la casa antes de visitarla",
+    title: "Casa Delta — Recorre la casa antes de que exista",
     description:
       "Recorre Casa Delta en 360°: fachada, vestíbulo, cocina, jardín y recámara, con plantas y vista aérea.",
     siteName: "Casa Delta",
@@ -65,7 +65,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Casa Delta — Recorre la casa antes de visitarla",
+    title: "Casa Delta — Recorre la casa antes de que exista",
     description:
       "Showroom interactivo de Casa Delta: recorrido 360° caminable, plantas y vista aérea, por ULTEA.",
     images: ["/casadelta/renders/fachada-dia.webp"],
