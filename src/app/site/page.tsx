@@ -95,7 +95,7 @@ const HTML = `
     </a>
   </section>
 
-  <footer class="revelar">UNA TECNOLOGÍA DE <a href="https://ultea.space">ULTEA</a> · <a href="mailto:raul@ultea.space">raul@ultea.space</a></footer>
+  <footer class="revelar">UNA TECNOLOGÍA DE <a href="https://ultea.space" style="display:inline-flex;vertical-align:middle;margin:0 4px"><img src="https://viw.ultea.space/brand/ultea-wordmark.svg" alt="ULTEA" style="height:15px;filter:brightness(0) invert(1);opacity:.92"></a> · <a href="mailto:raul@ultea.space">raul@ultea.space</a></footer>
 </main>
 `;
 export default function SitePage(){
