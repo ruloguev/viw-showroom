@@ -12,16 +12,16 @@ const CSS = `
   main{display:flex;flex-direction:column;align-items:center;padding:72px 24px 48px;text-align:center}
   .revelar{opacity:0;transform:translateY(26px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
   .revelar.visible{opacity:1;transform:none}
-  .globito{display:inline-block;border:1px solid var(--neon);color:var(--neon);border-radius:999px;padding:7px 20px;font-size:14px;font-weight:600;letter-spacing:4px;margin-bottom:30px;box-shadow:0 0 18px rgba(92,225,230,.25),inset 0 0 12px rgba(92,225,230,.12)}
+  .globito{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(92,225,230,.45);background:rgba(92,225,230,.08);color:var(--neon);border-radius:999px;padding:9px 22px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:2.5px;margin-bottom:32px;box-shadow:inset 0 0 16px rgba(92,225,230,.08)} .punto-vivo{width:7px;height:7px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pulso 2s ease-in-out infinite} @keyframes pulso{0%,100%{opacity:1}50%{opacity:.35}}
   h1{font-family:Poppins,sans-serif;font-size:clamp(34px,6.5vw,58px);font-weight:600;line-height:1.12;max-width:800px;letter-spacing:-.5px}
   h1 em{color:var(--neon);font-style:normal;text-shadow:0 0 26px rgba(92,225,230,.5)}
   p.sub{color:rgba(238,244,244,.74);font-size:16.5px;line-height:1.7;max-width:620px;margin:26px auto 8px}
   section{max-width:860px;width:100%;margin-top:64px;text-align:left}
-  section h3{font-family:Poppins,sans-serif;font-size:13px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:var(--neon);margin-bottom:26px;text-align:center}
+  section h3{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase;color:var(--neon);margin-bottom:26px;text-align:center}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
   .punto{border:1px solid var(--linea);border-radius:16px;padding:24px;background:rgba(36,35,33,.62);backdrop-filter:blur(6px);transition:border-color .3s,transform .3s,box-shadow .3s}
   .punto:hover{border-color:rgba(92,225,230,.55);transform:translateY(-3px);box-shadow:0 14px 34px rgba(92,225,230,.10)}
-  .icono{width:40px;height:40px;border:1px solid rgba(92,225,230,.45);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:inset 0 0 14px rgba(92,225,230,.10)}
+  .icono{width:46px;height:46px;border:1px solid rgba(92,225,230,.45);border-radius:50%;background:rgba(92,225,230,.06);display:flex;align-items:center;justify-content:center;margin-bottom:16px;box-shadow:inset 0 0 14px rgba(92,225,230,.10)}
   .icono svg{width:20px;height:20px;stroke:var(--neon);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .punto h4{font-family:Poppins,sans-serif;font-size:16px;font-weight:600;margin-bottom:8px}
   .punto p{font-size:13.5px;line-height:1.65;color:rgba(238,244,244,.76)}
@@ -31,9 +31,9 @@ const CSS = `
   .caso .foto{position:relative;height:205px;overflow:hidden}
   .caso img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
   a.caso:hover img{transform:scale(1.06)}
-  .caso .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(36,35,33,.85))}
+  .envivo{position:absolute;top:14px;right:14px;z-index:2;display:inline-flex;align-items:center;gap:7px;background:rgba(10,40,38,.78);border:1px solid rgba(46,230,168,.5);color:#2ee6a8;font-family:'IBM Plex Mono',monospace;font-size:10.5px;font-weight:500;letter-spacing:2px;padding:6px 13px;border-radius:999px;backdrop-filter:blur(6px)} .envivo .punto-vivo{background:#2ee6a8;box-shadow:0 0 10px #2ee6a8;width:6px;height:6px} .caso .foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(36,35,33,.85))}
   .caso .cuerpo{padding:24px 26px 28px}
-  .caso .tipo{font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--neon);margin-bottom:10px}
+  .caso .tipo{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2.5px;text-transform:uppercase;color:var(--neon);margin-bottom:10px}
   .caso h2{font-family:Poppins,sans-serif;font-size:28px;font-weight:600;margin-bottom:10px}
   .caso p{font-size:14px;line-height:1.65;color:rgba(238,244,244,.78)}
   .caso .entrar{font-size:13px;font-weight:600;color:var(--neon);margin-top:18px;display:inline-flex;align-items:center;gap:7px}
@@ -46,7 +46,7 @@ const CSS = `
 const HTML = `
 <div class="fondo"></div><div class="portal"></div><div class="rejilla"></div>
 <main>
-  <span class="globito revelar">viw</span>
+  <span class="globito revelar"><span class="punto-vivo"></span>ECOSISTEMA DIGITAL · SHOWROOM INTERACTIVO</span>
   <h1 class="revelar">Recorre el proyecto <em>antes de que exista</em></h1>
   <p class="sub revelar">En preventa no hay obra que visitar. El showroom es la visita: tu cliente recorre el proyecto, ve disponibilidad en tiempo real y cotiza, todo en un solo enlace que se manda por WhatsApp o se pone en tu pauta.</p>
 
@@ -66,7 +66,7 @@ const HTML = `
     <h3 class="revelar">Ejemplos en vivo</h3>
     <div class="casos">
       <a class="caso revelar" href="https://viw.ultea.space/miravel">
-        <div class="foto"><img src="https://viw.ultea.space/miravel/covers/08-casa-de-las-virtudes.webp" alt="Casa de las Virtudes, Miravel"></div>
+        <div class="foto"><span class="envivo"><span class="punto-vivo"></span>EN VIVO</span><img src="https://viw.ultea.space/miravel/covers/08-casa-de-las-virtudes.webp" alt="Casa de las Virtudes, Miravel"></div>
         <div class="cuerpo">
           <div class="tipo">Lotificación en preventa</div>
           <h2>Miravel</h2>
@@ -75,7 +75,7 @@ const HTML = `
         </div>
       </a>
       <a class="caso revelar" href="https://viw.ultea.space/casadelta">
-        <div class="foto"><img src="https://viw.ultea.space/casadelta/renders/fachada-dia.webp" alt="Fachada de Casa Delta"></div>
+        <div class="foto"><span class="envivo"><span class="punto-vivo"></span>EN VIVO</span><img src="https://viw.ultea.space/casadelta/renders/fachada-dia.webp" alt="Fachada de Casa Delta"></div>
         <div class="cuerpo">
           <div class="tipo">Casa boutique</div>
           <h2>Casa Delta</h2>
